@@ -2,7 +2,8 @@
 # Delegar en agy (docs/agents/executor.md).
 #   agent.sh exec   <issue>   agy implementa la tarea en la rama actual (sin commit)
 #   agent.sh review <issue>   agy revisa el diff desde la bifurcación con $BASE, solo lectura
-# Variables: AGY_MODEL y AGY_REVIEW_MODEL (por defecto en Taskfile.yml), BASE, FORCE=1.
+# Variables: AGY_MODEL y AGY_REVIEW_MODEL (por defecto en Taskfile.yml), BASE, FORCE=1,
+# ALLOW="bash scripts/<x>.sh" (un script más que agy puede ejecutar para probarse).
 # Tras cada llamada imprime tokens usados, tokens evitados (≈) y cuota restante, y lo
 # añade a .agent-usage.jsonl (personal, ignorado por git). Resumen: task agent:usage.
 set -euo pipefail
@@ -130,9 +131,26 @@ if (( bytes > MAX_PROMPT_BYTES )); then
   exit 1
 fi
 
+# En modo headless agy no puede pedir permiso: solo se le permiten comprobaciones locales.
+# Nunca `bash`, `task` a secas ni `gh`: el sandbox de agy tiene red y el gh de quien lo lanza,
+# así que gh:backlog o un `gh` publicarían en GitHub con su cuenta. Las reglas casan por
+# palabras completas: `command(bash scripts/x.sh)` permite `bash scripts/x.sh --dry-run`.
+rules=(shellcheck "task check" "task lint" "task test" "task docs:check" "git status" "git diff"
+  "uv run ruff" "uv run pytest")
+if [[ -n "${ALLOW:-}" ]]; then
+  # Solo un nombre de script, sin espacios ni `;`: p. ej. ALLOW="bash scripts/data-fetch.sh"
+  if [[ ! "$ALLOW" =~ ^bash\ scripts/[A-Za-z0-9_-]+\.sh$ ]]; then
+    echo "✗ ALLOW solo acepta 'bash scripts/<nombre>.sh' (recibido: $ALLOW)" >&2; exit 2
+  fi
+  rules+=("$ALLOW")
+fi
+settings="$(printf '%s\n' "${rules[@]}" \
+  | jq -Rsc 'split("\n") | map(select(. != "") | "command(\(.))") | {permissions: {allow: .}}')"
+
 echo "→ agy ($mode) · $model · issue #$issue · rama $branch" >&2
 rc=0
-out="$(agy -p "$prompt" --model "$model" --mode "$agy_mode" --sandbox --output-format json </dev/null)" || rc=$?
+out="$(agy -p "$prompt" --model "$model" --mode "$agy_mode" --sandbox --settings "$settings" \
+  --output-format json </dev/null)" || rc=$?
 
 if ! jq -e '.usage.total_tokens | numbers' <<<"$out" >/dev/null 2>&1; then
   printf '%s\n' "$out"            # salida no JSON (error de agy): se muestra tal cual

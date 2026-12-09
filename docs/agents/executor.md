@@ -30,7 +30,9 @@ Se cambia en el equipo, no por libre. Para una tarea difícil, puntualmente:
 ## Reglas para agy
 
 - Trabaja en la rama de la issue, nunca en `main` (el script lo comprueba).
-- `--sandbox`; nunca `--dangerously-skip-permissions`.
+- `--sandbox`; nunca `--dangerously-skip-permissions`. **El sandbox tiene red y tu `gh`:** agy
+  solo puede ejecutar comprobaciones locales (lista en `scripts/agent.sh`), nunca `bash`, `task`
+  a secas ni `gh`. Para probar un script nuevo: `ALLOW="bash scripts/<nombre>.sh"`.
 - No hace commit, push ni merge. Termina con un resumen corto.
 - Es un servicio en la nube: la regla 1 (sin secretos ni datos reales) aplica a lo que ve.
 

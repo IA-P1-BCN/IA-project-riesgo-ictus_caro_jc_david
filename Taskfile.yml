@@ -119,11 +119,13 @@ tasks:
       --sandbox, ejecuta 'task check' y resume. Nunca hace commit, push ni merge.
       Se niega en main; solo acepta issues abiertas task/bug de tamaño S o M
       (FORCE=1 salta tamaño y tipo, nunca el estado).
-      Ejemplo: task agent:exec ISSUE=12. Ver docs/agents/executor.md.
+      agy solo puede ejecutar comprobaciones locales (task check, shellcheck…). Para que
+      pruebe un script nuevo: ALLOW="bash scripts/<nombre>.sh".
+      Ejemplo: task agent:exec ISSUE=6 ALLOW="bash scripts/data-fetch.sh". Ver docs/agents/executor.md.
     requires:
       vars: [ISSUE]
     cmds:
-      - FORCE={{shellQuote (.FORCE | default "0")}} bash scripts/agent.sh exec {{shellQuote .ISSUE}}
+      - FORCE={{shellQuote (.FORCE | default "0")}} ALLOW={{shellQuote (.ALLOW | default "")}} bash scripts/agent.sh exec {{shellQuote .ISSUE}}
 
   agent:review:
     desc: agy revisa el diff de la rama contra main, en contexto limpio (ISSUE=N)
