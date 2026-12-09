@@ -10,6 +10,9 @@ vars:
 env:
   AGY_MODEL: '{{.AGY_MODEL | default "gemini-4-hydrogen-high"}}'
   AGY_REVIEW_MODEL: '{{.AGY_REVIEW_MODEL | default "gemini-4-hydrogen-medium"}}'
+  # Un solo almacén de MLflow en la raíz, se ejecute desde donde se ejecute (ml-rules.md).
+  MLFLOW_TRACKING_URI: '{{.MLFLOW_TRACKING_URI | default (printf "sqlite:///%s/mlflow.db" .ROOT_DIR)}}'
+  MLFLOW_DISABLE_AGENT_HINT: "1"
 
 tasks:
   default:
@@ -30,6 +33,7 @@ tasks:
     cmds:
       - uv sync
       - git config core.hooksPath .githooks
+      - task: mlflow:init
       - cmd: echo "✓ Entorno listo. Prueba 'task check'."
         silent: true
 
@@ -131,6 +135,29 @@ tasks:
       vars: [ISSUE]
     cmds:
       - BASE={{shellQuote (.BASE | default "main")}} bash scripts/agent.sh review {{shellQuote .ISSUE}}
+
+  mlflow:init:
+    desc: Crea el experimento «ictus» de MLflow con los artefactos en la raíz (idempotente)
+    summary: |
+      MLflow guarda los artefactos en mlruns/ de la carpeta desde la que se creó el
+      experimento. Crearlo aquí una vez, con la ruta de la raíz, evita que un notebook
+      lanzado desde notebooks/ deje sus artefactos en otro sitio. Lo llama task setup.
+    cmds:
+      - >-
+        uv run python -c "import mlflow, pathlib;
+        r = pathlib.Path('{{.ROOT_DIR}}');
+        mlflow.get_experiment_by_name('ictus') or
+        mlflow.create_experiment('ictus', artifact_location=(r / 'mlruns').as_uri())"
+
+  mlflow:ui:
+    desc: Abre la interfaz de MLflow (puerto 5001; PORT=… para cambiarlo)
+    summary: |
+      Lee el almacén local mlflow.db (ignorado por git, uno por persona).
+      Puerto 5001 porque en macOS el 5000 lo ocupa AirPlay (Centro de control).
+      Ejemplo: task mlflow:ui PORT=5050. Guía: docs/agents/ml-rules.md.
+    deps: [mlflow:init]
+    cmds:
+      - uv run mlflow ui --backend-store-uri "$MLFLOW_TRACKING_URI" --port {{shellQuote (.PORT | default "5001")}}
 
   agent:usage:
     desc: Tokens usados y evitados por agy, y cuota restante de tu cuenta
