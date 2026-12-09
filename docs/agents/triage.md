@@ -2,7 +2,7 @@
 
 Una issue está **triada** cuando tiene: 1 tipo, 1 `size:` (salvo historias), 1 `prio:`,
 al menos 1 `area:`, 1 `nivel:`, hito, y sus dependencias enlazadas.
-`task gh:triage` comprueba etiquetas e hito; las dependencias y `bloqueada` se revisan a mano.
+`task gh:triage` comprueba etiquetas e hito; `task gh:desbloquear` pone o quita `bloqueada`.
 `task gh:bootstrap` crea todas las etiquetas.
 
 ## Etiquetas
@@ -29,7 +29,8 @@ gh api --method POST repos/{owner}/{repo}/issues/<bloqueada>/dependencies/blocke
 gh api repos/{owner}/{repo}/issues/<n>/dependencies/blocked_by --jq '.[].number'   # ver
 ```
 
-Mientras tenga un bloqueante abierto, la issue lleva `bloqueada`. Al cerrarse el último, se quita.
+Mientras tenga un bloqueante abierto, la issue lleva `bloqueada`. Tras cada merge que cierra
+issues, `task gh:desbloquear` la quita de las que ya no tienen bloqueantes abiertos.
 Una tarea se puede empezar si no tiene bloqueantes abiertos ni persona asignada.
 **Asignación (regla 8):** una tarea nueva va a quien hace sus bloqueantes; si no puede ser, es un
 relevo explícito y lo revisa quien lo recibe. `task backlog:show` lista los relevos.
@@ -42,7 +43,7 @@ gh issue list --label "nivel:esencial" --label "prio:alta" --state open
 gh issue list --label task --search "no:assignee -label:bloqueada" --state open   # qué puedo coger
 ```
 
-La última consulta se fía de la etiqueta `bloqueada`: solo es fiable si se mantiene al día.
+La última consulta se fía de `bloqueada`: pasa `task gh:desbloquear` antes si dudas.
 
 Las etiquetas son la fuente de verdad. Los campos del tablero *Size* y *Priority* no se usan,
 para no mantener dos veces el mismo dato.
