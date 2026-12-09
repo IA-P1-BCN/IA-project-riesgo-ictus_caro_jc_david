@@ -126,7 +126,7 @@ done < <(jq -c '.milestones[]' "$file")
 # Issues existentes, por título.
 existing="$(gh issue list --state all --limit 1000 --json number,title)"
 declare_map=""   # líneas "clave<TAB>número"
-num_of() { awk -F'\t' -v k="$1" '$1 == k { print $2 }' <<<"$declare_map"; }
+num_of() { awk -F'\t' -v k="$1" '($1 "") == (k "") { print $2 }' <<<"$declare_map"; }  # texto: en awk "7" == "7.0" como números
 
 while IFS= read -r item; do
   key="$(jq -r .key <<<"$item")"
