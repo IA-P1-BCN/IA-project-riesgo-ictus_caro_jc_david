@@ -30,6 +30,19 @@ Y además: parámetros, semilla, versión de los datos y el paquete del modelo
 
 La regla para elegir el modelo final se escribe en el `README.md` antes de mirar el test.
 
+Uso (propuesta; se confirma en [acuerdos](acuerdos.md)): `task mlflow:ui` → `localhost:5001`.
+Almacén local en `mlflow.db` y artefactos en `mlruns/`, en la raíz (ignorados por git).
+
+```python
+import subprocess, mlflow
+
+raiz = subprocess.check_output(["git", "rev-parse", "--show-toplevel"], text=True).strip()
+mlflow.set_tracking_uri(f"sqlite:///{raiz}/mlflow.db")  # también desde notebooks/
+mlflow.set_experiment("ictus")  # lo crea task setup
+with mlflow.start_run(run_name="red-dropout03"):  # <modelo>-<qué cambia>
+    mlflow.set_tags({"author": "carovasq", "model": "red"})  # login de GitHub; logreg|red|…
+```
+
 ## Informe
 
 Recall, precisión, F1 y AUC-ROC en test, matriz de confusión, variables más influyentes y la

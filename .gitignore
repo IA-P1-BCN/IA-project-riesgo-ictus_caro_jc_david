@@ -29,3 +29,7 @@ node_modules/
 # Artefactos de trabajo de agentes
 egm_lite_*.md
 .agent-usage.jsonl
+
+# MLflow: almacén local de cada persona (ml-rules.md)
+mlflow.db
+mlflow.db-*

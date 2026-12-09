@@ -527,7 +527,7 @@
         "1.4"
       ],
       "title": "MLflow en local: task mlflow:ui, mlruns ignorado y guía de uso",
-      "body": "1. Según el acuerdo sobre la evidencia de MLflow (docs/agents/acuerdos.md).\n2. `task mlflow:ui` → interfaz en `localhost:5000`; `mlruns/` ignorado si es local.\n3. Guía corta en docs/agents/ml-rules.md: nombre de ejecución, etiquetas `author` y `model`, y las 5 métricas fijas.",
+      "body": "1. Según el acuerdo sobre la evidencia de MLflow (docs/agents/acuerdos.md).\n2. `task mlflow:ui` → interfaz en `localhost:5001` (en macOS AirPlay ocupa el 5000); `mlflow.db` y `mlruns/` en la raíz, ignorados.\n3. Guía corta en docs/agents/ml-rules.md: nombre de ejecución, etiquetas `author` y `model`, y las 5 métricas fijas.",
       "reviewer": "C"
     },
     {
