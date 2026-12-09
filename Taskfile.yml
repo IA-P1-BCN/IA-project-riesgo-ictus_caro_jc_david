@@ -37,6 +37,16 @@ tasks:
       - cmd: echo "✓ Entorno listo. Prueba 'task check'."
         silent: true
 
+  data:fetch:
+    desc: Descarga data/stroke.csv desde Kaggle y verifica su sha256 (FORCE=1 para redescargar)
+    summary: |
+      Descarga el dataset de Kaggle (sin login) a un temporal, lo descomprime en
+      data/stroke.csv y comprueba su sha256. Idempotente: si ya existe con el hash
+      correcto no vuelve a descargar; usa FORCE=1 para forzar la descarga.
+      Si no hay red, indica cómo descargarlo a mano y verificarlo con el mismo comando.
+    cmds:
+      - FORCE={{shellQuote (.FORCE | default "0")}} bash scripts/data-fetch.sh
+
   check:
     desc: Puerta de calidad antes de una PR (lint, tests, secretos, docs, specs)
     summary: |
