@@ -47,6 +47,15 @@ tasks:
     cmds:
       - FORCE={{shellQuote (.FORCE | default "0")}} bash scripts/data-fetch.sh
 
+  data:describe:
+    desc: Resumen del dataset en ~20 líneas (columnas, tipos, nulos, Unknown y positivos)
+    summary: |
+      Muestra por columna nombre, tipo deducido (numérica o texto), nulos (celda vacía
+      o N/A), conteo de Unknown y valores distintos, más el total de filas y el porcentaje
+      de positivos (stroke = 1). Por defecto lee data/stroke.csv (FILE=... para otro CSV).
+    cmds:
+      - bash scripts/data-describe.sh {{shellQuote (.FILE | default "data/stroke.csv")}}
+
   check:
     desc: Puerta de calidad antes de una PR (lint, tests, secretos, docs, specs)
     summary: |
