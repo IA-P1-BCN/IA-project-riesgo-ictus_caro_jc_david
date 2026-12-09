@@ -12,10 +12,11 @@ brew install go-task uv gitleaks shellcheck jq gh node
 # Windows (winget viene con Windows 10/11; luego usa la terminal Git Bash)
 winget install Git.Git Task.Task astral-sh.uv jqlang.jq Gitleaks.Gitleaks koalaman.shellcheck GitHub.cli OpenJS.NodeJS.LTS
 
-task setup      # dependencias y hooks de git
-task data:fetch # descarga data/stroke.csv y verifica sha256
-task            # lista todos los comandos
-task check      # puerta de calidad antes de una PR
+task setup         # dependencias y hooks de git
+task data:fetch    # descarga data/stroke.csv y verifica sha256
+task data:describe # resumen del dataset en ~20 líneas
+task               # lista todos los comandos
+task check         # puerta de calidad antes de una PR
 ```
 
 ## Estado
