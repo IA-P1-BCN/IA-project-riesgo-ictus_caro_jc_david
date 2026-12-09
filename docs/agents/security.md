@@ -13,7 +13,10 @@
 ## Datos
 
 - El CSV no se versiona: `data/` está en `.gitignore`. El origen está en el enunciado.
-- Licencia en Kaggle («Data files © Original Authors», uso educativo): **no se redistribuye** (ni en Git ni en releases); se obtiene con `task data:fetch`.
+- Licencia en Kaggle: «Data files © Original Authors» y «(Confidential Source) - Use only for
+  educational purposes». Decisión del equipo (09/12): copia en la release `dataset-v1`, con
+  esas condiciones en sus notas; **solo uso educativo y citando al autor** (fedesoriano).
+  Nunca en Git. `task data:fetch` la baja de ahí y, si falla, de Kaggle.
 - El dataset es público, pero los datos que entren por la API o la app se tratan como datos de
   salud: **solo datos sintéticos** en pruebas, demos y en la base de datos (nivel avanzado).
 - Nunca se suben salidas de MLflow con datos de entrada (`mlruns/` está en `.gitignore`).

@@ -38,10 +38,11 @@ tasks:
         silent: true
 
   data:fetch:
-    desc: Descarga data/stroke.csv desde Kaggle y verifica su sha256 (FORCE=1 para redescargar)
+    desc: Descarga data/stroke.csv (release del repo o Kaggle) y verifica su sha256 (FORCE=1 repite)
     summary: |
-      Descarga el dataset de Kaggle (sin login) a un temporal, lo descomprime en
-      data/stroke.csv y comprueba su sha256. Idempotente: si ya existe con el hash
+      Descarga el CSV del asset de la release dataset-v1 y, si falla, de Kaggle (sin
+      login); lo deja en data/stroke.csv y comprueba su sha256. Uso solo educativo,
+      citando al autor (docs/agents/security.md). Idempotente: si ya existe con el hash
       correcto no vuelve a descargar; usa FORCE=1 para forzar la descarga.
       Si no hay red, indica cómo descargarlo a mano y verificarlo con el mismo comando.
     cmds:
