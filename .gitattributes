@@ -1,0 +1,6 @@
+# Finales de línea LF en todo, también en Windows: los scripts de bash fallan con CRLF.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.keras binary
+*.pkl binary

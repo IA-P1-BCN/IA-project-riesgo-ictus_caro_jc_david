@@ -21,6 +21,7 @@ budgets=(
   "docs/agents/executor.md:60"
   "docs/agents/acuerdos.md:60"
   "docs/evaluacion.md:50"
+  "docs/setup-windows.md:40"
 )
 
 for entry in "${budgets[@]}"; do

@@ -80,7 +80,7 @@ Instrucciones:
           nb_text+=$'\n'"NOTEBOOK $f: eliminado"
           continue
         fi
-        if ! nb_out="$("$here/nb-read.sh" "$f")"; then
+        if ! nb_out="$(bash "$here/nb-read.sh" "$f")"; then
           echo "✗ $f no es legible como notebook (¿corrupto o con marcas de conflicto?)." >&2
           exit 1
         fi
@@ -150,7 +150,7 @@ entry="$(jq -c --arg mode "$mode" --arg issue "$issue" --arg model "$model" --ar
     total: .usage.total_tokens, avoided_est: $avoided }' <<<"$out")"
 printf '%s\n' "$entry" >>"$log"
 
-quota="$("$here/agent-usage.sh" --quota-line "$model" 2>/dev/null || echo "cuota: no disponible")"
+quota="$(bash "$here/agent-usage.sh" --quota-line "$model" 2>/dev/null || echo "cuota: no disponible")"
 jq -r --arg quota "$quota" '
   def k: if . >= 1000 then "\((. / 100 | floor) / 10)k" else tostring end;
   "tokens: \(.input | k) in · \(.output | k) out · \(.thinking | k) thinking · ≈\(.avoided_est | k) evitados · \($quota)"

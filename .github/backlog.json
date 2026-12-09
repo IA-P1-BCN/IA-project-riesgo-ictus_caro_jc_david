@@ -146,7 +146,7 @@
         "1.1"
       ],
       "title": "CSV reproducible: task data:fetch con verificación sha256",
-      "body": "1. Comprobar la licencia del dataset en Kaggle: el repo es **público**.\n2. Si permite redistribuir: CSV como asset de una release y `task data:fetch` lo descarga.\n   Si no: cada persona lo baja de Drive y `task data:fetch` solo verifica ruta y sha256.\n3. `shasum -a 256 data/stroke.csv` coincide con el valor documentado.\n4. Script en bash en `scripts/`, sin Python.",
+      "body": "1. Comprobar la licencia del dataset en Kaggle: el repo es **público**.\n2. Si permite redistribuir: CSV como asset de una release y `task data:fetch` lo descarga.\n   Si no: cada persona lo baja de Drive y `task data:fetch` solo verifica ruta y sha256.\n3. El hash coincide con el documentado, con `sha256sum` o `shasum -a 256` según exista (Windows Git Bash, Linux y macOS).\n4. Script en bash en `scripts/`, sin Python.",
       "reviewer": "C"
     },
     {

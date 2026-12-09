@@ -25,6 +25,7 @@ tasks:
       de .githooks/: pre-commit (gitleaks) y commit-msg (Conventional Commits).
       Requisitos: go-task, uv, gitleaks, shellcheck, jq, gh y Node (npx).
       En macOS: brew install go-task uv gitleaks shellcheck jq gh node
+      En Windows: docs/setup-windows.md (WSL2 recomendado, o Git Bash).
     cmds:
       - uv sync
       - git config core.hooksPath .githooks
@@ -75,7 +76,7 @@ tasks:
       Mantiene la divulgación progresiva: AGENTS.md ≤ 60 líneas, README ≤ 60,
       cada fichero de docs/agents/ con su máximo, y ningún enlace relativo roto.
     cmds:
-      - scripts/check-docs.sh
+      - bash scripts/check-docs.sh
 
   spec:validate:
     desc: Valida las especificaciones y propuestas de OpenSpec
@@ -104,7 +105,7 @@ tasks:
     requires:
       vars: [MSG]
     cmds:
-      - scripts/check-commit-msg.sh -m {{shellQuote .MSG}}
+      - bash scripts/check-commit-msg.sh -m {{shellQuote .MSG}}
 
   agent:exec:
     desc: agy implementa una tarea S/M en la rama actual, sin commit (ISSUE=N)
@@ -117,7 +118,7 @@ tasks:
     requires:
       vars: [ISSUE]
     cmds:
-      - FORCE={{shellQuote (.FORCE | default "0")}} scripts/agent.sh exec {{shellQuote .ISSUE}}
+      - FORCE={{shellQuote (.FORCE | default "0")}} bash scripts/agent.sh exec {{shellQuote .ISSUE}}
 
   agent:review:
     desc: agy revisa el diff de la rama contra main, en contexto limpio (ISSUE=N)
@@ -128,7 +129,7 @@ tasks:
     requires:
       vars: [ISSUE]
     cmds:
-      - BASE={{shellQuote (.BASE | default "main")}} scripts/agent.sh review {{shellQuote .ISSUE}}
+      - BASE={{shellQuote (.BASE | default "main")}} bash scripts/agent.sh review {{shellQuote .ISSUE}}
 
   agent:usage:
     desc: Tokens usados y evitados por agy, y cuota restante de tu cuenta
@@ -138,7 +139,7 @@ tasks:
       Después muestra la cuota semanal y de 5 h de agy (agy usage).
       Cada persona lo ejecuta en la revisión de sprint. Ver docs/agents/executor.md.
     cmds:
-      - scripts/agent-usage.sh
+      - bash scripts/agent-usage.sh
 
   nb:read:
     desc: Muestra un notebook sin salidas, para leerlo sin gastar tokens (FILE=…)
@@ -149,7 +150,7 @@ tasks:
     requires:
       vars: [FILE]
     cmds:
-      - scripts/nb-read.sh {{shellQuote .FILE}}
+      - bash scripts/nb-read.sh {{shellQuote .FILE}}
 
   gh:triage:
     desc: Lista las issues abiertas sin triar (etiquetas, tamaño, hito)
@@ -158,7 +159,7 @@ tasks:
       1 prio:, al menos 1 area:, 1 nivel: y hito, y avisa de los size:XL.
       Falla si alguna no cumple. Ver docs/agents/triage.md.
     cmds:
-      - scripts/triage-check.sh
+      - bash scripts/triage-check.sh
 
   gh:backlog:
     desc: Crea el backlog de .github/backlog.json en GitHub (DRY=1 para simular)
@@ -168,7 +169,7 @@ tasks:
       issues por título. Antes: task gh:bootstrap. Publica en GitHub: con DRY=1 solo
       muestra lo que haría. Ver docs/agents/issue-tracker.md.
     cmds:
-      - scripts/gh-backlog.sh {{if eq .DRY "1"}}--dry-run{{end}}
+      - bash scripts/gh-backlog.sh {{if eq .DRY "1"}}--dry-run{{end}}
 
   backlog:show:
     desc: Resumen del backlog por hito y carga por persona (sin red)
@@ -176,7 +177,7 @@ tasks:
       Lee .github/backlog.json y muestra cada hito con su fecha, historias, tareas
       (tamaño, responsable, nivel, dependencias) y las horas aproximadas por persona.
     cmds:
-      - scripts/gh-backlog.sh --summary
+      - bash scripts/gh-backlog.sh --summary
 
   backlog:check:
     desc: Valida .github/backlog.json sin conectarse a GitHub
@@ -184,7 +185,7 @@ tasks:
       Comprueba claves, títulos únicos, etiquetas válidas (triage.md), hitos, personas,
       historias padre, dependencias y orden. Forma parte de task check.
     cmds:
-      - scripts/gh-backlog.sh --validate
+      - bash scripts/gh-backlog.sh --validate
 
   gh:bootstrap:
     desc: Crea hitos y etiquetas en GitHub y enlaza el tablero 80 (DRY=1 para simular)
@@ -193,4 +194,4 @@ tasks:
       y enlaza el repo al tablero IA-P1-BCN/projects/80. Publica en GitHub: con DRY=1
       solo muestra lo que haría. Ver docs/agents/issue-tracker.md.
     cmds:
-      - scripts/gh-bootstrap.sh {{if eq .DRY "1"}}--dry-run{{end}}
+      - bash scripts/gh-bootstrap.sh {{if eq .DRY "1"}}--dry-run{{end}}

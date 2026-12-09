@@ -7,7 +7,7 @@ Enunciado completo: [docs/SPECS_EXERCISE.md](docs/SPECS_EXERCISE.md).
 ## Inicio rápido
 
 ```sh
-brew install go-task uv gitleaks shellcheck jq gh node   # macOS
+brew install go-task uv gitleaks shellcheck jq gh node   # macOS (Windows: docs/setup-windows.md)
 task setup     # dependencias y hooks de git
 task           # lista todos los comandos
 task check     # puerta de calidad antes de una PR
