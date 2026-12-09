@@ -544,13 +544,9 @@
       "assignees": [
         "J"
       ],
-      "blocked_by": [
-        "1.4",
-        "2.2",
-        "7.0"
-      ],
-      "title": "Proteger main: 1 revisión y CI obligatoria",
-      "body": "1. `gh api repos/{owner}/{repo}/branches/main/protection --jq .required_pull_request_reviews.required_approving_review_count` → 1.\n2. Un push directo a `main` → rechazado."
+      "title": "Proteger main: ruleset con 1 revisión y CI obligatoria",
+      "body": "1. `gh api repos/{owner}/{repo}/rules/branches/main --jq \"[.[].type]\"` → incluye `pull_request` y `required_status_checks`.\n2. Un push directo a `main` → rechazado, también para admins (bypass solo desde una PR).",
+      "closed": true
     },
     {
       "key": "7.1",

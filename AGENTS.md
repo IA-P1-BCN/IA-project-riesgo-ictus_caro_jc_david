@@ -30,8 +30,8 @@ Proyecto: clasificar pacientes con antecedentes de ictus (Keras, scikit-learn, M
 1. **Nada de secretos ni datos reales de pacientes en Git.** `.env` no se sube; `.env.example`
    lleva valores ficticios; el CSV se descarga, no se versiona. gitleaks lo comprueba.
 2. **El test se mira una sola vez.** Modelo y umbral se eligen con validación; semillas fijas.
-3. **Nada de push directo a `main`** (excepción temporal de la base: acuerdos.md). Ramas y
-   commits convencionales; una aprobación humana por PR. Los agentes nunca hacen merge.
+3. **Nada de push directo a `main`** (lo bloquea GitHub). Ramas y commits convencionales; una
+   aprobación humana por PR (el bypass de admin, solo urgencias). Los agentes nunca hacen merge.
 4. **Cada persona hace commit de su propio trabajo.** El historial de commits se evalúa.
 5. **`task check` pasa antes de abrir una PR.** CI ejecuta lo mismo.
 6. **Un cambio de comportamiento empieza con una propuesta OpenSpec.** Si cambia un comando o
