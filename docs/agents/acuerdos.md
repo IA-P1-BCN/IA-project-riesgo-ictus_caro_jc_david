@@ -37,8 +37,9 @@ se actualiza aquí en una PR. Hasta que un ☐ esté marcado, no se empieza lo q
 
 ## Revisión (decidido por Juan Carlos el 09/12; ☐ = pendiente de confirmar por el equipo)
 
-- [x] **Excepción temporal:** hasta proteger `main` (tarea 1.3), Juan Carlos sube la base
-      (1.4, 2.1, 2.2, 7.0) directo a `main`, con `task check` en verde. Después, todo por PR.
+- [x] **`main` protegida (ruleset «main protegida»):** todo entra por PR, con 1 aprobación y CI.
+      Quien es admin puede saltarse aprobación y CI **solo desde una PR** (casilla «bypass»), y
+      queda registrado: para urgencias, no como costumbre. El push directo está bloqueado para todos.
 - [x] **Tramos verticales (regla 8 de AGENTS.md):** David, datos (EDA → contrato → preprocesado → partición), y luego
       test, API e informe. Carolay, modelado (baseline → red → `train.py` → experimentos → regla),
       y luego despliegue. Solo 3 relevos C↔D: partición → modelos, regla → test, API → despliegue
