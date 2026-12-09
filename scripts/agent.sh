@@ -147,6 +147,14 @@ fi
 settings="$(printf '%s\n' "${rules[@]}" \
   | jq -Rsc 'split("\n") | map(select(. != "") | "command(\(.))") | {permissions: {allow: .}}')"
 
+allowed="$(printf "'%s', " "${rules[@]}")"
+prompt+="
+
+Terminal: solo puedes ejecutar ${allowed%, } (con sus argumentos). Cualquier otro comando se
+deniega y termina la sesión sin resultado. Para listar, leer o buscar ficheros usa tus
+herramientas de ficheros, no la terminal (nada de ls, cat, find ni grep)."
+
+export RUFF_NO_CACHE=true   # el sandbox de agy no deja escribir .ruff_cache
 echo "→ agy ($mode) · $model · issue #$issue · rama $branch" >&2
 rc=0
 out="$(agy -p "$prompt" --model "$model" --mode "$agy_mode" --sandbox --settings "$settings" \
