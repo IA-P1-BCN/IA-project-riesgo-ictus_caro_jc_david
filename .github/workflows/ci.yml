@@ -1,0 +1,42 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: task check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # gitleaks revisa todo el historial
+
+      - uses: astral-sh/setup-uv@v6
+      - uses: arduino/setup-task@v2
+        with:
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Instalar gitleaks (shellcheck ya viene en ubuntu-latest)
+        env:
+          GITLEAKS_VERSION: 8.30.1
+        run: |
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
+            | sudo tar -xz -C /usr/local/bin gitleaks
+
+      - run: uv sync --locked
+      - run: task check
+
+      - name: Mensajes de commit de la PR
+        if: github.event_name == 'pull_request'
+        run: |
+          git log --format=%s "origin/${{ github.base_ref }}..HEAD" --no-merges \
+            | while IFS= read -r msg; do scripts/check-commit-msg.sh -m "$msg"; done

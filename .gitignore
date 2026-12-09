@@ -1,0 +1,31 @@
+# Secretos (docs/agents/security.md)
+.env
+.env.*
+!.env.example
+
+# Datos y artefactos que no se versionan
+data/
+mlruns/
+mlartifacts/
+modelos/*.keras
+modelos/*.pkl
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Node (npx de OpenSpec)
+node_modules/
+
+# Sistema y editores
+.DS_Store
+.idea/
+.vscode/
+
+# Artefactos de trabajo de agentes
+egm_lite_*.md
+.agent-usage.jsonl

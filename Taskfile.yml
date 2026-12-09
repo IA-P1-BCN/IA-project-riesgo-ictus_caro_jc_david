@@ -1,0 +1,196 @@
+# Punto de entrada único del proyecto: `task` lista las tareas, `task --summary <tarea>` explica una.
+# Cada comando nuevo entra aquí como tarea, con `desc` y `summary`, en la misma PR que lo introduce.
+version: '3'
+
+vars:
+  OPENSPEC: npx -y @fission-ai/openspec@2.3.0
+
+# Modelos de agy del equipo (docs/agents/executor.md). Hydrogen: está en los planes de los tres.
+# Se sobrescriben puntualmente desde el entorno: AGY_MODEL=… task agent:exec ISSUE=12
+env:
+  AGY_MODEL: '{{.AGY_MODEL | default "gemini-4-hydrogen-high"}}'
+  AGY_REVIEW_MODEL: '{{.AGY_REVIEW_MODEL | default "gemini-4-hydrogen-medium"}}'
+
+tasks:
+  default:
+    desc: Lista las tareas disponibles
+    silent: true
+    cmds:
+      - task --list
+
+  setup:
+    desc: Prepara el entorno (dependencias Python y hooks de git)
+    summary: |
+      Instala las dependencias con uv (Python 3.12, .venv local) y activa los hooks
+      de .githooks/: pre-commit (gitleaks) y commit-msg (Conventional Commits).
+      Requisitos: go-task, uv, gitleaks, shellcheck, jq, gh y Node (npx).
+      En macOS: brew install go-task uv gitleaks shellcheck jq gh node
+    cmds:
+      - uv sync
+      - git config core.hooksPath .githooks
+      - cmd: echo "✓ Entorno listo. Prueba 'task check'."
+        silent: true
+
+  check:
+    desc: Puerta de calidad antes de una PR (lint, tests, secretos, docs, specs)
+    summary: |
+      Ejecuta todas las comprobaciones. Tiene que pasar antes de abrir una PR,
+      y CI ejecuta exactamente esto. Ver docs/agents/workflow.md.
+    cmds:
+      - task: lint
+      - task: test
+      - task: secrets
+      - task: docs:check
+      - task: spec:validate
+      - task: backlog:check
+
+  lint:
+    desc: Lint de Python (ruff) y de shell (shellcheck)
+    summary: |
+      ruff revisa el código Python (format y reglas) y shellcheck los scripts
+      de scripts/ y .githooks/.
+    cmds:
+      - uv run ruff check .
+      - uv run ruff format --check .
+      - shellcheck scripts/*.sh .githooks/*
+
+  test:
+    desc: Tests con pytest
+    summary: |
+      Ejecuta pytest. Mientras no haya tests (código 5 de pytest), no falla.
+    cmds:
+      - uv run pytest -q || [ $? -eq 5 ]
+
+  secrets:
+    desc: Busca secretos en todo el historial de git (gitleaks)
+    summary: |
+      Revisa todos los commits con gitleaks. El hook pre-commit revisa solo lo preparado.
+      Si encuentra algo: revoca el secreto primero. Ver docs/agents/security.md.
+    cmds:
+      - gitleaks git --redact --no-banner
+
+  docs:check:
+    desc: Presupuesto de líneas de AGENTS.md y docs, y enlaces rotos
+    summary: |
+      Mantiene la divulgación progresiva: AGENTS.md ≤ 60 líneas, README ≤ 60,
+      cada fichero de docs/agents/ con su máximo, y ningún enlace relativo roto.
+    cmds:
+      - scripts/check-docs.sh
+
+  spec:validate:
+    desc: Valida las especificaciones y propuestas de OpenSpec
+    summary: |
+      Ejecuta openspec validate sobre openspec/specs/ y openspec/changes/.
+      Ver docs/agents/openspec.md.
+    cmds:
+      - '{{.OPENSPEC}} validate --all --no-interactive'
+
+  spec:archive:
+    desc: Archiva una propuesta OpenSpec ya mergeada (ID=<id-del-cambio>)
+    summary: |
+      Pasa los deltas de openspec/changes/<ID>/ a openspec/specs/ y mueve la propuesta
+      a openspec/changes/archive/. Se hace tras el merge, en una PR pequeña.
+      Ejemplo: task spec:archive ID=add-keras-model
+    requires:
+      vars: [ID]
+    cmds:
+      - '{{.OPENSPEC}} archive {{shellQuote .ID}}'
+
+  commit:check:
+    desc: 'Comprueba un mensaje de commit (MSG="feat(api): ...")'
+    summary: |
+      Prueba un mensaje contra Conventional Commits sin hacer commit.
+      Ejemplo: task commit:check MSG="feat(model): añade red densa"
+    requires:
+      vars: [MSG]
+    cmds:
+      - scripts/check-commit-msg.sh -m {{shellQuote .MSG}}
+
+  agent:exec:
+    desc: agy implementa una tarea S/M en la rama actual, sin commit (ISSUE=N)
+    summary: |
+      Envía a agy ($AGY_MODEL) solo la issue y sus criterios de aceptación. agy edita en
+      --sandbox, ejecuta 'task check' y resume. Nunca hace commit, push ni merge.
+      Se niega en main; solo acepta issues abiertas task/bug de tamaño S o M
+      (FORCE=1 salta tamaño y tipo, nunca el estado).
+      Ejemplo: task agent:exec ISSUE=12. Ver docs/agents/executor.md.
+    requires:
+      vars: [ISSUE]
+    cmds:
+      - FORCE={{shellQuote (.FORCE | default "0")}} scripts/agent.sh exec {{shellQuote .ISSUE}}
+
+  agent:review:
+    desc: agy revisa el diff de la rama contra main, en contexto limpio (ISSUE=N)
+    summary: |
+      Envía a agy ($AGY_REVIEW_MODEL, modo plan, solo lectura) el diff contra BASE
+      (main por defecto), ficheros nuevos incluidos, y la issue. Responde [LGTM] o hallazgos
+      [P0]-[P3]. Se niega si el diff pasa de 3000 líneas. Ejemplo: task agent:review ISSUE=12
+    requires:
+      vars: [ISSUE]
+    cmds:
+      - BASE={{shellQuote (.BASE | default "main")}} scripts/agent.sh review {{shellQuote .ISSUE}}
+
+  agent:usage:
+    desc: Tokens usados y evitados por agy, y cuota restante de tu cuenta
+    summary: |
+      Suma .agent-usage.jsonl (personal, ignorado por git; lo escriben agent:exec y
+      agent:review) por modo: llamadas, tokens usados y tokens evitados (≈, bytes/4).
+      Después muestra la cuota semanal y de 5 h de agy (agy usage).
+      Cada persona lo ejecuta en la revisión de sprint. Ver docs/agents/executor.md.
+    cmds:
+      - scripts/agent-usage.sh
+
+  nb:read:
+    desc: Muestra un notebook sin salidas, para leerlo sin gastar tokens (FILE=…)
+    summary: |
+      Imprime solo las celdas de código y markdown, numeradas, y cuántas salidas omite.
+      Los agentes leen los notebooks así, nunca el .ipynb en crudo (imágenes en base64).
+      Ejemplo: task nb:read FILE=notebooks/01_eda_y_modelos.ipynb
+    requires:
+      vars: [FILE]
+    cmds:
+      - scripts/nb-read.sh {{shellQuote .FILE}}
+
+  gh:triage:
+    desc: Lista las issues abiertas sin triar (etiquetas, tamaño, hito)
+    summary: |
+      Solo lee. Comprueba que cada issue abierta tenga 1 tipo, 1 size: (salvo historias),
+      1 prio:, al menos 1 area:, 1 nivel: y hito, y avisa de los size:XL.
+      Falla si alguna no cumple. Ver docs/agents/triage.md.
+    cmds:
+      - scripts/triage-check.sh
+
+  gh:backlog:
+    desc: Crea el backlog de .github/backlog.json en GitHub (DRY=1 para simular)
+    summary: |
+      Valida .github/backlog.json y crea historias, sub-issues, etiquetas, responsables,
+      hitos con fecha, tablero 80 y dependencias "blocked by". Idempotente: reconoce las
+      issues por título. Antes: task gh:bootstrap. Publica en GitHub: con DRY=1 solo
+      muestra lo que haría. Ver docs/agents/issue-tracker.md.
+    cmds:
+      - scripts/gh-backlog.sh {{if eq .DRY "1"}}--dry-run{{end}}
+
+  backlog:show:
+    desc: Resumen del backlog por hito y carga por persona (sin red)
+    summary: |
+      Lee .github/backlog.json y muestra cada hito con su fecha, historias, tareas
+      (tamaño, responsable, nivel, dependencias) y las horas aproximadas por persona.
+    cmds:
+      - scripts/gh-backlog.sh --summary
+
+  backlog:check:
+    desc: Valida .github/backlog.json sin conectarse a GitHub
+    summary: |
+      Comprueba claves, títulos únicos, etiquetas válidas (triage.md), hitos, personas,
+      historias padre, dependencias y orden. Forma parte de task check.
+    cmds:
+      - scripts/gh-backlog.sh --validate
+
+  gh:bootstrap:
+    desc: Crea hitos y etiquetas en GitHub y enlaza el tablero 80 (DRY=1 para simular)
+    summary: |
+      Idempotente. Crea los 5 hitos del enunciado, las etiquetas de docs/agents/triage.md
+      y enlaza el repo al tablero IA-P1-BCN/projects/80. Publica en GitHub: con DRY=1
+      solo muestra lo que haría. Ver docs/agents/issue-tracker.md.
+    cmds:
+      - scripts/gh-bootstrap.sh {{if eq .DRY "1"}}--dry-run{{end}}

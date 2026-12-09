@@ -1,0 +1,20 @@
+[project]
+name = "riesgo-ictus"
+version = "0.1.0"
+description = "Clasificación de antecedentes de ictus con redes neuronales y MLOps"
+requires-python = ">=3.12,<3.13"
+dependencies = []
+
+[dependency-groups]
+dev = ["ruff>=0.8", "pytest>=8"]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = [".agents", ".claude"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

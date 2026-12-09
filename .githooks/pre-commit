@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Bloquea secretos en los cambios preparados. Lo instala `task setup`.
+set -euo pipefail
+if ! command -v gitleaks >/dev/null; then
+  echo "✗ gitleaks no está instalado (brew install gitleaks). Ver docs/agents/security.md" >&2
+  exit 1
+fi
+gitleaks git --staged --redact --no-banner

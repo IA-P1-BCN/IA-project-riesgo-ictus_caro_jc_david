@@ -1,0 +1,1056 @@
+{
+  "_doc": "Semilla del backlog. La leen scripts/gh-bootstrap.sh (hitos) y scripts/gh-backlog.sh (issues). Tras crearlo, la fuente de verdad son las issues de GitHub.",
+  "people": {
+    "C": "carovasq",
+    "J": "jcxk",
+    "D": "davidlafuentem"
+  },
+  "milestones": [
+    {
+      "key": "H1",
+      "title": "H1 · Repo, tablero, EDA y baseline",
+      "due_on": "2026-12-11T22:00:00Z",
+      "description": "Repositorio y tablero listos, datos reproducibles, EDA corto y baseline de scikit-learn."
+    },
+    {
+      "key": "H2",
+      "title": "H2 · Red neuronal Keras",
+      "due_on": "2026-12-14T22:00:00Z",
+      "description": "Red densa con Keras comparada con el baseline, con el overfitting controlado."
+    },
+    {
+      "key": "H3",
+      "title": "H3 · Experimentos MLflow",
+      "due_on": "2026-12-15T22:00:00Z",
+      "description": "Al menos cinco experimentos en MLflow, regla de selección y evaluación en test una sola vez."
+    },
+    {
+      "key": "H4",
+      "title": "H4 · API o app en local",
+      "due_on": "2026-12-16T22:00:00Z",
+      "description": "API FastAPI en local. Nivel avanzado (Docker, base de datos, despliegue) solo con el medio hecho."
+    },
+    {
+      "key": "H5",
+      "title": "H5 · README, informe y demo",
+      "due_on": "2026-12-17T22:00:00Z",
+      "description": "Entrega: 17/12/2026 a las 23:00 (Barcelona). README e informe completos y demo ensayada."
+    }
+  ],
+  "items": [
+    {
+      "key": "1",
+      "type": "story",
+      "milestone": "H1",
+      "prio": "alta",
+      "area": [
+        "infra"
+      ],
+      "nivel": "esencial",
+      "assignees": [
+        "J"
+      ],
+      "title": "Base del repositorio y tablero",
+      "body": "**Como** equipo **quiero** un repositorio con reglas, comandos y tablero **para** trabajar sin pisarnos.\n\n## Criterios de aceptación\n\n1. `task` → lista los comandos con su descripción.\n2. `task check` → todo en verde en local y en CI.\n3. El tablero 80 muestra los hitos y las historias."
+    },
+    {
+      "key": "1.1",
+      "type": "task",
+      "parent": "1",
+      "size": "S",
+      "milestone": "H1",
+      "prio": "alta",
+      "area": [
+        "infra"
+      ],
+      "nivel": "esencial",
+      "assignees": [
+        "J"
+      ],
+      "closed": true,
+      "title": "Commit del bootstrap: AGENTS.md, Taskfile, hooks y CI",
+      "body": "1. `task check` → verde.\n2. `git log -1` → commit convencional de Juan Carlos."
+    },
+    {
+      "key": "1.2",
+      "type": "task",
+      "parent": "1",
+      "size": "XS",
+      "milestone": "H1",
+      "prio": "alta",
+      "area": [
+        "infra"
+      ],
+      "nivel": "esencial",
+      "assignees": [
+        "J"
+      ],
+      "closed": true,
+      "blocked_by": [
+        "1.1"
+      ],
+      "title": "Crear hitos, etiquetas y enlazar el tablero (task gh:bootstrap)",
+      "body": "1. `gh api repos/{owner}/{repo}/milestones --jq length` → 5.\n2. `gh label list` → incluye `size:`, `prio:`, `area:` y `nivel:`."
+    },
+    {
+      "key": "1.4",
+      "type": "task",
+      "parent": "1",
+      "size": "S",
+      "milestone": "H1",
+      "prio": "alta",
+      "area": [
+        "infra"
+      ],
+      "nivel": "esencial",
+      "assignees": [
+        "J"
+      ],
+      "blocked_by": [
+        "1.1"
+      ],
+      "title": "Dependencias base en un solo PR (pandas, scikit-learn, tensorflow, mlflow, fastapi)",
+      "body": "1. `pyproject.toml` con pandas, scikit-learn, tensorflow, mlflow, fastapi, uvicorn y pydantic; `uv.lock` regenerado.\n2. `uv run python -c \"import tensorflow, sklearn, mlflow, fastapi\"` → sin errores en macOS arm64 y en CI.\n3. Nadie más toca `uv.lock` en los primeros días (acuerdos.md).",
+      "reviewer": "D"
+    },
+    {
+      "key": "2",
+      "type": "story",
+      "milestone": "H1",
+      "prio": "alta",
+      "area": [
+        "datos"
+      ],
+      "nivel": "esencial",
+      "assignees": [
+        "J"
+      ],
+      "title": "Datos disponibles y reproducibles",
+      "body": "**Como** miembro del equipo **quiero** descargar el dataset con un comando **para** que todos trabajemos con el mismo fichero.\n\n## Criterios de aceptación\n\n1. `task data:fetch` → descarga `data/stroke.csv` y verifica su sha256.\n2. `task data:describe` → resumen de columnas, nulos y balance en ~20 líneas.\n3. `git status` → el CSV no aparece (está ignorado)."
+    },
+    {
+      "key": "2.1",
+      "type": "task",
+      "parent": "2",
+      "size": "S",
+      "milestone": "H1",
+      "prio": "alta",
+      "area": [
+        "datos"
+      ],
+      "nivel": "esencial",
+      "assignees": [
+        "J"
+      ],
+      "blocked_by": [
+        "1.1"
+      ],
+      "title": "CSV reproducible: task data:fetch con verificación sha256",
+      "body": "1. Comprobar la licencia del dataset en Kaggle: el repo es **público**.\n2. Si permite redistribuir: CSV como asset de una release y `task data:fetch` lo descarga.\n   Si no: cada persona lo baja de Drive y `task data:fetch` solo verifica ruta y sha256.\n3. `shasum -a 256 data/stroke.csv` coincide con el valor documentado.\n4. Script en bash en `scripts/`, sin Python.",
+      "reviewer": "C"
+    },
+    {
+      "key": "2.2",
+      "type": "task",
+      "parent": "2",
+      "size": "S",
+      "milestone": "H1",
+      "prio": "media",
+      "area": [
+        "datos"
+      ],
+      "nivel": "esencial",
+      "assignees": [
+        "J"
+      ],
+      "blocked_by": [
+        "2.1"
+      ],
+      "title": "task data:describe: resumen del dataset en ~20 líneas",
+      "body": "1. `task data:describe` → columnas, tipos, nulos por columna y % de positivos.\n2. Salida de 25 líneas como máximo (ahorra tokens a los agentes).\n3. En bash/awk: no añade dependencias (evita conflictos en uv.lock).",
+      "reviewer": "C"
+    },
+    {
+      "key": "3",
+      "type": "story",
+      "milestone": "H1",
+      "prio": "alta",
+      "area": [
+        "datos"
+      ],
+      "nivel": "esencial",
+      "assignees": [
+        "D"
+      ],
+      "title": "EDA corto",
+      "body": "**Como** equipo **quiero** entender el dataset **para** decidir el preprocesado con datos.\n\n## Criterios de aceptación\n\n1. `notebooks/01_eda.ipynb` muestra la distribución del target, los nulos y las variables más relacionadas con el ictus.\n2. Las conclusiones dicen qué se imputa y qué se descarta, y por qué."
+    },
+    {
+      "key": "3.1",
+      "type": "task",
+      "parent": "3",
+      "size": "M",
+      "milestone": "H1",
+      "prio": "alta",
+      "area": [
+        "datos"
+      ],
+      "nivel": "esencial",
+      "assignees": [
+        "D"
+      ],
+      "blocked_by": [
+        "2.1"
+      ],
+      "title": "Notebook EDA: target, nulos y variables relacionadas",
+      "body": "1. `task nb:read FILE=notebooks/01_eda.ipynb` → secciones de target, nulos (`bmi`) y relación con `stroke`.\n2. Los gráficos se guardan también en `reports/figures/`.",
+      "reviewer": "C"
+    },
+    {
+      "key": "3.2",
+      "type": "task",
+      "parent": "3",
+      "size": "S",
+      "milestone": "H1",
+      "prio": "media",
+      "area": [
+        "docs"
+      ],
+      "nivel": "esencial",
+      "assignees": [
+        "D"
+      ],
+      "blocked_by": [
+        "3.1"
+      ],
+      "title": "Conclusiones del EDA: qué se imputa y qué se descarta",
+      "body": "1. Celda final del notebook con las decisiones (imputación de `bmi`, `id` fuera, categoría `Other` de `gender`).\n2. Cada decisión, con su motivo en una línea.",
+      "reviewer": "C"
+    },
+    {
+      "key": "4",
+      "type": "story",
+      "milestone": "H1",
+      "prio": "alta",
+      "area": [
+        "datos"
+      ],
+      "nivel": "esencial",
+      "assignees": [
+        "D"
+      ],
+      "title": "Preprocesado y partición",
+      "body": "**Como** equipo **quiero** un preprocesado único y una partición fija **para** que todos los modelos se comparen con los mismos datos.\n\n## Criterios de aceptación\n\n1. Propuesta OpenSpec del preprocesado validada (`task spec:validate`).\n2. `task test` → tests del preprocesado en verde.\n3. La partición train/val/test es estratificada, con semilla fija, y se reutiliza."
+    },
+    {
+      "key": "4.1",
+      "type": "task",
+      "parent": "4",
+      "size": "S",
+      "milestone": "H1",
+      "prio": "alta",
+      "area": [
+        "datos"
+      ],
+      "nivel": "esencial",
+      "assignees": [
+        "D"
+      ],
+      "blocked_by": [
+        "3.2"
+      ],
+      "title": "Propuesta OpenSpec: contrato de preprocesado",
+      "body": "1. `openspec/changes/<id>/` con entradas, transformaciones y salida del preprocesado.\n2. `task spec:validate` → verde.",
+      "reviewer": "C",
+      "co_reviewers": [
+        "J"
+      ]
+    },
+    {
+      "key": "4.2",
+      "type": "task",
+      "parent": "4",
+      "size": "M",
+      "milestone": "H1",
+      "prio": "alta",
+      "area": [
+        "datos"
+      ],
+      "nivel": "esencial",
+      "assignees": [
+        "D"
+      ],
+      "blocked_by": [
+        "4.1"
+      ],
+      "title": "src/preprocess.py: imputación, one-hot y escalado (TDD)",
+      "body": "1. Ajustado solo con train (ml-rules.md).\n2. `task test` → tests del preprocesado en verde.",
+      "reviewer": "C"
+    },
+    {
+      "key": "4.3",
+      "type": "task",
+      "parent": "4",
+      "size": "S",
+      "milestone": "H1",
+      "prio": "alta",
+      "area": [
+        "datos"
+      ],
+      "nivel": "esencial",
+      "assignees": [
+        "D"
+      ],
+      "blocked_by": [
+        "4.1"
+      ],
+      "title": "Partición estratificada train/val/test con semilla fija",
+      "body": "1. Índices guardados y reutilizables.\n2. Un test comprueba que el % de positivos es parecido en las tres particiones.",
+      "reviewer": "C"
+    },
+    {
+      "key": "5",
+      "type": "story",
+      "milestone": "H1",
+      "prio": "alta",
+      "area": [
+        "modelo"
+      ],
+      "nivel": "esencial",
+      "assignees": [
+        "C"
+      ],
+      "title": "Baseline con scikit-learn",
+      "body": "**Como** equipo **quiero** un baseline sencillo **para** saber si la red neuronal aporta algo.\n\n## Criterios de aceptación\n\n1. Regresión logística con el desbalance tratado y su justificación.\n2. Recall, precisión, F1 y AUC-ROC en validación.\n3. Umbral elegido en validación."
+    },
+    {
+      "key": "5.1",
+      "type": "task",
+      "parent": "5",
+      "size": "M",
+      "milestone": "H1",
+      "prio": "alta",
+      "area": [
+        "modelo"
+      ],
+      "nivel": "esencial",
+      "assignees": [
+        "C"
+      ],
+      "blocked_by": [
+        "4.2",
+        "4.3"
+      ],
+      "title": "Regresión logística con class_weight y métricas en validación",
+      "body": "1. Las 5 métricas de ml-rules.md en validación.\n2. El test no se usa.",
+      "reviewer": "D"
+    },
+    {
+      "key": "5.2",
+      "type": "task",
+      "parent": "5",
+      "size": "S",
+      "milestone": "H1",
+      "prio": "alta",
+      "area": [
+        "modelo"
+      ],
+      "nivel": "esencial",
+      "assignees": [
+        "C"
+      ],
+      "blocked_by": [
+        "5.1"
+      ],
+      "title": "Ajuste del umbral del baseline en validación",
+      "body": "1. Curva precisión-recall en validación.\n2. Umbral elegido con su motivo en una línea.",
+      "reviewer": "D"
+    },
+    {
+      "key": "5.3",
+      "type": "task",
+      "parent": "5",
+      "size": "S",
+      "milestone": "H1",
+      "prio": "media",
+      "area": [
+        "modelo"
+      ],
+      "nivel": "medio",
+      "assignees": [
+        "J"
+      ],
+      "blocked_by": [
+        "4.2",
+        "4.3"
+      ],
+      "title": "Validación cruzada del baseline",
+      "body": "1. Validación cruzada estratificada en train (5 particiones).\n2. Media y desviación del recall y del F1.",
+      "reviewer": "C"
+    },
+    {
+      "key": "6",
+      "type": "story",
+      "milestone": "H2",
+      "prio": "alta",
+      "area": [
+        "modelo"
+      ],
+      "nivel": "esencial",
+      "assignees": [
+        "C"
+      ],
+      "title": "Red neuronal densa comparada con el baseline",
+      "body": "**Como** equipo **quiero** una red densa con Keras **para** compararla con el baseline.\n\n## Criterios de aceptación\n\n1. Propuesta OpenSpec del contrato del modelo validada.\n2. Red con Dropout y EarlyStopping; curvas de pérdida sin overfitting sin explicar.\n3. Tabla baseline vs red en validación."
+    },
+    {
+      "key": "6.1",
+      "type": "task",
+      "parent": "6",
+      "size": "S",
+      "milestone": "H2",
+      "prio": "alta",
+      "area": [
+        "modelo"
+      ],
+      "nivel": "esencial",
+      "assignees": [
+        "C"
+      ],
+      "blocked_by": [
+        "4.1"
+      ],
+      "title": "Propuesta OpenSpec: contrato del modelo (entradas, umbral, salida)",
+      "body": "1. `openspec/changes/<id>/` con entradas, salida y cómo se elige el umbral.\n2. `task spec:validate` → verde.",
+      "reviewer": "D",
+      "co_reviewers": [
+        "J"
+      ]
+    },
+    {
+      "key": "6.2",
+      "type": "task",
+      "parent": "6",
+      "size": "M",
+      "milestone": "H2",
+      "prio": "alta",
+      "area": [
+        "modelo"
+      ],
+      "nivel": "esencial",
+      "assignees": [
+        "C"
+      ],
+      "blocked_by": [
+        "6.1",
+        "4.2",
+        "4.3"
+      ],
+      "title": "Red densa Keras con Dropout, L2, EarlyStopping y class_weight",
+      "body": "1. Regularización: Dropout, L2 (`kernel_regularizer`) y EarlyStopping sobre validación.\n2. Semillas fijas.\n3. Las 5 métricas en validación.\n4. `task test` → verde.",
+      "reviewer": "D"
+    },
+    {
+      "key": "6.3",
+      "type": "task",
+      "parent": "6",
+      "size": "S",
+      "milestone": "H2",
+      "prio": "alta",
+      "area": [
+        "modelo"
+      ],
+      "nivel": "esencial",
+      "assignees": [
+        "C"
+      ],
+      "blocked_by": [
+        "6.2"
+      ],
+      "title": "Curvas de pérdida train/val y control del overfitting",
+      "body": "1. Gráfico en `reports/figures/`.\n2. Una línea sobre si hay overfitting y qué se hizo.",
+      "reviewer": "D"
+    },
+    {
+      "key": "6.4",
+      "type": "task",
+      "parent": "6",
+      "size": "S",
+      "milestone": "H2",
+      "prio": "alta",
+      "area": [
+        "modelo"
+      ],
+      "nivel": "esencial",
+      "assignees": [
+        "C"
+      ],
+      "blocked_by": [
+        "5.2",
+        "6.2"
+      ],
+      "title": "Tabla comparativa baseline vs red en validación",
+      "body": "1. Tabla con las 5 métricas de ambos modelos.\n2. Conclusión en dos líneas.",
+      "reviewer": "D"
+    },
+    {
+      "key": "7",
+      "type": "story",
+      "milestone": "H3",
+      "prio": "alta",
+      "area": [
+        "mlflow"
+      ],
+      "nivel": "esencial",
+      "assignees": [
+        "C"
+      ],
+      "title": "Experimentos registrados y modelo final elegido",
+      "body": "**Como** equipo **quiero** registrar los experimentos en MLflow **para** elegir el modelo final con una regla y no a ojo.\n\n## Criterios de aceptación\n\n1. `task mlflow:ui` → al menos cinco ejecuciones con las mismas métricas.\n2. La regla de selección está en el README antes de mirar el test.\n3. El test se evalúa una sola vez."
+    },
+    {
+      "key": "7.0",
+      "type": "task",
+      "parent": "7",
+      "size": "S",
+      "milestone": "H1",
+      "prio": "alta",
+      "area": [
+        "mlflow",
+        "infra"
+      ],
+      "nivel": "esencial",
+      "assignees": [
+        "J"
+      ],
+      "blocked_by": [
+        "1.4"
+      ],
+      "title": "MLflow en local: task mlflow:ui, mlruns ignorado y guía de uso",
+      "body": "1. Según el acuerdo sobre la evidencia de MLflow (docs/agents/acuerdos.md).\n2. `task mlflow:ui` → interfaz en `localhost:5000`; `mlruns/` ignorado si es local.\n3. Guía corta en docs/agents/ml-rules.md: nombre de ejecución, etiquetas `author` y `model`, y las 5 métricas fijas.",
+      "reviewer": "C"
+    },
+    {
+      "key": "1.3",
+      "type": "task",
+      "parent": "1",
+      "size": "XS",
+      "milestone": "H1",
+      "prio": "alta",
+      "area": [
+        "infra"
+      ],
+      "nivel": "esencial",
+      "assignees": [
+        "J"
+      ],
+      "blocked_by": [
+        "1.4",
+        "2.2",
+        "7.0"
+      ],
+      "title": "Proteger main: 1 revisión y CI obligatoria",
+      "body": "1. `gh api repos/{owner}/{repo}/branches/main/protection --jq .required_pull_request_reviews.required_approving_review_count` → 1.\n2. Un push directo a `main` → rechazado."
+    },
+    {
+      "key": "7.1",
+      "type": "task",
+      "parent": "7",
+      "size": "M",
+      "milestone": "H3",
+      "prio": "alta",
+      "area": [
+        "mlflow"
+      ],
+      "nivel": "esencial",
+      "assignees": [
+        "C"
+      ],
+      "blocked_by": [
+        "6.2",
+        "7.0"
+      ],
+      "title": "src/train.py registra parámetros, métricas fijas y paquete del modelo",
+      "body": "1. Cada ejecución registra parámetros, semilla, las 5 métricas y modelo + preprocesado + configuración.\n2. `task mlflow:ui` abre la interfaz en local.",
+      "reviewer": "D"
+    },
+    {
+      "key": "7.2",
+      "type": "task",
+      "parent": "7",
+      "size": "S",
+      "milestone": "H3",
+      "prio": "alta",
+      "area": [
+        "mlflow"
+      ],
+      "nivel": "esencial",
+      "assignees": [
+        "C"
+      ],
+      "blocked_by": [
+        "7.1"
+      ],
+      "title": "Experimentos del baseline (al menos 2 ejecuciones)",
+      "body": "1. Dos o más ejecuciones del baseline en MLflow, con parámetros distintos.",
+      "reviewer": "D"
+    },
+    {
+      "key": "7.3",
+      "type": "task",
+      "parent": "7",
+      "size": "S",
+      "milestone": "H3",
+      "prio": "alta",
+      "area": [
+        "mlflow"
+      ],
+      "nivel": "esencial",
+      "assignees": [
+        "C"
+      ],
+      "blocked_by": [
+        "7.1"
+      ],
+      "title": "Experimentos de la red (al menos 2 ejecuciones)",
+      "body": "1. Dos o más ejecuciones de la red en MLflow, con arquitecturas o regularización distintas.",
+      "reviewer": "D"
+    },
+    {
+      "key": "7.4",
+      "type": "task",
+      "parent": "7",
+      "size": "S",
+      "milestone": "H3",
+      "prio": "alta",
+      "area": [
+        "mlflow"
+      ],
+      "nivel": "esencial",
+      "assignees": [
+        "C"
+      ],
+      "blocked_by": [
+        "7.1"
+      ],
+      "title": "Experimentos de desbalance: umbral frente a sobremuestreo",
+      "body": "1. Dos o más ejecuciones comparando estrategias de desbalance (sobremuestreo solo en train).",
+      "reviewer": "D"
+    },
+    {
+      "key": "7.5",
+      "type": "task",
+      "parent": "7",
+      "size": "S",
+      "milestone": "H3",
+      "prio": "alta",
+      "area": [
+        "docs"
+      ],
+      "nivel": "esencial",
+      "assignees": [
+        "C"
+      ],
+      "blocked_by": [
+        "7.2",
+        "7.3",
+        "7.4"
+      ],
+      "title": "Regla de selección del modelo en el README, antes de mirar el test",
+      "body": "1. El README dice con qué métrica y condición se elige el modelo final.\n2. El commit es anterior a la evaluación en test (7.6).",
+      "reviewer": "D",
+      "co_reviewers": [
+        "J"
+      ]
+    },
+    {
+      "key": "7.6",
+      "type": "task",
+      "parent": "7",
+      "size": "S",
+      "milestone": "H3",
+      "prio": "alta",
+      "area": [
+        "modelo"
+      ],
+      "nivel": "esencial",
+      "assignees": [
+        "D"
+      ],
+      "blocked_by": [
+        "7.5"
+      ],
+      "title": "Evaluación en test, una sola vez, del modelo elegido",
+      "body": "1. Una única ejecución en MLflow con las métricas de test.\n2. Diferencia train-test registrada (alarma si pasa de 5 puntos).",
+      "reviewer": "C"
+    },
+    {
+      "key": "7.7",
+      "type": "task",
+      "parent": "7",
+      "size": "M",
+      "milestone": "H3",
+      "prio": "media",
+      "area": [
+        "mlflow"
+      ],
+      "nivel": "medio",
+      "assignees": [
+        "J"
+      ],
+      "blocked_by": [
+        "7.1"
+      ],
+      "title": "Búsqueda de hiperparámetros (KerasTuner u Optuna) en MLflow",
+      "body": "1. `src/tune.py` (fichero propio): búsqueda en validación con KerasTuner u Optuna; cada prueba registrada en MLflow.\n2. Mejor configuración anotada en el informe.\n3. Ninguna tarea espera a esta: si mejora, es una ejecución candidata más para la regla (7.5).",
+      "reviewer": "C"
+    },
+    {
+      "key": "8",
+      "type": "story",
+      "milestone": "H4",
+      "prio": "alta",
+      "area": [
+        "api"
+      ],
+      "nivel": "esencial",
+      "assignees": [
+        "D"
+      ],
+      "title": "API de predicción con FastAPI en local",
+      "body": "**Como** médico **quiero** enviar los datos de un paciente **para** recibir la clasificación antes de la consulta.\n\n## Criterios de aceptación\n\n1. `task api` → servidor en local.\n2. `curl -s localhost:8000/health | jq .status` → \"ok\".\n3. `/predict` con un paciente de ejemplo → clase y probabilidad."
+    },
+    {
+      "key": "8.1",
+      "type": "task",
+      "parent": "8",
+      "size": "S",
+      "milestone": "H4",
+      "prio": "alta",
+      "area": [
+        "api"
+      ],
+      "nivel": "esencial",
+      "assignees": [
+        "D"
+      ],
+      "blocked_by": [
+        "6.1"
+      ],
+      "title": "Propuesta OpenSpec: contrato de la API (/health, /predict, esquema)",
+      "body": "1. `openspec/changes/<id>/` con rutas, esquema de entrada y respuesta, y errores.\n2. `task spec:validate` → verde.",
+      "reviewer": "C"
+    },
+    {
+      "key": "8.2",
+      "type": "task",
+      "parent": "8",
+      "size": "M",
+      "milestone": "H4",
+      "prio": "alta",
+      "area": [
+        "api"
+      ],
+      "nivel": "esencial",
+      "assignees": [
+        "D"
+      ],
+      "blocked_by": [
+        "8.1",
+        "7.6"
+      ],
+      "title": "FastAPI: /health y /predict con validación pydantic",
+      "body": "1. `task api` arranca el servidor.\n2. Entrada inválida → 422 con mensaje claro.",
+      "reviewer": "C"
+    },
+    {
+      "key": "8.3",
+      "type": "task",
+      "parent": "8",
+      "size": "S",
+      "milestone": "H4",
+      "prio": "media",
+      "area": [
+        "api"
+      ],
+      "nivel": "medio",
+      "assignees": [
+        "D"
+      ],
+      "blocked_by": [
+        "8.2"
+      ],
+      "title": "Tests pytest del endpoint y del preprocesado",
+      "body": "1. `task test` → tests de `/health`, `/predict` válido e inválido.\n2. Sin datos reales de pacientes (security.md).",
+      "reviewer": "C"
+    },
+    {
+      "key": "9",
+      "type": "story",
+      "milestone": "H4",
+      "prio": "baja",
+      "area": [
+        "infra"
+      ],
+      "nivel": "avanzado",
+      "assignees": [
+        "C"
+      ],
+      "title": "Versión dockerizada de la API",
+      "body": "**Como** equipo **quiero** la API en un contenedor **para** ejecutarla igual en cualquier máquina.\n\n## Criterios de aceptación\n\n1. `task docker:run` → API respondiendo en `localhost:8000/health`."
+    },
+    {
+      "key": "9.1",
+      "type": "task",
+      "parent": "9",
+      "size": "M",
+      "milestone": "H4",
+      "prio": "baja",
+      "area": [
+        "infra"
+      ],
+      "nivel": "avanzado",
+      "assignees": [
+        "C"
+      ],
+      "blocked_by": [
+        "8.2"
+      ],
+      "title": "Dockerfile y task docker:run",
+      "body": "1. Imagen sin secretos ni datos.\n2. `task docker:run` → `/health` responde \"ok\".",
+      "reviewer": "D"
+    },
+    {
+      "key": "10",
+      "type": "story",
+      "milestone": "H4",
+      "prio": "baja",
+      "area": [
+        "api"
+      ],
+      "nivel": "avanzado",
+      "assignees": [
+        "D"
+      ],
+      "title": "Guardar entradas y predicciones en una base de datos",
+      "body": "**Como** equipo **quiero** guardar lo que entra y sale de la API **para** poder auditar las predicciones.\n\n## Criterios de aceptación\n\n1. Cada llamada a `/predict` queda en SQLite.\n2. Solo datos sintéticos en pruebas y demo (security.md)."
+    },
+    {
+      "key": "10.1",
+      "type": "task",
+      "parent": "10",
+      "size": "M",
+      "milestone": "H4",
+      "prio": "baja",
+      "area": [
+        "api"
+      ],
+      "nivel": "avanzado",
+      "assignees": [
+        "D"
+      ],
+      "blocked_by": [
+        "8.2"
+      ],
+      "title": "SQLite con entradas sintéticas y predicciones",
+      "body": "1. Tabla con entrada, predicción, probabilidad y fecha.\n2. El fichero de la base de datos está ignorado por git.",
+      "reviewer": "C"
+    },
+    {
+      "key": "11",
+      "type": "story",
+      "milestone": "H4",
+      "prio": "baja",
+      "area": [
+        "infra"
+      ],
+      "nivel": "avanzado",
+      "assignees": [
+        "C"
+      ],
+      "title": "Despliegue en un servidor público",
+      "body": "**Como** equipo **quiero** la API publicada **para** enseñarla sin depender de un portátil.\n\n## Criterios de aceptación\n\n1. URL pública con `/health` respondiendo.\n2. Configuración por variables de entorno, sin secretos en Git."
+    },
+    {
+      "key": "11.1",
+      "type": "task",
+      "parent": "11",
+      "size": "M",
+      "milestone": "H4",
+      "prio": "baja",
+      "area": [
+        "infra"
+      ],
+      "nivel": "avanzado",
+      "assignees": [
+        "C"
+      ],
+      "blocked_by": [
+        "9.1"
+      ],
+      "title": "Despliegue en Render con variables de entorno",
+      "body": "1. `curl -s <url>/health | jq .status` → \"ok\".\n2. Ningún secreto en el repo (`task secrets` → verde).",
+      "reviewer": "D"
+    },
+    {
+      "key": "12",
+      "type": "story",
+      "milestone": "H5",
+      "prio": "alta",
+      "area": [
+        "docs"
+      ],
+      "nivel": "esencial",
+      "assignees": [
+        "D"
+      ],
+      "title": "Informe de rendimiento y README final",
+      "body": "**Como** hospital **quiero** un informe del rendimiento **para** decidir si el prototipo sirve.\n\n## Criterios de aceptación\n\n1. Recall, precisión, F1 y AUC-ROC en test, matriz de confusión y variables que más pesan.\n2. Diferencia train-test explicada.\n3. README con resultados, regla de selección y cómo ejecutarlo."
+    },
+    {
+      "key": "12.1",
+      "type": "task",
+      "parent": "12",
+      "size": "M",
+      "milestone": "H5",
+      "prio": "alta",
+      "area": [
+        "docs"
+      ],
+      "nivel": "esencial",
+      "assignees": [
+        "D"
+      ],
+      "blocked_by": [
+        "7.6"
+      ],
+      "title": "Informe: métricas en test, matriz de confusión y diferencia train-test",
+      "body": "1. Sección del informe con las métricas de 7.6 y la matriz de confusión.\n2. Explicación de la diferencia train-test.",
+      "reviewer": "J"
+    },
+    {
+      "key": "12.2",
+      "type": "task",
+      "parent": "12",
+      "size": "S",
+      "milestone": "H5",
+      "prio": "alta",
+      "area": [
+        "modelo"
+      ],
+      "nivel": "esencial",
+      "assignees": [
+        "D"
+      ],
+      "blocked_by": [
+        "7.6"
+      ],
+      "title": "Variables que más pesan (importancia por permutación)",
+      "body": "1. Gráfico de importancia por permutación en `reports/figures/`.\n2. Tres conclusiones en el informe.",
+      "reviewer": "C"
+    },
+    {
+      "key": "12.3",
+      "type": "task",
+      "parent": "12",
+      "size": "S",
+      "milestone": "H5",
+      "prio": "alta",
+      "area": [
+        "docs"
+      ],
+      "nivel": "esencial",
+      "assignees": [
+        "J"
+      ],
+      "blocked_by": [
+        "12.1"
+      ],
+      "title": "README final: resultados, regla de selección y cómo ejecutarlo",
+      "body": "1. Estado de los 5 hitos marcado.\n2. `task docs:check` → verde (README de 60 líneas como máximo; el detalle va a docs/).",
+      "reviewer": "C"
+    },
+    {
+      "key": "13",
+      "type": "story",
+      "milestone": "H5",
+      "prio": "alta",
+      "area": [
+        "docs"
+      ],
+      "nivel": "esencial",
+      "assignees": [
+        "C",
+        "J",
+        "D"
+      ],
+      "title": "Demo ensayada",
+      "body": "**Como** equipo **quiero** ensayar la presentación **para** que cada persona pueda responder sobre todo el proyecto.\n\n## Criterios de aceptación\n\n1. Diapositivas y guion listos.\n2. Ensayo completo con turno de preguntas antes del 17/12 a las 23:00."
+    },
+    {
+      "key": "13.1",
+      "type": "task",
+      "parent": "13",
+      "size": "S",
+      "milestone": "H5",
+      "prio": "alta",
+      "area": [
+        "docs"
+      ],
+      "nivel": "esencial",
+      "assignees": [
+        "D"
+      ],
+      "blocked_by": [
+        "12.1"
+      ],
+      "title": "Diapositivas de la presentación técnica",
+      "body": "1. Problema, datos, modelos, resultados, demo y limitaciones.\n2. Cada persona presenta una parte.",
+      "reviewer": "J"
+    },
+    {
+      "key": "13.2",
+      "type": "task",
+      "parent": "13",
+      "size": "XS",
+      "milestone": "H5",
+      "prio": "alta",
+      "area": [
+        "docs"
+      ],
+      "nivel": "esencial",
+      "assignees": [
+        "D"
+      ],
+      "blocked_by": [
+        "8.2"
+      ],
+      "title": "Guion de la demo en vivo",
+      "body": "1. Pasos: `task api` y una petición de ejemplo con un paciente sintético.\n2. Plan B si falla la red o el portátil.",
+      "reviewer": "C"
+    },
+    {
+      "key": "13.3",
+      "type": "task",
+      "parent": "13",
+      "size": "S",
+      "milestone": "H5",
+      "prio": "alta",
+      "area": [
+        "docs"
+      ],
+      "nivel": "esencial",
+      "assignees": [
+        "C",
+        "J",
+        "D"
+      ],
+      "blocked_by": [
+        "13.1",
+        "13.2"
+      ],
+      "title": "Ensayo con preguntas: cada persona explica una parte que no hizo",
+      "body": "1. Ensayo cronometrado.\n2. Cada persona responde preguntas sobre una parte que no implementó."
+    }
+  ]
+}
