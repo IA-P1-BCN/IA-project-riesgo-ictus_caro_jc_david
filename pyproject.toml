@@ -3,7 +3,15 @@ name = "riesgo-ictus"
 version = "0.1.0"
 description = "Clasificación de antecedentes de ictus con redes neuronales y MLOps"
 requires-python = ">=3.12,<3.13"
-dependencies = []
+dependencies = [
+    "fastapi>=0.166.0",
+    "mlflow>=3.18.1",
+    "pandas>=3.1.2",
+    "pydantic>=2.14.4",
+    "scikit-learn>=1.9.1",
+    "tensorflow>=2.22.0",
+    "uvicorn[standard]>=0.56.0",
+]
 
 [dependency-groups]
 dev = ["ruff>=0.8", "pytest>=8"]
