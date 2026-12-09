@@ -4,10 +4,11 @@
 # Si no hay red o Kaggle falla, muestra cómo descargarlo a mano y verificarlo.
 set -euo pipefail
 
-URL="https://www.kaggle.com/api/v1/datasets/download/fedesoriano/stroke-prediction-dataset"
+# DATA_FETCH_URL, DATA_FETCH_SHA256 y DATA_FETCH_DEST: solo para tests (tests/test_scripts_data.py).
+URL="${DATA_FETCH_URL:-https://www.kaggle.com/api/v1/datasets/download/fedesoriano/stroke-prediction-dataset}"
 KAGGLE_PAGE="https://www.kaggle.com/datasets/fedesoriano/stroke-prediction-dataset"
-EXPECTED_SHA256="644d473b05d2797006bd94865e4f8bb057f0c721617911613c82c8fcfc707420"
-DEST="data/stroke.csv"
+EXPECTED_SHA256="${DATA_FETCH_SHA256:-644d473b05d2797006bd94865e4f8bb057f0c721617911613c82c8fcfc707420}"
+DEST="${DATA_FETCH_DEST:-data/stroke.csv}"
 
 cd "$(git rev-parse --show-toplevel)"
 
