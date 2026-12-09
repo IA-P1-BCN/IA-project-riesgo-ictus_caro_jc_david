@@ -167,7 +167,7 @@ tasks:
     summary: |
       Recorre las issues abiertas y compara la etiqueta «bloqueada» con las dependencias
       nativas (blocked by): la quita si ya no queda ningún bloqueante abierto, y la pone
-      si falta. Ejecútalo después de mergear una PR que cierra issues.
+      si falta. Lo hace sola la Action desbloquear al cerrar o reabrir issues; esto, a mano.
       Ejemplo: task gh:desbloquear DRY=1. Ver docs/agents/triage.md.
     cmds:
       - bash scripts/gh-unblock.sh {{if eq .DRY "1"}}--dry-run{{end}}

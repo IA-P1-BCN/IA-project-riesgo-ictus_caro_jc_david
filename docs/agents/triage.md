@@ -29,8 +29,8 @@ gh api --method POST repos/{owner}/{repo}/issues/<bloqueada>/dependencies/blocke
 gh api repos/{owner}/{repo}/issues/<n>/dependencies/blocked_by --jq '.[].number'   # ver
 ```
 
-Mientras tenga un bloqueante abierto, la issue lleva `bloqueada`. Tras cada merge que cierra
-issues, `task gh:desbloquear` la quita de las que ya no tienen bloqueantes abiertos.
+Mientras tenga un bloqueante abierto, la issue lleva `bloqueada`. Al cerrar o reabrir una issue,
+la Action `desbloquear` la recalcula; `task gh:desbloquear` hace lo mismo a mano.
 Una tarea se puede empezar si no tiene bloqueantes abiertos ni persona asignada.
 **Asignación (regla 8):** una tarea nueva va a quien hace sus bloqueantes; si no puede ser, es un
 relevo explícito y lo revisa quien lo recibe. `task backlog:show` lista los relevos.
