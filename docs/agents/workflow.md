@@ -30,7 +30,8 @@ fix(api): valida edad negativa en /predict (#18)
 2. Título en formato de commit convencional.
 3. La plantilla de PR, rellena: qué aporta, cómo probarlo y `Closes #N`.
 4. CI en verde y una aprobación de **otra** persona.
-5. El merge lo hace una persona. Los agentes nunca hacen merge.
+5. El merge lo hace una persona. Los agentes nunca hacen merge. La etiqueta `bloqueada` se
+   actualiza sola al cerrarse issues (Action `desbloquear`).
 
 `Closes #N` cierra la issue al hacer merge; `Refs #N` solo la enlaza (entregas parciales).
 
