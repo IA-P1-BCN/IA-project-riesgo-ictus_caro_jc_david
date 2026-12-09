@@ -21,6 +21,7 @@ Editor: VS Code con la extensión «WSL» (`code .` desde Ubuntu).
    winget install Git.Git Task.Task astral-sh.uv jqlang.jq Gitleaks.Gitleaks koalaman.shellcheck GitHub.cli OpenJS.NodeJS.LTS
    ```
 2. Usa siempre la terminal **Git Bash** para `task`: los scripts necesitan `bash` en el PATH.
+   `winget` viene instalado en Windows 10 (1809+) y 11; si no aparece, instala «App Installer» desde la Microsoft Store.
 3. `gh auth login`, después `task setup` y `task check`.
 
 ## Qué ya está resuelto en el repo

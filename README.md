@@ -7,7 +7,11 @@ Enunciado completo: [docs/SPECS_EXERCISE.md](docs/SPECS_EXERCISE.md).
 ## Inicio rápido
 
 ```sh
-brew install go-task uv gitleaks shellcheck jq gh node   # macOS (Windows: docs/setup-windows.md)
+# macOS / Linux
+brew install go-task uv gitleaks shellcheck jq gh node
+# Windows (winget viene con Windows 10/11; luego usa la terminal Git Bash)
+winget install Git.Git Task.Task astral-sh.uv jqlang.jq Gitleaks.Gitleaks koalaman.shellcheck GitHub.cli OpenJS.NodeJS.LTS
+
 task setup     # dependencias y hooks de git
 task           # lista todos los comandos
 task check     # puerta de calidad antes de una PR

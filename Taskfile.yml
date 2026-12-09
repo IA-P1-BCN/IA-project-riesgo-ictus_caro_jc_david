@@ -25,7 +25,8 @@ tasks:
       de .githooks/: pre-commit (gitleaks) y commit-msg (Conventional Commits).
       Requisitos: go-task, uv, gitleaks, shellcheck, jq, gh y Node (npx).
       En macOS: brew install go-task uv gitleaks shellcheck jq gh node
-      En Windows: docs/setup-windows.md (WSL2 recomendado, o Git Bash).
+      En Windows: winget install Git.Git Task.Task astral-sh.uv jqlang.jq Gitleaks.Gitleaks
+        koalaman.shellcheck GitHub.cli OpenJS.NodeJS.LTS  (y terminal Git Bash; ver docs/setup-windows.md)
     cmds:
       - uv sync
       - git config core.hooksPath .githooks
