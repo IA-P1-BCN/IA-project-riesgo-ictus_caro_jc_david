@@ -12,7 +12,6 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
-import numpy as np
 import sklearn
 from sklearn.model_selection import train_test_split
 
@@ -87,23 +86,22 @@ def _validate_indices(indices: object, dataset: _Dataset) -> None:
 
 
 def _generate(dataset: _Dataset) -> dict:
-    positions = np.arange(len(dataset.labels))
-    labels = np.asarray(dataset.labels)
+    positions = list(range(len(dataset.labels)))
     try:
         remaining, test = train_test_split(
-            positions, test_size=FRACTIONS["test"], stratify=labels, random_state=SEED
+            positions, test_size=FRACTIONS["test"], stratify=dataset.labels, random_state=SEED
         )
         train, validation = train_test_split(
             remaining,
             test_size=_VALIDATION_SHARE,
-            stratify=labels[remaining],
+            stratify=[dataset.labels[index] for index in remaining],
             random_state=SEED,
         )
     except ValueError as error:
         raise ValueError(
             "No hay suficientes casos para crear tres grupos estratificados."
         ) from error
-    indices = {"train": train.tolist(), "validation": validation.tolist(), "test": test.tolist()}
+    indices = {"train": train, "validation": validation, "test": test}
     _validate_indices(indices, dataset)
     return {
         "schema_version": SCHEMA_VERSION,
