@@ -56,6 +56,16 @@ tasks:
     cmds:
       - bash scripts/data-describe.sh {{shellQuote (.FILE | default "data/stroke.csv")}}
 
+  data:split:
+    desc: Crea o valida la reserva estratificada de entrenamiento, validación y test
+    summary: |
+      Lee el CSV verificado, crea data/splits/manifest.json una sola vez y reutiliza sus
+      índices. No transforma datos, no entrena, no evalúa modelos ni descarga archivos.
+      CSV=<ruta> y OUTPUT=<ruta> permiten usar archivos aislados, incluidos nombres con espacios.
+      Las reglas y el procedimiento de verificación están en docs/particion.md.
+    cmds:
+      - uv run python -m src.split --csv {{shellQuote (.CSV | default "data/stroke.csv")}} --output {{shellQuote (.OUTPUT | default "data/splits/manifest.json")}}
+
   check:
     desc: Puerta de calidad antes de una PR (lint, tests, secretos, docs, specs)
     summary: |

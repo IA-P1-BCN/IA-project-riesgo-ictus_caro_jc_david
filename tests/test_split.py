@@ -1,0 +1,353 @@
+"""Particiones: exclusivamente archivos y pacientes sintéticos, sin red."""
+
+import csv
+import hashlib
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from src.split import create_split, generate_split, load_split
+
+
+@pytest.fixture
+def csv_path(tmp_path: Path) -> Path:
+    path = tmp_path / "synthetic.csv"
+    with path.open("w", newline="") as file:
+        writer = csv.writer(file)
+        writer.writerow(["id", "stroke", "synthetic_note"])
+        writer.writerows((i, int(i < 50), "SYNTHETIC_ONLY") for i in range(1000))
+    return path
+
+
+def test_split_sizes(csv_path: Path) -> None:
+    result = generate_split(csv_path)
+    assert {key: len(rows) for key, rows in result["indices"].items()} == {
+        "train": 600,
+        "validation": 200,
+        "test": 200,
+    }
+
+
+def test_split_is_reproducible(csv_path: Path) -> None:
+    assert generate_split(csv_path) == generate_split(csv_path)
+
+
+def test_split_covers_every_position_once(csv_path: Path) -> None:
+    groups = list(generate_split(csv_path)["indices"].values())
+    combined = [index for group in groups for index in group]
+    assert sorted(combined) == list(range(1000))
+
+
+def test_positive_proportions_are_similar(csv_path: Path) -> None:
+    for group in generate_split(csv_path)["indices"].values():
+        positives = sum(index < 50 for index in group)
+        assert 0 < positives < len(group)
+        assert abs(positives / len(group) - 0.05) <= 1 / len(group)
+
+
+@pytest.mark.parametrize(
+    ("contents", "message"),
+    [
+        (b"", "incluir stroke"),
+        (b"stroke\n", "ambas clases"),
+        (b"id\n1\n", "incluir stroke"),
+        (b"stroke,stroke\n0,1\n", "columnas "),
+        (b"stroke\n0\n2\n", "\u00fanicamente 0 y 1"),
+        (b"stroke\nTrue\nFalse\n", "\u00fanicamente 0 y 1"),
+        (b"id,stroke\n1,\n", "sin nulos"),
+        (b"id,stroke\n1\n", "sin nulos"),
+        (b"stroke\n0\n0\n", "ambas clases"),
+        (b"stroke\n0\n1\n", "suficientes casos"),
+        (b"stroke\n0\n0\n0\n1\n1\n1\n", "suficientes casos"),
+        (b"id,stroke\n,0\n", "id contiene"),
+        (b"id,stroke\n1,0\n1,1\n", "id contiene"),
+        (b"id,stroke\n  ,0\n", "id contiene"),
+        (b"stroke\n\xff\n", "UTF-8"),
+    ],
+)
+def test_invalid_input_is_rejected(tmp_path: Path, contents: bytes, message: str) -> None:
+    path = tmp_path / "invalid.csv"
+    path.write_bytes(contents)
+    with pytest.raises(ValueError, match=message):
+        generate_split(path)
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["invalid.csv"]
+
+
+def test_rounding_and_optional_id(tmp_path: Path) -> None:
+    path = tmp_path / "synthetic.csv"
+    path.write_text("stroke\n" + "1\n" * 53 + "0\n" * 950)
+    result = generate_split(path)
+    assert {key: len(rows) for key, rows in result["indices"].items()} == {
+        "train": 601,
+        "validation": 201,
+        "test": 201,
+    }
+
+
+def test_rounding_does_not_add_a_row_due_to_float_error(tmp_path: Path) -> None:
+    path = tmp_path / "small.csv"
+    path.write_text("stroke\n" + "1\n" * 7 + "0\n" * 8)
+    result = generate_split(path)
+    assert {name: len(group) for name, group in result["indices"].items()} == {
+        "train": 9,
+        "validation": 3,
+        "test": 3,
+    }
+
+
+def test_manifest_roundtrip_and_identity(csv_path: Path, tmp_path: Path) -> None:
+    dest = tmp_path / "splits" / "manifest.json"
+    manifest = create_split(csv_path, dest)
+    assert manifest == json.loads(dest.read_text()) == load_split(csv_path, dest)
+    assert manifest["dataset"] == {
+        "sha256": hashlib.sha256(csv_path.read_bytes()).hexdigest(),
+        "n_rows": 1000,
+    }
+    assert manifest["config"] == {
+        "seed": 42,
+        "fractions": {"train": 0.6, "validation": 0.2, "test": 0.2},
+    }
+    assert manifest["schema_version"] == 1
+    assert isinstance(manifest["sklearn_version"], str)
+    assert "SYNTHETIC_ONLY" not in dest.read_text()
+
+
+def test_reuse_does_not_generate_or_rewrite(
+    csv_path: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    dest = tmp_path / "manifest.json"
+    first = create_split(csv_path, dest)
+    stat = dest.stat()
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("No recalcular las pertenencias de una partición existente")
+
+    monkeypatch.setattr("src.split._generate", forbidden)
+    assert create_split(csv_path, dest) == first
+    assert load_split(csv_path, dest) == first
+    assert dest.stat().st_mtime_ns == stat.st_mtime_ns
+    assert dest.stat().st_ino == stat.st_ino
+
+
+@pytest.mark.parametrize("change", ["reverse", "predictor"])
+def test_csv_change_is_rejected_without_overwrite(
+    csv_path: Path, tmp_path: Path, change: str
+) -> None:
+    dest = tmp_path / "manifest.json"
+    create_split(csv_path, dest)
+    before = dest.read_bytes()
+    if change == "reverse":
+        lines = csv_path.read_text().splitlines()
+        csv_path.write_text("\n".join([lines[0], *reversed(lines[1:])]) + "\n")
+    else:
+        csv_path.write_text(csv_path.read_text().replace("SYNTHETIC_ONLY", "CHANGED", 1))
+    for operation in (create_split, load_split):
+        with pytest.raises(ValueError, match="CSV"):
+            operation(csv_path, dest)
+    assert dest.read_bytes() == before
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "schema",
+        "seed",
+        "fractions",
+        "version",
+        "rows",
+        "hash",
+        "boolean",
+        "float",
+        "negative",
+        "out_of_range",
+        "duplicate",
+        "overlap",
+        "size",
+        "group",
+        "labels",
+        "root",
+    ],
+)
+def test_corrupt_manifest_is_rejected(csv_path: Path, tmp_path: Path, change: str) -> None:
+    dest = tmp_path / "manifest.json"
+    result = create_split(csv_path, dest)
+    indices = result["indices"]
+    if change == "schema":
+        result["schema_version"] = True
+    elif change == "seed":
+        result["config"]["seed"] = 43
+    elif change == "fractions":
+        result["config"]["fractions"]["train"] = 0.7
+    elif change == "version":
+        result["sklearn_version"] = "different-environment"
+    elif change == "rows":
+        result["dataset"]["n_rows"] = 999
+    elif change == "hash":
+        result["dataset"]["sha256"] = "0" * 64
+    elif change in {"boolean", "float", "negative", "out_of_range"}:
+        indices["train"][0] = {"boolean": True, "float": 2.0, "negative": -1, "out_of_range": 1000}[
+            change
+        ]
+    elif change == "duplicate":
+        indices["train"][0] = indices["train"][1]
+    elif change == "overlap":
+        indices["train"][0] = indices["test"][0]
+    elif change == "size":
+        indices["train"].pop()
+    elif change == "group":
+        indices["extra"] = []
+    elif change == "labels":
+        result["indices"] = {
+            "train": list(range(600)),
+            "validation": list(range(600, 800)),
+            "test": list(range(800, 1000)),
+        }
+    elif change == "root":
+        result = []
+    dest.write_text(json.dumps(result))
+    before = dest.read_bytes()
+    with pytest.raises(ValueError):
+        create_split(csv_path, dest)
+    assert dest.read_bytes() == before
+
+
+def test_invalid_json_is_not_replaced(csv_path: Path, tmp_path: Path) -> None:
+    dest = tmp_path / "manifest.json"
+    dest.write_text("{broken")
+    with pytest.raises(ValueError, match="JSON"):
+        create_split(csv_path, dest)
+    assert dest.read_text() == "{broken"
+
+
+def test_hash_and_labels_use_one_csv_read(
+    csv_path: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    original = Path.read_bytes
+    calls = []
+
+    def read(path):
+        if path == csv_path:
+            calls.append(path)
+        return original(path)
+
+    monkeypatch.setattr(Path, "read_bytes", read)
+    create_split(csv_path, tmp_path / "manifest.json")
+    assert calls == [csv_path]
+
+
+def test_write_failure_reaches_publication_and_leaves_no_manifest(
+    csv_path: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    dest = tmp_path / "splits" / "manifest.json"
+    reached = []
+
+    def denied(source, target):
+        staged = json.loads(Path(source).read_text())
+        assert staged["dataset"]["n_rows"] == 1000
+        assert Path(target) == dest
+        reached.append(True)
+        raise PermissionError("simulated publication failure")
+
+    monkeypatch.setattr("src.split.os.link", denied)
+    with pytest.raises(PermissionError, match="simulated publication"):
+        create_split(csv_path, dest)
+    assert reached == [True]
+    assert list(dest.parent.iterdir()) == []
+
+
+def test_concurrent_publication_does_not_overwrite_winner(
+    csv_path: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    dest = tmp_path / "manifest.json"
+    winner = generate_split(csv_path)
+    reached = []
+
+    def occupied(source, target):
+        reached.append(True)
+        Path(target).write_text(json.dumps(winner, indent=4))
+        raise FileExistsError("another process published")
+
+    monkeypatch.setattr("src.split.os.link", occupied)
+    assert create_split(csv_path, dest) == winner
+    assert reached == [True]
+    assert dest.read_text() == json.dumps(winner, indent=4)
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["manifest.json", "synthetic.csv"]
+
+
+def test_invalid_input_never_creates_manifest(tmp_path: Path) -> None:
+    csv_path = tmp_path / "invalid.csv"
+    csv_path.write_text("stroke\n0\n1\n")
+    destination = tmp_path / "splits" / "manifest.json"
+    with pytest.raises(ValueError, match="suficientes casos"):
+        create_split(csv_path, destination)
+    assert not destination.exists()
+    assert not destination.parent.exists()
+
+
+@pytest.mark.skipif(
+    sys.platform == "win32" or (hasattr(os, "geteuid") and os.geteuid() == 0),
+    reason="Comprueba permisos POSIX con usuario no root, no permisos Windows ni privilegios root",
+)
+def test_native_unwritable_directory(csv_path: Path, tmp_path: Path) -> None:
+    parent = tmp_path / "read_only"
+    parent.mkdir()
+    parent.chmod(0o500)
+    try:
+        assert not os.access(parent, os.W_OK)
+        with pytest.raises(PermissionError):
+            create_split(csv_path, parent / "manifest.json")
+        assert list(parent.iterdir()) == []
+    finally:
+        parent.chmod(0o700)
+
+
+def _cli(csv_path: Path, destination: Path) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        [sys.executable, "-m", "src.split", "--csv", str(csv_path), "--output", str(destination)],
+        cwd=Path(__file__).resolve().parents[1],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
+def test_cli_creates_reuses_and_does_not_show_patients(csv_path: Path, tmp_path: Path) -> None:
+    destination = tmp_path / "directory with spaces" / "manifest.json"
+    first = _cli(csv_path, destination)
+    assert first.returncode == 0, first.stderr
+    assert destination.is_file()
+    assert "train: 600" in first.stdout
+    assert "validation: 200" in first.stdout
+    assert "test: 200" in first.stdout
+    assert "SYNTHETIC_ONLY" not in first.stdout + first.stderr
+    before = destination.stat().st_mtime_ns
+    second = _cli(csv_path, destination)
+    assert second.returncode == 0, second.stderr
+    assert second.stdout == first.stdout
+    assert destination.stat().st_mtime_ns == before
+
+
+def test_cli_reports_error_without_traceback(tmp_path: Path) -> None:
+    destination = tmp_path / "manifest.json"
+    result = _cli(tmp_path / "missing.csv", destination)
+    assert result.returncode != 0
+    assert "Error:" in result.stderr
+    assert "Traceback" not in result.stderr
+    assert not destination.exists()
+
+
+def test_task_accepts_paths_with_spaces(csv_path: Path, tmp_path: Path) -> None:
+    destination = tmp_path / "split with spaces" / "manifest.json"
+    result = subprocess.run(
+        ["task", "data:split", f"CSV={csv_path}", f"OUTPUT={destination}"],
+        cwd=Path(__file__).resolve().parents[1],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    assert load_split(csv_path, destination)["dataset"]["n_rows"] == 1000

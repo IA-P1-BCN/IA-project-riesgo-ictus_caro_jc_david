@@ -7,7 +7,8 @@ se actualiza aquí en una PR. Hasta que un ☐ esté marcado, no se empieza lo q
 
 - [ ] **Datos:** nombre `data/stroke.csv`; licencia comprobada (el repo es público) → 
 - [ ] **Preprocesado (4.1):** variables, imputación de `bmi`, `gender = Other`, `id` fuera → 
-- [ ] **Partición:** proporciones (¿70/15/15?), semilla 42, dónde se guardan los índices → 
+- [ ] **Partición:** David aprueba 60/20/20 estratificada, semilla 42; confirmación del equipo
+      pendiente. Índices en `data/splits/manifest.json`; [guía](../particion.md).
 - [ ] **Artefacto del modelo:** formato (modelo MLflow o `.keras` + preprocesado) y dónde vive el umbral → 
 - [ ] **Esquema de la API (8.1):** nombres de campos = columnas del dataset → 
 
@@ -52,3 +53,6 @@ se actualiza aquí en una PR. Hasta que un ☐ esté marcado, no se empieza lo q
 - [x] **Decisiones con Juan Carlos:** co-revisa sin bloquear los contratos de preprocesado (4.1) y
       del modelo (6.1) y la regla de selección (7.5); si no responde en 2 h, la PR sigue. Va al
       arranque. Hace 7.7 (hiperparámetros) y 5.3 (validación cruzada): la competencia principal
+
+Actualización de partición: David Lafuente (`davidlafuentem`), con asistencia de IA mediante
+OpenCode; se preservan las aportaciones y los acuerdos del equipo.

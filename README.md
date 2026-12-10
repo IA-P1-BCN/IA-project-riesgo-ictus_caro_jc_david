@@ -15,6 +15,7 @@ winget install Git.Git Task.Task astral-sh.uv jqlang.jq Gitleaks.Gitleaks koalam
 task setup         # dependencias y hooks de git
 task data:fetch    # descarga data/stroke.csv y verifica sha256
 task data:describe # resumen del dataset en ~20 líneas
+task data:split    # crea o valida la reserva; ver docs/particion.md
 task               # lista todos los comandos
 task check         # puerta de calidad antes de una PR
 ```
@@ -35,6 +36,7 @@ Cobertura de cada criterio de evaluación: [docs/evaluacion.md](docs/evaluacion.
 | Para… | Ver |
 |---|---|
 | acuerdos del equipo | [docs/agents/acuerdos.md](docs/agents/acuerdos.md) |
+| reservar y verificar las particiones | [docs/particion.md](docs/particion.md) |
 | contribuir (ramas, commits, PR) | [docs/agents/workflow.md](docs/agents/workflow.md) |
 | issues, hitos y tablero | [docs/agents/issue-tracker.md](docs/agents/issue-tracker.md) |
 | etiquetas y triaje | [docs/agents/triage.md](docs/agents/triage.md) |
@@ -47,3 +49,6 @@ Cobertura de cada criterio de evaluación: [docs/evaluacion.md](docs/evaluacion.
 
 Carolay ([@carovasq](https://github.com/carovasq)) · Juan Carlos ([@jcxk](https://github.com/jcxk)) ·
 David ([@davidlafuentem](https://github.com/davidlafuentem)). Factoría F5, Barcelona.
+
+Guía de partición: David Lafuente, con asistencia de IA mediante OpenCode; se conserva
+la autoría del equipo sobre el resto del proyecto.
