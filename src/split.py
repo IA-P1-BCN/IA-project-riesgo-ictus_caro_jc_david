@@ -9,6 +9,7 @@ import math
 import os
 import sys
 import tempfile
+import warnings
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -141,9 +142,18 @@ def _validate_manifest(manifest: object, dataset: _Dataset) -> None:
         or type(config["seed"]) is not int
     ):
         raise ValueError("Configuración del manifiesto incompatible; no se regeneran los índices.")
-    if manifest["sklearn_version"] != sklearn.__version__:
-        raise ValueError("Versión de scikit-learn distinta; restaura el entorno original.")
+    recorded_version = manifest["sklearn_version"]
+    if not isinstance(recorded_version, str) or not recorded_version.strip():
+        raise ValueError("La versión de scikit-learn registrada debe ser texto no vacío.")
     _validate_indices(manifest["indices"], dataset)
+    if recorded_version != sklearn.__version__:
+        warnings.warn(
+            f"Versión de scikit-learn distinta: manifiesto {recorded_version}, "
+            f"instalada {sklearn.__version__}. Se reutilizan los índices validados "
+            "sin regenerar ni modificar el manifiesto.",
+            RuntimeWarning,
+            stacklevel=2,
+        )
 
 
 def _load_manifest(manifest_path: Path, dataset: _Dataset) -> dict:

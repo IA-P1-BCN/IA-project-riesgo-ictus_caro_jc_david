@@ -33,3 +33,26 @@ Las guías contienen los procedimientos: no se duplican aquí.
   regresiones de metadatos decimales y error de enlaces duros no soportados (simulado,
   con publicación alcanzada). Gitleaks del historial y cambios preparados, sin hallazgos.
   No equivale al CI de una revisión nueva todavía no publicada ni a aprobación humana.
+
+## 10/12/2026 · Reserva compartida y carga entre versiones (#14)
+
+- David acepta la propuesta de Carolay: compartir solo el manifiesto de posiciones y
+  permitir su lectura con otra versión de scikit-learn mediante aviso. La versión sigue
+  registrando el entorno de generación; identidad, configuración e índices se validan antes
+  del aviso. Esto no certifica compatibilidad de entrenamiento entre versiones.
+- Se conserva la reserva existente, sin regeneración: SHA256
+  `db4867b1a59dd43d96736815eec1223f5130b981ca6a3e48a46216fa75a4691a`, idéntico al registrado
+  en los artefactos publicados de #65. Dos ejecuciones de `task data:split` conservan bytes,
+  fecha e inodo, con 3066/1022/1022 filas. CSV intacto y excluido de Git.
+- Regresión reproducida antes de corregir: cinco casos fallan por el rechazo de versión,
+  incluida la comprobación de que un índice corrupto debe rechazarse por su propio motivo.
+  Tras corregir pasan; se simulan versiones distintas, no se instalan versiones alternativas.
+  Otra regresión demuestra que la regla anterior de Git excluía también el manifiesto.
+- Verificación local: `task check` completo correcto, **83 tests**, macOS arm64, UID 501.
+  La nueva política de Git permite solo el manifiesto y excluye CSV, otros JSON y temporales.
+  No se ejecutan entrenamiento ni evaluación de test, ni se cambian dependencias o #65.
+- Gitleaks sin hallazgos en el historial y en una copia de los 14 archivos de la corrección,
+  incluidos cambios sin commit y el manifiesto, sin copiar el CSV. No es una garantía de
+  ausencia absoluta de secretos ni un escaneo de cambios preparados para commit.
+- Esta corrección no está publicada ni tiene CI propio todavía. Continúa pendiente de
+  revisión humana; no se ha fusionado #64. Procedimiento: [guía](docs/particion.md).

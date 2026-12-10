@@ -59,8 +59,10 @@ tasks:
   data:split:
     desc: Crea o valida la reserva estratificada de entrenamiento, validación y test
     summary: |
-      Lee el CSV verificado, crea data/splits/manifest.json una sola vez y reutiliza sus
-      índices. No transforma datos, no entrena, no evalúa modelos ni descarga archivos.
+      Lee el CSV verificado y valida el manifiesto compartido data/splits/manifest.json
+      sin reescribirlo. Si falta, puede crear uno: consultar antes docs/particion.md para
+      no generar otra reserva del equipo. Otra versión de scikit-learn avisa sin recalcular.
+      No transforma datos, no entrena, no evalúa modelos ni descarga archivos.
       CSV=<ruta> y OUTPUT=<ruta> permiten usar archivos aislados, incluidos nombres con espacios.
       Las reglas y el procedimiento de verificación están en docs/particion.md.
     cmds:

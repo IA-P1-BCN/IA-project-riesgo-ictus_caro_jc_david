@@ -12,7 +12,8 @@
 
 ## Datos
 
-- El CSV no se versiona: `data/` está en `.gitignore`. El origen está en el enunciado.
+- El CSV no se versiona. En `data/` solo se permite `splits/manifest.json`: posiciones de filas
+  y metadatos, nunca registros de pacientes. El origen del CSV está en el enunciado.
 - Licencia en Kaggle («Data files © Original Authors», uso educativo): **no se redistribuye** (ni en Git ni en releases); se obtiene con `task data:fetch`.
 - El dataset es público, pero los datos que entren por la API o la app se tratan como datos de
   salud: **solo datos sintéticos** en pruebas, demos y en la base de datos (nivel avanzado).
@@ -23,3 +24,6 @@
 
 - No leen ni imprimen `.env` ni ficheros de credenciales.
 - No publican nada (push, PR, comentarios, releases) sin permiso explícito de la persona.
+
+Ajuste del manifiesto: David Lafuente (`davidlafuentem`), con asistencia de IA mediante
+OpenCode; se conservan las reglas de seguridad y las aportaciones del equipo.

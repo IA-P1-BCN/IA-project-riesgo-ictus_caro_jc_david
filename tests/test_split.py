@@ -7,11 +7,12 @@ import json
 import os
 import subprocess
 import sys
+import warnings
 from pathlib import Path
 
 import pytest
 
-from src.split import create_split, generate_split, load_split
+from src.split import FRACTIONS, SCHEMA_VERSION, SEED, create_split, generate_split, load_split
 
 
 @pytest.fixture
@@ -136,6 +137,79 @@ def test_reuse_does_not_generate_or_rewrite(
     assert dest.stat().st_ino == stat.st_ino
 
 
+@pytest.mark.parametrize("operation", [load_split, create_split])
+@pytest.mark.parametrize("installed_version", ["1.8.0", "2.0.0"])
+def test_version_difference_warns_without_regeneration_or_rewrite(
+    csv_path: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    operation,
+    installed_version: str,
+) -> None:
+    dest = tmp_path / "manifest.json"
+    original = create_split(csv_path, dest)
+    before = dest.read_bytes()
+    stat = dest.stat()
+    monkeypatch.setattr("src.split.sklearn.__version__", installed_version)
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("Una diferencia de versión no debe regenerar ni publicar índices")
+
+    monkeypatch.setattr("src.split._generate", forbidden)
+    monkeypatch.setattr("src.split._publish", forbidden)
+    with pytest.warns(RuntimeWarning, match="scikit-learn.*distinta") as caught:
+        loaded = operation(csv_path, dest)
+    assert len(caught) == 1
+    assert original["sklearn_version"] in str(caught[0].message)
+    assert installed_version in str(caught[0].message)
+    assert loaded == original
+    assert dest.read_bytes() == before
+    assert dest.stat().st_mtime_ns == stat.st_mtime_ns
+    assert dest.stat().st_ino == stat.st_ino
+
+
+@pytest.mark.parametrize("version", [None, True, 123, [], {}, "", "   "])
+def test_invalid_version_metadata_is_rejected(
+    csv_path: Path, tmp_path: Path, version: object
+) -> None:
+    dest = tmp_path / "manifest.json"
+    manifest = create_split(csv_path, dest)
+    manifest["sklearn_version"] = version
+    dest.write_text(json.dumps(manifest), encoding="utf-8")
+    before = dest.read_bytes()
+    with pytest.raises(ValueError, match="versión|Versión"):
+        load_split(csv_path, dest)
+    assert dest.read_bytes() == before
+
+
+def test_missing_version_metadata_is_rejected(csv_path: Path, tmp_path: Path) -> None:
+    dest = tmp_path / "manifest.json"
+    manifest = create_split(csv_path, dest)
+    del manifest["sklearn_version"]
+    dest.write_text(json.dumps(manifest), encoding="utf-8")
+    before = dest.read_bytes()
+    with pytest.raises(ValueError, match="Estructura"):
+        load_split(csv_path, dest)
+    assert dest.read_bytes() == before
+
+
+def test_version_warning_does_not_bypass_index_validation(
+    csv_path: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    dest = tmp_path / "manifest.json"
+    manifest = create_split(csv_path, dest)
+    manifest["indices"]["train"][0] = -1
+    dest.write_text(json.dumps(manifest), encoding="utf-8")
+    before = dest.read_bytes()
+    monkeypatch.setattr("src.split.sklearn.__version__", "2.0.0")
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        with pytest.raises(ValueError, match="índices"):
+            load_split(csv_path, dest)
+    assert not caught
+    assert dest.read_bytes() == before
+
+
 @pytest.mark.parametrize("change", ["reverse", "predictor"])
 def test_csv_change_is_rejected_without_overwrite(
     csv_path: Path, tmp_path: Path, change: str
@@ -161,7 +235,6 @@ def test_csv_change_is_rejected_without_overwrite(
         "seed",
         "seed_float",
         "fractions",
-        "version",
         "rows",
         "rows_float",
         "hash",
@@ -189,8 +262,6 @@ def test_corrupt_manifest_is_rejected(csv_path: Path, tmp_path: Path, change: st
         result["config"]["seed"] = 42.0  # Igualdad numérica no implica tipo entero.
     elif change == "fractions":
         result["config"]["fractions"]["train"] = 0.7
-    elif change == "version":
-        result["sklearn_version"] = "different-environment"
     elif change == "rows":
         result["dataset"]["n_rows"] = 999
     elif change == "rows_float":
@@ -367,3 +438,50 @@ def test_task_accepts_paths_with_spaces(csv_path: Path, tmp_path: Path) -> None:
     )
     assert result.returncode == 0, result.stderr
     assert load_split(csv_path, destination)["dataset"]["n_rows"] == 1000
+
+
+def test_git_allows_only_the_shared_manifest_under_data(tmp_path: Path) -> None:
+    root = Path(__file__).resolve().parents[1]
+    (tmp_path / ".gitignore").write_bytes((root / ".gitignore").read_bytes())
+    subprocess.run(["git", "init", "--quiet", str(tmp_path)], check=True)
+    paths = [
+        "data/stroke.csv",
+        "data/other.csv",
+        "data/nested/private.json",
+        "data/splits/other.json",
+        "data/splits/.manifest.json.tmp",
+        "data/splits/manifest.json.backup",
+        "data/splits/manifest.json",
+    ]
+    result = subprocess.run(
+        ["git", "check-ignore", "--no-index", "--stdin"],
+        input="\n".join(paths) + "\n",
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.splitlines() == paths[:-1]
+
+
+def test_shared_manifest_contains_only_positions_and_metadata() -> None:
+    # No CSV real: el manifiesto compartido no debe incluir registros de pacientes.
+    root = Path(__file__).resolve().parents[1]
+    manifest = json.loads((root / "data/splits/manifest.json").read_text(encoding="utf-8"))
+    assert manifest.keys() == {"schema_version", "dataset", "config", "sklearn_version", "indices"}
+    assert manifest["schema_version"] == SCHEMA_VERSION
+    assert manifest["config"] == {"seed": SEED, "fractions": FRACTIONS}
+    assert manifest["dataset"].keys() == {"sha256", "n_rows"}
+    assert isinstance(manifest["dataset"]["sha256"], str)
+    assert len(manifest["dataset"]["sha256"]) == 64
+    assert isinstance(manifest["sklearn_version"], str) and manifest["sklearn_version"].strip()
+    n_rows = manifest["dataset"]["n_rows"]
+    assert type(n_rows) is int and n_rows > 0
+    assert manifest["indices"].keys() == FRACTIONS.keys()
+    combined = []
+    for positions in manifest["indices"].values():
+        assert isinstance(positions, list)
+        assert all(type(index) is int for index in positions)
+        combined.extend(positions)
+    assert sorted(combined) == list(range(n_rows))

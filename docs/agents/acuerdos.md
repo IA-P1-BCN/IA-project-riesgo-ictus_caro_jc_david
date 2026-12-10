@@ -7,8 +7,9 @@ se actualiza aquí en una PR. Hasta que un ☐ esté marcado, no se empieza lo q
 
 - [ ] **Datos:** nombre `data/stroke.csv`; licencia comprobada (el repo es público) → 
 - [ ] **Preprocesado (4.1):** variables, imputación de `bmi`, `gender = Other`, `id` fuera → 
-- [ ] **Partición:** David aprueba 60/20/20 estratificada, semilla 42; confirmación del equipo
-      pendiente. Índices en `data/splits/manifest.json`; [guía](../particion.md).
+- [ ] **Partición:** David aprueba 60/20/20 estratificada, semilla 42, y acepta la propuesta
+      de Carolay: compartir `data/splits/manifest.json` en Git y avisar, no rechazar, por versión.
+      Publicación y aprobación final pendientes; CSV excluido. [Guía](../particion.md).
 - [ ] **Artefacto del modelo:** formato (modelo MLflow o `.keras` + preprocesado) y dónde vive el umbral → 
 - [ ] **Esquema de la API (8.1):** nombres de campos = columnas del dataset → 
 

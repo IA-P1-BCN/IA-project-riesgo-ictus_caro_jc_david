@@ -41,6 +41,11 @@ Los datos de pacientes SHALL permanecer en el CSV original; no se incluirán en 
 - **WHEN** otro consumidor carga el manifiesto con el CSV correspondiente
 - **THEN** puede seleccionar las mismas filas sin recalcular la división
 
+#### Scenario: Manifiesto compartido por el equipo
+- **WHEN** se prepara la reserva existente para compartirla en Git
+- **THEN** se conserva exactamente `data/splits/manifest.json`, sin regenerar ni reescribir
+- **AND** el CSV, los demás archivos de datos y los temporales permanecen excluidos de Git
+
 ### Requirement: Reutilización segura y sin sobrescritura silenciosa
 Si existe un manifiesto, el sistema SHALL comprobar identidad, configuración e integridad
 de los índices antes de reutilizarlo. Una discrepancia o archivo corrupto SHALL producir
@@ -53,6 +58,16 @@ un error claro sin modificar el manifiesto previo.
 #### Scenario: Manifiesto válido ya existente
 - **WHEN** datos, configuración e índices coinciden con el manifiesto válido
 - **THEN** se reutiliza sin reescribirlo ni recalcular las pertenencias
+
+#### Scenario: Cambia la versión instalada de scikit-learn
+- **WHEN** un manifiesto con versión de procedencia válida supera las comprobaciones de
+  identidad, configuración e integridad, pero su versión difiere de la instalada
+- **THEN** se permite la carga y se emite un aviso de la diferencia
+- **AND** se conservan las pertenencias, los bytes y la fecha de modificación del manifiesto
+
+#### Scenario: Falta una versión de procedencia válida
+- **WHEN** la versión registrada no es texto o está vacía
+- **THEN** se rechaza el manifiesto sin modificarlo
 
 ### Requirement: Entradas inválidas se rechazan antes de escribir
 El sistema SHALL rechazar un CSV sin filas, sin `stroke`, con valores de `stroke` ausentes

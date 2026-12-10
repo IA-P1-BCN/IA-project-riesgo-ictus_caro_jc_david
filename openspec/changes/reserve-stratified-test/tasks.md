@@ -37,9 +37,27 @@
   requisito, resolver el entorno y repetir en lugar de atribuir el fallo al código.
 - [x] 4.2 Con el CSV verificado disponible localmente, ejecutar el procedimiento de la guía,
   comprobar tamaños y estratificación sin evaluar modelos, repetir sin reescritura y confirmar
-  con `git check-ignore` que CSV y manifiesto no se publicarán.
+  con `git check-ignore` la exclusión original de CSV y manifiesto. La revisión de la sección 5
+  sustituye esta regla: únicamente el manifiesto compartido pasa a estar permitido en Git.
 - [x] 4.3 Revisar el diff y registrar trabajo, decisiones, checks y límites en el registro del
   proyecto; comprobar que no se incluyan datos de pacientes ni entregables de otras issues.
+
+## 5. Manifiesto compartido y compatibilidad de carga
+
+- [x] 5.1 Añadir regresiones sintéticas de carga y reutilización con distinta versión de
+  scikit-learn: aviso, mismas pertenencias, ningún recálculo y archivo intacto. Mantener el
+  rechazo de metadatos de versión ausentes, vacíos o de tipo incorrecto y de índices corruptos.
+- [x] 5.2 Implementar el aviso tras validar identidad, configuración e índices, sin cambiar
+  la generación ni las pertenencias existentes.
+- [x] 5.3 Permitir en Git solo `data/splits/manifest.json`; mantener excluidos el CSV, otros
+  datos y temporales. Conservar exactamente el archivo existente y comprobar su identidad
+  con la reserva usada en #65, sin regenerar ni analizar datos reservados.
+- [x] 5.4 Actualizar guía, resumen del comando y acuerdos: raíz genérica del repositorio,
+  manifiesto compartido y aviso por versión. Registrar la decisión de David y la propuesta
+  de Carolay sin atribuir una aprobación final al equipo.
+- [x] 5.5 Ejecutar `task check`, verificar el manifiesto real sin modificarlo y registrar
+  resultados locales, identidad del archivo y límites. No atribuirlos al CI de una revisión
+  todavía no publicada ni dar por integrada #64 o actualizada #65.
 
 ## Workflow follow-up
 

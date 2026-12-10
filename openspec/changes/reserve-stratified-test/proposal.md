@@ -13,6 +13,9 @@ por `stroke`, con semilla 42; todavía no consta confirmación del resto del equ
 - Validar cobertura, ausencia de solapamiento y proporciones de positivos similares.
 - Reutilizar una partición existente compatible; rechazar datos o configuración distintos
   sin sobrescribirla silenciosamente.
+- Compartir en Git el manifiesto existente, sin regenerar las pertenencias ni incluir el CSV
+  o datos de pacientes. La versión de scikit-learn registra su procedencia; una diferencia
+  de versión al cargarlo producirá un aviso, no un rechazo si las validaciones pasan.
 - Mantener el test fuera del EDA que guía decisiones; no entrenar ni evaluar modelos aquí.
 
 ## Capabilities
@@ -29,7 +32,8 @@ Ninguna: no hay especificaciones existentes en `openspec/specs/`.
 
 Implementación propuesta en `src/split.py`, tests con datos sintéticos, un comando de
 Taskfile y documentación de verificación. Usa scikit-learn ya declarado; no requiere
-nuevas dependencias. Los índices locales se guardarán bajo `data/`, ya ignorado por Git.
+nuevas dependencias. Solo `data/splits/manifest.json` será una excepción al contenido ignorado
+de `data/`; el CSV y cualquier otro archivo de datos seguirán fuera de Git.
 No modifica API, preprocesado, infraestructura remota ni dependencias de GitHub.
 El adelanto de #14 está autorizado por David; no completa incidentalmente #12 o #13.
 

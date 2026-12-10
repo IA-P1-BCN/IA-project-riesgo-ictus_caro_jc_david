@@ -15,7 +15,7 @@ winget install Git.Git Task.Task astral-sh.uv jqlang.jq Gitleaks.Gitleaks koalam
 task setup         # dependencias y hooks de git
 task data:fetch    # descarga data/stroke.csv y verifica sha256
 task data:describe # resumen del dataset en ~20 líneas
-task data:split    # crea o valida la reserva; ver docs/particion.md
+task data:split    # valida la reserva compartida; ver docs/particion.md
 task               # lista todos los comandos
 task check         # puerta de calidad antes de una PR
 ```
