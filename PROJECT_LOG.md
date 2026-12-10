@@ -57,3 +57,42 @@ Las guías contienen los procedimientos: no se duplican aquí.
   Tras regenerar, pasan ambos. La figura revisada es legible y no publica el desglose sensible.
 - Sin cambiar datos ni reservas: las pertenencias de la versión con listas coinciden con
   el manifiesto original; mediana, nulos, recuentos y correlaciones permanecen idénticos.
+
+## 10/12/2026 · Reserva compartida y carga entre versiones (#14)
+
+- David acepta la propuesta de Carolay: compartir solo el manifiesto de posiciones y
+  permitir su lectura con otra versión de scikit-learn mediante aviso. La versión sigue
+  registrando el entorno de generación; identidad, configuración e índices se validan antes
+  del aviso. Esto no certifica compatibilidad de entrenamiento entre versiones.
+- Se conserva la reserva existente, sin regeneración: SHA256
+  `db4867b1a59dd43d96736815eec1223f5130b981ca6a3e48a46216fa75a4691a`, idéntico al registrado
+  en los artefactos publicados de #65. Dos ejecuciones de `task data:split` conservan bytes,
+  fecha e inodo, con 3066/1022/1022 filas. CSV intacto y excluido de Git.
+- Regresión reproducida antes de corregir: cinco casos fallan por el rechazo de versión,
+  incluida la comprobación de que un índice corrupto debe rechazarse por su propio motivo.
+  Tras corregir pasan; se simulan versiones distintas, no se instalan versiones alternativas.
+  Otra regresión demuestra que la regla anterior de Git excluía también el manifiesto.
+- Verificación local: `task check` completo correcto, **83 tests**, macOS arm64, UID 501.
+  La nueva política de Git permite solo el manifiesto y excluye CSV, otros JSON y temporales.
+  No se ejecutan entrenamiento ni evaluación de test, ni se cambian dependencias o #65.
+- Gitleaks sin hallazgos en el historial y en una copia de los 14 archivos de la corrección,
+  incluidos cambios sin commit y el manifiesto, sin copiar el CSV. No es una garantía de
+  ausencia absoluta de secretos ni un escaneo de cambios preparados para commit.
+- Esta corrección no está publicada ni tiene CI propio todavía. Continúa pendiente de
+  revisión humana; no se ha fusionado #64. Procedimiento: [guía](docs/particion.md).
+
+## 10/12/2026 · Plan de corrección del EDA (#65)
+
+- Alcance aprobado por David: UTF-8 explícito, límite de publicación de 30 pacientes,
+  sin extremos de edad, dependencias directas y un ejecutor Python compartido por comando
+  y pruebas. Los cálculos siguen en el notebook; no se amplía al preprocesado #12/#13.
+- Incorporación local de #64 `e0156d3` iniciada sin commit, conservando ambas aportaciones
+  en los conflictos de README y este registro. No hay conflictos pendientes, pero la
+  combinación aún no es un commit ni equivale a integrar #64 en `main`.
+- Entorno local preparado con `uv sync --frozen`. Pasan **94 tests** del estado combinado
+  previo a las correcciones; esto no verifica todavía el fallo de Windows ni la política nueva.
+  El primer `task check` se detuvo en la propuesta aún vacía; tras completar sus artefactos,
+  `openspec validate --all --strict --no-interactive` pasa para las dos propuestas.
+- Plan: [harden-eda-execution](openspec/changes/harden-eda-execution/proposal.md), con
+  especificación, diseño y tareas pendientes. Todavía no se modifica el ejecutor ni el
+  notebook, no se regeneran informes ni se llama a AGY. Sin commit, push ni cambios de PR.

@@ -5,7 +5,8 @@
 Ver `proposal.md` para motivación y alcance. No existe aún código en `src/` ni un contrato
 de preprocesado aprobado. Hay scikit-learn, pandas y pytest en las dependencias actuales.
 `scripts/data-fetch.sh` es la fuente del hash aprobado para descargar el CSV;
-`data/` está ignorado por Git. No se copiará ese hash como otra constante mantenida.
+El CSV y los demás datos están ignorados por Git; únicamente el manifiesto compartido
+será una excepción. No se copiará ese hash como otra constante mantenida.
 
 ## Goals / Non-Goals
 
@@ -28,6 +29,10 @@ sobremuestreo, acceder al test para evaluar, publicar archivos o cambiar el tabl
   y metadatos definidos en la especificación. Índices basados en la posición original,
   desde cero. El hash detecta también cambios de orden. Alternativa descartada:
   tres copias CSV, porque duplican datos y pueden divergir.
+- Preparar para Git el manifiesto existente con los mismos bytes, sin regenerarlo ni
+  modificar el CSV. Todos los consumidores reutilizarán ese archivo compartido, en lugar
+  de depender de una generación independiente en cada equipo. La excepción de Git debe
+  permitir solo ese JSON y mantener excluidos el CSV, otros manifiestos y temporales.
 - Comprobar el manifiesto al cargarlo: tipos de índices (enteros, no booleanos), límites,
   cobertura, intersecciones, tamaños y proporciones. Nunca sobrescribir uno existente
   incompatible. Escribir un resultado nuevo de forma atómica y sin reemplazar destinos
@@ -37,8 +42,10 @@ sobremuestreo, acceder al test para evaluar, publicar archivos o cambiar el tabl
   no volver a ejecutar el algoritmo en cada notebook.
 - Esquema JSON v1: `schema_version`, `dataset` (`sha256`, `n_rows`), `config`
   (`seed`, `fractions`), `sklearn_version` e `indices` (`train`, `validation`, `test`).
-  La carga exige la versión de scikit-learn registrada: si no coincide, pide reproducir
-  el entorno original, sin regenerar ni sobrescribir los índices.
+  La versión registrada debe ser texto no vacío. Si difiere de la instalada, la carga
+  emitirá un aviso después de validar identidad, configuración e índices, sin regenerarlos
+  ni reescribir el archivo. La versión del entorno sigue siendo relevante al generar;
+  no se exige para reutilizar las posiciones ya guardadas.
 - Leer el CSV una sola vez por operación; calcular su hash y extraer las etiquetas
   de esos mismos bytes. No hay una segunda lectura que pueda describir otro contenido.
 - Entrada predeterminada: `data/stroke.csv`; admitir rutas de entrada y destino para
