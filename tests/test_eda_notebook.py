@@ -9,6 +9,7 @@ import os
 import shutil
 import subprocess
 from pathlib import Path
+from statistics import median
 
 import pytest
 
@@ -148,6 +149,10 @@ def test_rare_group_is_not_reported_as_zero_risk(executed_eda) -> None:
     )
     assert other["n"] == 1
     assert other["positive_rate_pct"] is None
+    # Ocultar solo Other no basta: su resultado se reconstruiría por resta.
+    gender_rows = [row for row in report["categorical_rates"] if row["variable"] == "gender"]
+    assert all(row["positives"] is None for row in gender_rows)
+    assert all(row["positive_rate_pct"] is None for row in gender_rows)
 
 
 def test_eda_exports_aggregate_figures(executed_eda) -> None:
@@ -181,3 +186,79 @@ def test_task_runs_the_same_notebook_with_synthetic_data(executed_eda) -> None:
     assert result.returncode == 0, result.stderr
     assert "Filas: 600" in result.stdout
     assert "RESERVED_SENTINEL" not in result.stdout
+
+
+def _raw_training_rows(executed_eda):
+    root, _, _, indices = executed_eda
+    with (root / "data/stroke.csv").open(newline="") as file:
+        rows = list(csv.DictReader(file))
+    return [rows[index] for index in indices["train"]], rows
+
+
+def test_bmi_median_matches_known_training_values(executed_eda) -> None:
+    root, _, _, _ = executed_eda
+    train_rows, all_rows = _raw_training_rows(executed_eda)
+    expected = median(float(row["bmi"]) for row in train_rows if row["bmi"])
+    contaminated = median(float(row["bmi"]) for row in all_rows if row["bmi"])
+    assert expected != contaminated, "El fixture debe detectar contaminación por datos reservados"
+    report = json.loads((root / "reports/eda_summary.json").read_text())
+    assert report["bmi_median_train"] == pytest.approx(expected)
+
+
+def test_missing_percentage_matches_training_values(executed_eda) -> None:
+    root, _, _, _ = executed_eda
+    train_rows, _ = _raw_training_rows(executed_eda)
+    missing = sum(row["bmi"] == "" for row in train_rows)
+    report = json.loads((root / "reports/eda_summary.json").read_text())
+    bmi = next(row for row in report["quality"] if row["columna"] == "bmi")
+    assert bmi["nulos"] == missing
+    assert bmi["porcentaje_nulos"] == round(100 * missing / len(train_rows), 2)
+
+
+def test_category_rate_matches_training_values(executed_eda) -> None:
+    root, _, _, _ = executed_eda
+    train_rows, _ = _raw_training_rows(executed_eda)
+    group = [row for row in train_rows if row["smoking_status"] == "Unknown"]
+    assert len(group) >= 30
+    positives = sum(int(row["stroke"]) for row in group)
+    report = json.loads((root / "reports/eda_summary.json").read_text())
+    observed = next(
+        row
+        for row in report["categorical_rates"]
+        if row["variable"] == "smoking_status" and row["category"] == "Unknown"
+    )
+    assert observed["n"] == len(group)
+    assert observed["positives"] == positives
+    assert observed["positive_rate_pct"] == round(100 * positives / len(group), 2)
+
+
+def _assert_published_sources_current(notebook_path: Path = NOTEBOOK) -> None:
+    """Compara artefactos versionados con fuentes actuales, sin necesitar el CSV real."""
+    report = json.loads((ROOT / "reports/eda_summary.json").read_text())
+    cells = json.loads(notebook_path.read_text())["cells"]
+    sources = [
+        {"cell_type": cell["cell_type"], "source": "".join(cell["source"])} for cell in cells
+    ]
+    digest = hashlib.sha256(
+        json.dumps(sources, ensure_ascii=False, sort_keys=True).encode()
+    ).hexdigest()
+    assert report["notebook_source_sha256"] == digest, "Regenera reports/: cambió el notebook"
+    assert report["uv_lock_sha256"] == hashlib.sha256((ROOT / "uv.lock").read_bytes()).hexdigest()
+    for name, recorded in report["figures_sha256"].items():
+        assert (
+            recorded == hashlib.sha256((ROOT / "reports/figures" / name).read_bytes()).hexdigest()
+        )
+
+
+def test_published_report_matches_current_sources() -> None:
+    _assert_published_sources_current()
+
+
+def test_source_guard_rejects_stale_report(tmp_path: Path) -> None:
+    _assert_published_sources_current()  # Confirmar que no falla por preparación previa.
+    notebook = json.loads(NOTEBOOK.read_text())
+    notebook["cells"][0]["source"].append("\nCambio sintético sin regenerar los resultados.\n")
+    changed = tmp_path / "changed.ipynb"
+    changed.write_text(json.dumps(notebook))
+    with pytest.raises(AssertionError, match="Regenera reports"):
+        _assert_published_sources_current(changed)

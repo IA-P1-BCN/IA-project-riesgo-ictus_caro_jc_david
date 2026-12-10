@@ -1,6 +1,7 @@
 """Particiones: exclusivamente archivos y pacientes sintéticos, sin red."""
 
 import csv
+import errno
 import hashlib
 import json
 import os
@@ -88,7 +89,9 @@ def test_rounding_and_optional_id(tmp_path: Path) -> None:
     }
 
 
-def test_rounding_does_not_add_a_row_due_to_float_error(tmp_path: Path) -> None:
+def test_second_split_rounding_matches_quarter_of_remaining_rows(tmp_path: Path) -> None:
+    # Test reserva 3 filas exactamente; el error estaba en las 12 restantes:
+    # ceil(12 * 0.2 / 0.8) daba 4, pero ceil(12 * (0.2 / 0.8)) da 3.
     path = tmp_path / "small.csv"
     path.write_text("stroke\n" + "1\n" * 7 + "0\n" * 8)
     result = generate_split(path)
@@ -156,9 +159,11 @@ def test_csv_change_is_rejected_without_overwrite(
     [
         "schema",
         "seed",
+        "seed_float",
         "fractions",
         "version",
         "rows",
+        "rows_float",
         "hash",
         "boolean",
         "float",
@@ -180,12 +185,16 @@ def test_corrupt_manifest_is_rejected(csv_path: Path, tmp_path: Path, change: st
         result["schema_version"] = True
     elif change == "seed":
         result["config"]["seed"] = 43
+    elif change == "seed_float":
+        result["config"]["seed"] = 42.0  # Igualdad numérica no implica tipo entero.
     elif change == "fractions":
         result["config"]["fractions"]["train"] = 0.7
     elif change == "version":
         result["sklearn_version"] = "different-environment"
     elif change == "rows":
         result["dataset"]["n_rows"] = 999
+    elif change == "rows_float":
+        result["dataset"]["n_rows"] = 1000.0
     elif change == "hash":
         result["dataset"]["sha256"] = "0" * 64
     elif change in {"boolean", "float", "negative", "out_of_range"}:
@@ -239,8 +248,15 @@ def test_hash_and_labels_use_one_csv_read(
     assert calls == [csv_path]
 
 
+@pytest.mark.parametrize(
+    "failure",
+    [
+        PermissionError("simulated publication failure"),
+        OSError(errno.EOPNOTSUPP, "simulated publication: unsupported hard links"),
+    ],
+)
 def test_write_failure_reaches_publication_and_leaves_no_manifest(
-    csv_path: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    csv_path: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, failure: OSError
 ) -> None:
     dest = tmp_path / "splits" / "manifest.json"
     reached = []
@@ -250,16 +266,16 @@ def test_write_failure_reaches_publication_and_leaves_no_manifest(
         assert staged["dataset"]["n_rows"] == 1000
         assert Path(target) == dest
         reached.append(True)
-        raise PermissionError("simulated publication failure")
+        raise failure
 
     monkeypatch.setattr("src.split.os.link", denied)
-    with pytest.raises(PermissionError, match="simulated publication"):
+    with pytest.raises(type(failure), match="simulated publication"):
         create_split(csv_path, dest)
     assert reached == [True]
     assert list(dest.parent.iterdir()) == []
 
 
-def test_concurrent_publication_does_not_overwrite_winner(
+def test_simulated_publication_race_does_not_overwrite_winner(
     csv_path: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     dest = tmp_path / "manifest.json"

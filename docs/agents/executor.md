@@ -49,8 +49,5 @@ Se cambia en el equipo, no por libre. Para una tarea difícil, puntualmente:
 8. **Medir:** `.agent-usage.jsonl` registra consumo AGY, no GPT ahorrado. Los «evitados»
    estiman el recorte de notebooks (bytes/4), no ahorro neto entre modelos.
 
-## Evidencia y límites
-
-La llamada de #14 y el protocolo propuesto están en la [bitácora](../agy-token-log.md).
-En este trabajo AGY queda pausado: no se ha demostrado ahorro neto. Esto no modifica
-la configuración compartida ni afirma que el resto del equipo haya desactivado AGY.
+Las decisiones de uso se coordinan en [acuerdos.md](acuerdos.md); esta guía no aprueba
+ni desactiva el uso de agentes para el equipo.

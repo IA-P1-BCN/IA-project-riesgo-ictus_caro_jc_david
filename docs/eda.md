@@ -24,7 +24,7 @@ Sin uso de AGY en esta implementación.
 | Ausencia de `bmi` por resultado real | 30/149 con ictus (20,13 %); 109/2917 sin ictus registrado (3,74 %) |
 | Tabaquismo `Unknown` | 932 pacientes; desconocido no equivale a nunca fumador |
 | Duplicados | 0 completos y 0 al excluir `id` en entrenamiento |
-| `gender=Other` | 1 paciente; se omite su tasa, no se interpreta como riesgo cero |
+| `gender=Other` | 1 paciente; se omite todo el desglose de ictus por género, sin eliminar registros |
 | `work_type` | `children`: 421; `Never_worked`: 7, categorías distintas |
 
 La tabla es una instantánea del resultado identificado por las huellas del JSON. Si el
@@ -41,8 +41,12 @@ Se observa ictus registrado en 37/294 pacientes con hipertensión (12,59 %), fre
 112/2772 sin hipertensión (4,04 %); y en 27/168 con cardiopatía (16,07 %), frente a
 122/2898 sin ella (4,21 %). No son comparaciones ajustadas por edad u otros factores.
 
-No se estima la tasa de grupos con menos de 30 pacientes. Es un criterio descriptivo
-de cautela, no una garantía de fiabilidad; también hay grupos grandes con pocos positivos.
+No se estima la tasa de grupos con menos de 30 pacientes. Si una variable contiene alguna
+categoría con menos de cinco, se omiten los recuentos de ictus y las tasas de **todas** sus
+categorías: ocultar solo la pequeña permitiría reconstruir su resultado por resta.
+Los pacientes siguen en entrenamiento; únicamente cambia el detalle publicado.
+Es una reducción de exposición, no una garantía general de anonimato ni fiabilidad estadística.
+También hay grupos grandes con pocos positivos.
 `children` presenta edades de 0,08 a 16 años en entrenamiento, pero no documenta una regla
 universal de asignación. `Private` incluye edades poco intuitivas para una categoría laboral,
 desde 8 años: aclarar la fuente antes de reinterpretar o corregir registros.
@@ -122,7 +126,12 @@ reasignan tareas ni se da por aprobado el contrato completo. Si no se observa un
    no respecto a todos los pacientes. La unidad de glucosa no está confirmada.
 7. **Tests:** `uv run pytest -q tests/test_eda_notebook.py` ejecuta datos sintéticos aislados.
    Valores centinela en validación/test no deben aparecer en los resultados; también comprueba
-   huellas, figuras y grupos raros. No se usan pacientes reales en CI.
+   mediana, nulos y tasas contra cálculos independientes de entrenamiento, además de huellas,
+   figuras y supresión de desgloses pequeños. Un control adicional compara los artefactos
+   versionados con el notebook y lockfile actuales: cambiar fuentes sin regenerar `reports/`
+   debe fallar, sin necesitar el CSV real en CI. `scikit-learn_partition` identifica la versión
+   registrada al crear la partición; el cargador exige que coincida con la instalada.
+   No se usan pacientes reales en CI.
    `task check` añade el resto de la puerta local; no dispara CI remoto ni publica.
 8. **Si falla:** detenerse ante discrepancias de identidad; no borrar el manifiesto.
    Si cambia #14 tras revisión, adaptar y repetir el EDA. El CI de #64 no verifica los cambios

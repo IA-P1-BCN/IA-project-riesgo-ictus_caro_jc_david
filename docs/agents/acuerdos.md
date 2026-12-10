@@ -30,8 +30,9 @@ se actualiza aquí en una PR. Hasta que un ☐ esté marcado, no se empieza lo q
 ## Organización
 
 - [ ] **Sincronización diaria:** 10 min o asíncrona en el tablero; máximo 2 tareas en curso por persona
-- [ ] **agy:** quién delega qué; los diffs de agy siempre los revisa una persona;
-      `task agent:usage` en cada revisión de sprint
+- [ ] **agy:** pendiente de acuerdo de equipo. David mantiene sus llamadas pausadas porque
+      no hay ahorro neto demostrado; no desactiva AGY para los demás. Juan Carlos coordina
+      el ajuste del script. [Evidencia histórica](https://github.com/IA-P1-BCN/IA-project-riesgo-ictus_caro_jc_david/blob/1a434ae/docs/agy-token-log.md).
 - [ ] **Despliegue:** cuenta de quién, variables de entorno, y si TensorFlow cabe en la memoria
       del plan gratuito (comprobarlo antes del 14/12) → 
 - [ ] **Hecho =** PR mergeada + criterios de aceptación tachados + tarjeta en Done + estado del README
@@ -54,5 +55,5 @@ se actualiza aquí en una PR. Hasta que un ☐ esté marcado, no se empieza lo q
       del modelo (6.1) y la regla de selección (7.5); si no responde en 2 h, la PR sigue. Va al
       arranque. Hace 7.7 (hiperparámetros) y 5.3 (validación cruzada): la competencia principal
 
-Actualización de partición: David Lafuente (`davidlafuentem`), con asistencia de IA mediante
+Actualización de partición y coordinación: David Lafuente (`davidlafuentem`), con asistencia de IA mediante
 OpenCode; se preservan las aportaciones y los acuerdos del equipo.

@@ -84,6 +84,8 @@ original, no regenerar para conseguir un resultado distinto.
   cómo agruparlos. Un `id` único no demuestra que la fuente identifique pacientes únicos.
 - El archivo se publica completo sin reemplazar destinos mediante un enlace duro en el
   mismo directorio. Un sistema de archivos sin ese soporte debe fallar sin sobrescritura.
+  Esto incluye FAT/exFAT: usar un sistema de archivos con soporte de enlaces duros.
+  No se sustituye esta protección por un reemplazo que pueda borrar una reserva existente.
   La comprobación nativa local es macOS arm64, usuario no root; no equivale a Windows ni CI Linux.
 - Reservar índices no impide físicamente leer el test. La prohibición de usarlo para
   decisiones es una regla de trabajo, no un control de acceso implementado.

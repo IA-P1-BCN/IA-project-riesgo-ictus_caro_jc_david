@@ -18,22 +18,22 @@
     {
       "category": "Female",
       "n": 1823,
-      "positive_rate_pct": 4.66,
-      "positives": 85,
+      "positive_rate_pct": null,
+      "positives": null,
       "variable": "gender"
     },
     {
       "category": "Male",
       "n": 1242,
-      "positive_rate_pct": 5.15,
-      "positives": 64,
+      "positive_rate_pct": null,
+      "positives": null,
       "variable": "gender"
     },
     {
       "category": "Other",
       "n": 1,
       "positive_rate_pct": null,
-      "positives": 0,
+      "positives": null,
       "variable": "gender"
     },
     {
@@ -162,15 +162,16 @@
     "without_id": 0
   },
   "figures_sha256": {
-    "eda_categories.svg": "d4fe36768ba41f20f8e75547197a3d69085a96719a1739bb312200e2bdf7fc44",
+    "eda_categories.svg": "d9c6ef3b2c58755548da2a62b8ba226cfd6b086d7d6edb04644ce190707028d8",
     "eda_missing.svg": "59232a523349b8204ca18f001fe6f9b99722bc005245b0e9f3dc3b5236928dfa",
     "eda_numeric.svg": "02b12566ff2269f2f3a373d77616281356d56909ce7f9fd21e492ebdfbbc3eb0",
     "eda_target.svg": "f1afb73b8bf2ac1ee56fa3c4c214dba8e39dfae8d77f94d23256c6be95fb0e8b"
   },
   "manifest_sha256": "db4867b1a59dd43d96736815eec1223f5130b981ca6a3e48a46216fa75a4691a",
   "min_group_size_for_rate": 30,
+  "min_public_group_size": 5,
   "n_samples": 3066,
-  "notebook_source_sha256": "2f35e87d11df1fcbf7bbdcfdedd655e24a978e464a314f43f4339289918de862",
+  "notebook_source_sha256": "ab966dcb170045f0a1ba4c045f599580a7200a7117dc30259cdb4b5188ce7109",
   "numeric_associations": [
     {
       "n_valid": 3066,
@@ -273,7 +274,7 @@
     "matplotlib": "3.11.2",
     "numpy": "2.5.5",
     "pandas": "3.1.2",
-    "scikit-learn": "1.9.1"
+    "scikit-learn_partition": "1.9.1"
   },
   "work_age": [
     {
