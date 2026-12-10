@@ -99,3 +99,98 @@ para la propuesta y Antigravity para una revisión preliminar con las limitacion
   en el momento de escribir esta entrada; no se confunden con los checks locales.
 - No está instalada la automatización completa de estados del Project; existe la de etiquetas
   bloqueadas al cerrar/reabrir issues. No se ha configurado otra ni modificado tarjetas.
+
+## Inicio de #8 · entrada del 09/12 conservada al preparar la rama dependiente
+
+Esta entrada conserva el trabajo inicial documentado el 09/12, antes de #14:
+se preparó `notebooks/01_eda.ipynb` con estructura, lectura de cabecera y pasos de
+verificación; se comprobó el CSV (5110 filas, 12 columnas, hash aprobado), la lectura
+del notebook, su celda inicial y los enlaces documentales. No se analizaron relaciones
+con `stroke` ni se dio por completado el EDA. La partición seguía pendiente entonces.
+La copia de preparación también registraba la aprobación de David del reparto y el
+fetch hasta `d7ad226`, sin aprobación atribuida al resto del equipo.
+
+Al actualizar #8 a la base de #14 se guardó una copia temporal verificada de los tres
+archivos iniciales. Se conservó el notebook y se sustituyó únicamente la versión de
+acuerdos creada por esta misma asistencia por la versión equivalente, ya publicada
+con #14. Esta entrada reúne la trazabilidad inicial con el registro del proyecto heredado.
+
+## 2026-12-10 · EDA de #8, tareas #9 y #10
+
+- David autorizó continuar antes de la revisión de #14, aceptando adaptar el EDA si cambia
+  la partición. #8 avanzó por fast-forward desde `94f7a17` hasta `1a434ae`, sin merge en main.
+  PR #64 seguía abierta y sin revisión al iniciar esta sesión.
+- Estado remoto observado: issue #8 cerrada como completada, tarjeta en In progress;
+  #9 y #10 abiertas. Se siguió la autorización de desarrollo sin reabrir, cerrar ni mover
+  registros remotos. Son estados distintos y no se presenta la tarjeta como issue abierta.
+- Entorno: requisitos verificados al iniciar, `uv sync --frozen`, mismo lockfile;
+  copia exacta del manifiesto observado en #14, sin recalcular pertenencias.
+- Implementación: notebook como única fuente de cálculos exploratorios; `task eda:run`
+  ejecuta esas mismas celdas, sin Jupyter obligatorio. No cambia `src/` ni implementa #12/#13.
+  Genera un JSON de agregados y cuatro SVG enlazados desde el notebook.
+- Resultados de entrenamiento: 3066 pacientes, 149 ictus registrados (4,86 %), 139 nulos
+  de IMC (4,53 %), 932 casos de tabaquismo desconocido y ningún duplicado observado.
+  `Other` tiene un paciente; no se estima tasa. `children` y `Never_worked` se mantienen separados.
+- Hallazgo: IMC ausente en 30/149 pacientes con ictus (20,13 %) y 109/2917 sin ictus registrado
+  (3,74 %). No implica causalidad; se propone mediana de entrenamiento y comparar después
+  un indicador de ausencia con Carolay, sin implementar esa variable ni seleccionar por test.
+- Conclusiones de #10: excluir identificador de los predictores, conservar pacientes y categorías
+  raras/desconocidas, no eliminar variables por correlación débil. Formalización pendiente en #12.
+- Verificación: seis tests nuevos con fixtures sintéticos. Valores centinela en validación/test
+  comprueban que no entren en agregados ni figuras. No se regeneran particiones desde el EDA.
+  La suite local completa pasa: **72 tests**, más Ruff, ShellCheck, Gitleaks del historial,
+  documentación, OpenSpec y backlog. No se usaron pacientes reales en los tests.
+- Ejecución real solo sobre entrenamiento; las huellas de fuente, entorno, manifiesto y SVG
+  son consistentes con el resumen. No se han entrenado ni evaluado modelos.
+- Revisión visual de cuatro previsualizaciones PNG temporales de las figuras, no entregas
+  adicionales: ejes, leyendas y tamaños de grupos legibles. Se ajustó el margen horizontal
+  para que la anotación de grupos sin tasa no quede en el borde del eje.
+- Guía, denominadores, limitaciones y resultados registrados en [docs/eda.md](docs/eda.md).
+  Los números de asociaciones son descriptivos de entrenamiento, no importancia de un modelo,
+  eficacia médica, riesgo futuro ni comparaciones ajustadas por edad.
+- Límite: trabajo local, dependiente de #14 y pendiente de revisión; el CI de #64 no verifica
+  esta entrega nueva. Sin AGY, nuevos commits, pushes, PRs ni cambios en el tablero.
+- Comprobación adicional: interpretar tipos solo después de seleccionar entrenamiento,
+  evitando que valores reservados influyan incluso en la inferencia de tipos del CSV.
+- Dos ejecuciones reales consecutivas produjeron el mismo resumen y los mismos SVG,
+  sin cambiar bytes ni fecha del manifiesto. Huella del resumen observado:
+  `06b58a5799bf04da33f42116f34d3e3b9ad271b02fce8cc13870d0ec5cc21753`.
+- `task check` volvió a pasar después de esos cambios: **72 passed**. Gitleaks revisó
+  además una copia temporal de los 11 archivos nuevos/modificados de #8, sin hallazgos;
+  datos y entorno quedaron excluidos. `git diff --check` correcto.
+
+### Hipótesis H-IMC-01 · 10/12/2026
+
+- David aceptó contrastar la estimación del IMC ausente por grupos de edad, frente a la
+  mediana general. KNN queda como alternativa posterior si compensa. No se presupone
+  proporcionalidad entre edad e IMC ni se interpreta la correlación edad/ictus como prueba.
+- La definición y el protocolo propuestos se registran en [docs/eda.md](docs/eda.md),
+  enlazados desde las conclusiones del notebook, sin otra implementación ni reglas duplicadas.
+- Comparación prevista con máscaras comunes sobre IMC conocidos de entrenamiento,
+  ajuste sin los valores ocultados, error absoluto medio en kg/m² y evaluación posterior
+  del clasificador en validación. Mantener el indicador original de ausencia; excluir
+  `stroke` e `id` como entradas del imputador. El test permanece reservado.
+- La ocultación artificial no demuestra estimación válida para las ausencias reales.
+  Hipótesis pendiente de contraste, no resultado observado ni método clínico validado.
+- Coordinación prevista en #12/#13 y experimentos de Carolay, sin implementar esas issues,
+  ejecutar imputaciones, entrenar modelos, reasignar trabajo o modificar GitHub en esta sesión.
+- Verificación posterior: `task check` completo correcto, **72 passed**. Se regeneró el
+  resumen para actualizar la huella del texto del notebook; cifras y figuras observadas
+  permanecen idénticas. No se ha ejecutado todavía la comparación de imputadores.
+
+### Preparación de publicación del EDA
+
+- David autorizó commit, push y PR de esta entrega, solicitando a Juan Carlos (`jcxk`)
+  como revisor en lugar del revisor propuesto inicialmente en las subtareas.
+- Fetch previo sin cambios nuevos: #14 sigue abierta en `1a434ae`, sin revisiones.
+  Se prepara PR apilada con base temporal `feat/14-stratified-data-split`, para mostrar
+  únicamente el EDA; no debe fusionarse en esa rama. Tras integrar #14, habrá que
+  redirigirla a `main` antes de su merge humano.
+- Identidad del revisor y coherencia de las huellas de notebook/figuras/resumen comprobadas.
+  Datos, manifiesto, entorno virtual y preferencias personales excluidos de la entrega.
+- No se reabre #8 ni se modifican tarjetas. La PR referenciará #8 y los criterios completados
+  de #9/#10, sin dar por resuelto el desacuerdo entre estado de issue y tarjeta.
+- CI de esta revisión y aprobación humana pendientes al escribir esta entrada. Sin merge.
+- La comprobación de whitespace detectó espacios finales en los paths SVG de Matplotlib.
+  Se normaliza la exportación en el notebook, con regresión en el test de figuras, y se
+  regeneran SVG y huellas: no se desactiva el check ni se cambian datos o cálculos.

@@ -1,0 +1,135 @@
+# EDA corto · historia #8, tareas #9 y #10
+
+Autor: David Lafuente (`davidlafuentem`), con asistencia de IA mediante OpenCode.
+Sin uso de AGY en esta implementación.
+
+## Alcance y fuentes
+
+- Cálculos, gráficos y propuestas: [01_eda.ipynb](../notebooks/01_eda.ipynb).
+- Resultados registrados: [reports/eda_summary.json](../reports/eda_summary.json).
+  Son agregados de entrenamiento, no filas individuales ni métricas de un modelo.
+- Gráficos: `reports/figures/eda_*.svg`, enlazados desde el notebook. No contienen puntos
+  de pacientes individuales. Se conserva el notebook sin salidas para no duplicar resultados.
+- Datos: CSV aprobado por el equipo, verificado por `task data:fetch`; no se publica.
+- Pertenencias: manifiesto existente de #14, sin recalcular la división dentro del EDA.
+  Ver [partición](particion.md). Esta entrega se apoya en `1a434ae`, PR #64 aún pendiente
+  de revisión al iniciarla. No equivale a integrar #14 en `main`.
+
+## Resultados observados (entrenamiento, ejecución del 10/12/2026)
+
+| Comprobación | Resultado |
+|---|---|
+| Pacientes analizados | 3066; 149 con ictus registrado (4,86 %) |
+| Ausentes de `bmi` | 139 (4,53 %); otras columnas sin nulos en entrenamiento |
+| Ausencia de `bmi` por resultado real | 30/149 con ictus (20,13 %); 109/2917 sin ictus registrado (3,74 %) |
+| Tabaquismo `Unknown` | 932 pacientes; desconocido no equivale a nunca fumador |
+| Duplicados | 0 completos y 0 al excluir `id` en entrenamiento |
+| `gender=Other` | 1 paciente; se omite su tasa, no se interpreta como riesgo cero |
+| `work_type` | `children`: 421; `Never_worked`: 7, categorías distintas |
+
+La tabla es una instantánea del resultado identificado por las huellas del JSON. Si el
+notebook cambia, regenerar los artefactos y revisar esta evidencia; las cifras no son
+configuración. El JSON registra huellas del CSV, manifiesto, fuentes del notebook,
+lockfile y SVG, y versiones de las bibliotecas.
+
+La correlación de Pearson compara cada variable continua con el resultado real `stroke`
+en los casos completos de entrenamiento: edad **0,2425** (3066 pacientes), glucosa media
+**0,1373** (3066) e IMC **0,0475** (2927). No es importancia de un modelo, precisión,
+porcentaje de varianza ni evidencia causal. Una correlación pequeña no descarta utilidad.
+
+Se observa ictus registrado en 37/294 pacientes con hipertensión (12,59 %), frente a
+112/2772 sin hipertensión (4,04 %); y en 27/168 con cardiopatía (16,07 %), frente a
+122/2898 sin ella (4,21 %). No son comparaciones ajustadas por edad u otros factores.
+
+No se estima la tasa de grupos con menos de 30 pacientes. Es un criterio descriptivo
+de cautela, no una garantía de fiabilidad; también hay grupos grandes con pocos positivos.
+`children` presenta edades de 0,08 a 16 años en entrenamiento, pero no documenta una regla
+universal de asignación. `Private` incluye edades poco intuitivas para una categoría laboral,
+desde 8 años: aclarar la fuente antes de reinterpretar o corregir registros.
+
+## Propuestas de preparación (#10, todavía no implementadas)
+
+1. Excluir `id` de los predictores por ser identificador; mantener trazabilidad local.
+2. No descartar pacientes por `bmi` ausente. Conservar la mediana de entrenamiento como
+   referencia y contrastar la **hipótesis H-IMC-01** descrita abajo, manteniendo el indicador
+   de ausencia original. No asumir que los valores falten al azar ni implementar todavía
+   una regla de imputación distinta.
+3. Conservar `Other` y su registro, sin inferir su significado clínico.
+4. Conservar `Unknown` y separar `children` de `Never_worked`; no inventar equivalencias.
+5. Formalizar codificación, nulos y categorías nuevas en #12. No se implementan #12 ni #13
+   dentro del EDA ni se eliminan variables por su asociación univariada.
+
+## Hipótesis H-IMC-01
+
+**Registrada el 10/12/2026, propuesta aceptada por David; pendiente de contraste y revisión
+del equipo.** Este apartado es la referencia del diseño experimental propuesto, no un resultado.
+
+**Hipótesis:** estimar el IMC ausente con la mediana de pacientes de edades parecidas podría
+reducir el error respecto a utilizar una única mediana general. La asociación observada entre
+edad e ictus no prueba que la edad permita estimar mejor el IMC. No se supone proporcionalidad
+entre edad e IMC ni se utiliza una regla de tres.
+
+Comparación acordada como propuesta:
+
+1. **Referencia:** mediana general, ajustada solo con entrenamiento.
+2. **Candidata prioritaria:** mediana por grupos de edad; si un grupo carece de suficientes
+   IMC conocidos, recurrir a la mediana general de entrenamiento.
+3. **Alternativa posterior:** KNN, que estima a partir de varios pacientes similares, solo
+   si el tiempo y coste de implementación se justifican. No se incorpora como requisito del EDA.
+
+Mantener el mismo indicador de ausencia original (1=ausente, 0=disponible) al comparar
+imputaciones, para no confundir su efecto con el del método. No utilizar `stroke` ni `id`
+para estimar el IMC. Las demás variables deben estar disponibles al introducir un paciente.
+
+Protocolo a formalizar en #12 y los experimentos de modelado, sin ejecutarlo en #8:
+
+- Definir grupos, soporte mínimo, variables y, si procede, parámetros de KNN antes de comparar;
+  ajustar sus estadísticas y escalas exclusivamente con entrenamiento.
+- Dentro de entrenamiento, ocultar temporalmente parte de los IMC conocidos **antes** de
+  ajustar cada imputador. Conservar aparte sus valores reales para medir el error; nunca
+  permitir que el valor ocultado intervenga en la mediana o los vecinos que lo estiman.
+- Usar las mismas máscaras y semillas registradas en todos los métodos. Medir el error
+  absoluto medio: promedio de la diferencia absoluta entre IMC estimado y conocido,
+  en kg/m²; informar también por grupos de edad y cuántos casos se evaluaron.
+- Comparar después el clasificador usando validación y las mismas condiciones de entrenamiento;
+  una menor diferencia al estimar IMC no garantiza mejor detección de ictus. No elegir
+  únicamente por el error de imputación ni consultar el test para seleccionar alternativas.
+- La ocultación de valores conocidos no reproduce necesariamente el mecanismo de los
+  valores realmente ausentes. No presentar esa prueba como reconstrucción clínica validada.
+
+David mantiene #12/#13; los experimentos de modelado se coordinan con Carolay. No se
+reasignan tareas ni se da por aprobado el contrato completo. Si no se observa una mejora
+útil y reproducible que justifique complejidad, mantener el método sencillo.
+
+## Cómo verificar y reproducir
+
+1. **Versión:** rama `feat/8-exploratory-data-analysis`, basada en la rama de #14.
+   `git status --short --branch` solo lee el estado. No descartar trabajo al cambiar de rama.
+2. **Entorno:** desde la raíz, `uv sync --frozen`. Usa el lockfile existente y escribe `.venv/`;
+   puede descargar dependencias. Jupyter/VS Code con kernel compatible permite abrir las celdas;
+   `task eda:run` no requiere Jupyter ni añade dependencias.
+3. **Datos y reserva:** seguir `docs/particion.md`. CSV y manifiesto deben corresponderse.
+   `task data:fetch` solo descarga si falta la copia válida. El EDA falla si falta el manifiesto;
+   no crea otro reparto para eludir errores. En este worktree se copió la reserva verificada
+   de #14, comprobando su identidad y sin modificar el original.
+4. **Leer:** `task nb:read FILE=notebooks/01_eda.ipynb` solo lee código y texto, sin imágenes
+   codificadas ni datos individuales. No entrena ni llama a servicios de IA.
+5. **Ejecutar:** `task eda:run`. Selecciona entrenamiento para todos los agregados.
+   Escribe o reemplaza el JSON agregado y los cuatro SVG en `reports/`; no modifica CSV,
+   manifiesto ni salidas del notebook. Debe mostrar los resultados anteriores.
+6. **Inspeccionar:** abrir notebook y figuras; comprobar entrenamiento, clases reales,
+   denominadores y tasas omitidas. Los histogramas se normalizan dentro de cada clase real,
+   no respecto a todos los pacientes. La unidad de glucosa no está confirmada.
+7. **Tests:** `uv run pytest -q tests/test_eda_notebook.py` ejecuta datos sintéticos aislados.
+   Valores centinela en validación/test no deben aparecer en los resultados; también comprueba
+   huellas, figuras y grupos raros. No se usan pacientes reales en CI.
+   `task check` añade el resto de la puerta local; no dispara CI remoto ni publica.
+8. **Si falla:** detenerse ante discrepancias de identidad; no borrar el manifiesto.
+   Si cambia #14 tras revisión, adaptar y repetir el EDA. El CI de #64 no verifica los cambios
+   nuevos de #8. No se ha evaluado un modelo ni una capacidad médica futura.
+
+Los datos siguen excluidos de Git. La selección de entrenamiento evita usar los predictores
+reservados en el análisis; el cargador de #14 sí comprueba etiquetas para validar la
+estratificación. Se lee el CSV como texto y se interpretan los tipos numéricos después de
+seleccionar entrenamiento; ni siquiera se infieren tipos a partir de los predictores reservados.
+Esta distinción no equivale a un control físico de acceso al test.
