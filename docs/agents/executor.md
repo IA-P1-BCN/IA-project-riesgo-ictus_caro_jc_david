@@ -15,7 +15,7 @@ agy carga `AGENTS.md` solo; no hace falta configurarlo.
 ## Qué se delega
 
 - **Sí:** tareas `size:S` y `size:M` con criterios de aceptación claros.
-- **No:** `size:XS` (cada llamada arranca con ~12k tokens de contexto, medido), historias,
+- **No:** `size:XS` (hay coste inicial de contexto; no asumir una cifra fija), historias,
   `spike` y decisiones de diseño (modelo, umbral).
 - `agent:exec` solo acepta issues abiertas `task`/`bug` de tamaño S o M; `FORCE=1` salta
   tamaño y tipo, nunca el estado.
@@ -23,7 +23,7 @@ agy carga `AGENTS.md` solo; no hace falta configurarlo.
 ## Modelo
 
 `gemini-4-hydrogen-high` para ejecutar y `gemini-4-hydrogen-medium` para revisar.
-**Hydrogen** porque está en los planes de los tres: mismo modelo, mismos resultados.
+**Hydrogen** porque está en los planes de los tres; el mismo modelo no garantiza resultados idénticos.
 Se cambia en el equipo, no por libre. Para una tarea difícil, puntualmente:
 `AGY_MODEL=gemini-4-hydrogen-xhigh task agent:exec ISSUE=12`.
 
@@ -46,6 +46,8 @@ Se cambia en el equipo, no por libre. Para una tarea difícil, puntualmente:
    Tampoco el CSV entero: `head` o un resumen.
 6. **Salidas largas** (entrenamiento, MLflow, `pytest -v`) por `tail` o `grep`.
 7. **`AGENTS.md` estable:** cada cambio invalida la caché de prompts de todos; agrupad los cambios.
-8. **Medir:** cada llamada imprime tokens usados, evitados (≈) y cuota restante, y lo guarda en
-   `.agent-usage.jsonl` (personal). En cada revisión de sprint, `task agent:usage`: si no compensa,
-   se ajusta qué se delega.
+8. **Medir:** `.agent-usage.jsonl` registra consumo AGY, no GPT ahorrado. Los «evitados»
+   estiman el recorte de notebooks (bytes/4), no ahorro neto entre modelos.
+
+Las decisiones de uso se coordinan en [acuerdos.md](acuerdos.md); esta guía no aprueba
+ni desactiva el uso de agentes para el equipo.

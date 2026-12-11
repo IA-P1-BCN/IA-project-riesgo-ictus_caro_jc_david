@@ -7,7 +7,8 @@ se actualiza aquí en una PR. Hasta que un ☐ esté marcado, no se empieza lo q
 
 - [ ] **Datos:** nombre `data/stroke.csv`; licencia comprobada (el repo es público) → 
 - [ ] **Preprocesado (4.1):** variables, imputación de `bmi`, `gender = Other`, `id` fuera → 
-- [ ] **Partición:** proporciones (¿70/15/15?), semilla 42, dónde se guardan los índices → 
+- [ ] **Partición:** propuesta 60/20/20 estratificada, semilla 42; manifiesto compartido, CSV excluido.
+      Otra versión avisa, no rechaza. Falta Juan Carlos. [Guía](../particion.md).
 - [ ] **Artefacto del modelo:** formato (modelo MLflow o `.keras` + preprocesado) y dónde vive el umbral → 
 - [ ] **Esquema de la API (8.1):** nombres de campos = columnas del dataset → 
 
@@ -29,8 +30,9 @@ se actualiza aquí en una PR. Hasta que un ☐ esté marcado, no se empieza lo q
 ## Organización
 
 - [ ] **Sincronización diaria:** 10 min o asíncrona en el tablero; máximo 2 tareas en curso por persona
-- [ ] **agy:** quién delega qué; los diffs de agy siempre los revisa una persona;
-      `task agent:usage` en cada revisión de sprint
+- [ ] **agy:** pendiente de acuerdo de equipo. David mantiene sus llamadas pausadas porque
+      no hay ahorro neto demostrado; no desactiva AGY para los demás. Juan Carlos coordina
+      el ajuste del script. [Evidencia histórica](https://github.com/IA-P1-BCN/IA-project-riesgo-ictus_caro_jc_david/blob/1a434ae/docs/agy-token-log.md).
 - [ ] **Despliegue:** cuenta de quién, variables de entorno, y si TensorFlow cabe en la memoria
       del plan gratuito (comprobarlo antes del 14/12) → 
 - [ ] **Hecho =** PR mergeada + criterios de aceptación tachados + tarjeta en Done + estado del README
