@@ -14,10 +14,10 @@ Sin uso de AGY en esta implementación.
   de pacientes individuales. Se conserva el notebook sin salidas para no duplicar resultados.
 - Datos: CSV aprobado por el equipo, verificado por `task data:fetch`; no se publica.
 - Pertenencias: manifiesto existente de #14, sin recalcular la división dentro del EDA.
-  Ver [partición](particion.md). Esta corrección incorpora `e0156d3` de #64, con el
-  manifiesto compartido en Git. No equivale a integrar #14 en `main`.
+  Ver [partición](particion.md). #64 está integrada en `main` mediante `4e6252f`;
+  esta rama incorpora esa revisión, incluido el manifiesto compartido, sin regenerarlo.
 
-## Resultados observados (entrenamiento, ejecución del 10/12/2026)
+## Resultados observados (entrenamiento; cifras conservadas tras la revisión del 11/12/2026)
 
 | Comprobación | Resultado |
 |---|---|
@@ -53,6 +53,26 @@ También hay grupos grandes con pocos positivos.
 es `null` bajo el límite de 30. Se retiran `minimum` y `maximum` del JSON y del texto.
 No se publican edades extremas ni se infiere una regla universal de asignación laboral.
 Estos cambios no eliminan versiones anteriores ya publicadas en el historial o sus copias.
+
+### Criterio de publicación propuesto y coste
+
+El límite de 30 implementado en esta entrega es una propuesta para revisión del equipo,
+registrada en [acuerdos](agents/acuerdos.md), no un acuerdo unánime ni un umbral de anonimato
+validado. Se conserva la propuesta sin agrupar categorías; la aprobación de la PR no se
+presenta como una prueba estadística de privacidad.
+
+En la reserva actual, pasar de 5 a 30 añade la supresión del desglose de `work_type`, debido
+a `Never_worked` (7 pacientes); `gender` ya estaba suprimida por una categoría de un paciente.
+Por tanto, ya no se publican recuentos de ictus ni tasas para **ninguna** categoría laboral,
+incluidas `Govt_job`, `Private`, `Self-employed` y `children`, aunque tengan grupos grandes.
+Se pierde ese contraste descriptivo entre categorías; los tamaños de grupo se mantienen.
+La supresión completa evita reconstruir el resultado omitido restando los otros grupos del
+total. Se conservan las asociaciones numéricas y las demás variables que cumplen el límite.
+
+No se une `Never_worked` con `children`: son etiquetas distintas y su proximidad de edades
+no prueba equivalencia. Agruparlas sería otra decisión del contrato #12, no una corrección
+silenciosa de este informe. No se modifican el CSV, los pacientes ni la codificación futura.
+H-IMC-01 continúa como hipótesis pendiente de contraste, no como mejora demostrada.
 
 ## Propuestas de preparación (#10, todavía no implementadas)
 
@@ -110,7 +130,7 @@ reasignan tareas ni se da por aprobado el contrato completo. Si no se observa un
 
 ## Cómo verificar y reproducir
 
-1. **Versión:** rama `feat/8-exploratory-data-analysis`, basada en la rama de #14.
+1. **Versión:** rama `feat/8-exploratory-data-analysis`, con la revisión de `main` que integra #14.
    `git status --short --branch` solo lee el estado. No descartar trabajo al cambiar de rama.
 2. **Entorno:** desde la raíz, `uv sync --frozen`. Usa el lockfile existente y escribe `.venv/`;
    puede descargar dependencias. Jupyter/VS Code con kernel compatible permite abrir las celdas;
@@ -145,6 +165,10 @@ reasignan tareas ni se da por aprobado el contrato completo. Si no se observa un
 8. **Si falla:** detenerse ante discrepancias de identidad; no borrar el manifiesto.
    Si cambia #14 tras revisión, adaptar y repetir el EDA. El CI de #64 no verifica los cambios
    nuevos de #8. No se ha evaluado un modelo ni una capacidad médica futura.
+
+Verificación local de la revisión sincronizada del 11/12: `task check` correcto con
+106 tests (84 de la base y 22 del ejecutor/EDA). Es evidencia local de macOS arm64;
+el CI debe comprobarse aparte para el commit publicado en la PR. No sustituye Windows nativo.
 
 El CSV sigue excluido de Git; solo se comparte el manifiesto de posiciones y metadatos.
 La selección de entrenamiento evita usar los predictores

@@ -86,5 +86,3 @@ fuentes o artefactos desactualizados sin necesitar el CSV real.
 #### Scenario: Cambia el ejecutor compartido
 - **WHEN** cambia el código del ejecutor sin regenerar el informe
 - **THEN** el control de procedencia detecta la diferencia y pide regenerar los artefactos
-
-Autor: David Lafuente (`davidlafuentem`), con asistencia de IA mediante OpenCode.

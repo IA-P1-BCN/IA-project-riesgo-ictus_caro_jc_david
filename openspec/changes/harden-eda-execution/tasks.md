@@ -13,7 +13,8 @@
   verificar texto, huella y contenido de figuras correctos con la simulación activa.
 - [x] 1.4 Documentar en `docs/eda.md` el ejecutor único, su condición de código confiable
   y la diferencia entre simulación cp1252 y Windows nativo; actualizar README/Taskfile
-  en la misma entrega y comprobar `task docs:check`.
+  en la misma entrega y comprobar `task docs:check`. Sustituir referencias al worktree local
+  por el uso del manifiesto compartido que llega en Git.
 
 ## 2. Publicación de grupos y figuras
 
@@ -29,6 +30,8 @@
 - [x] 2.4 Actualizar notebook y `docs/eda.md` sin mantener edades extremas ni reglas antiguas
   de cinco pacientes. Explicar el cambio del JSON y que la reducción de detalle no garantiza
   anonimato ni borra publicaciones anteriores; comprobar coherencia de mensajes y docs.
+  Registrar el umbral como propuesta en los acuerdos y explicar el desglose laboral omitido
+  y la decisión de no agrupar categorías dentro de esta entrega.
 
 ## 3. Dependencias y procedencia
 
@@ -52,12 +55,10 @@
 
 ## Workflow follow-up
 
-- La incorporación local de #64 no autoriza commit ni integración remota. La combinación
-  local queda pendiente de un commit explícitamente autorizado; no se reescribe historia.
-- Esperar revisión e integración humana de #64 antes de cambiar la base de #65 a `main`.
-  Repetir las comprobaciones pertinentes sobre el diff resultante y pedir nueva revisión.
+- #64 ya está integrada por una persona en `main`; #65 apunta a `main`. Incorporar esa base
+  sin reescribir historia y verificar el diff resultante antes de publicar con autorización.
+- La propuesta de publicación sigue pendiente de acuerdo del equipo. No se convierte una
+  autorización de implementación en aprobación del equipo ni en autorización de merge de PR.
 - Solicitar a Carolay verificación nativa de Windows; no afirmar que la simulación la sustituye.
 - Publicación, solicitud de revisión y archive requieren sus autorizaciones y condiciones;
   el plan y las pruebas locales no equivalen a CI aprobado ni a merge.
-
-Autor: David Lafuente (`davidlafuentem`), con asistencia de IA mediante OpenCode.

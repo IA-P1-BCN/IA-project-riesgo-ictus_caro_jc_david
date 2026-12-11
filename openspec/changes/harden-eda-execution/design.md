@@ -39,6 +39,9 @@ anonimato. No se toca el contrato de preprocesado #12 ni su implementación #13.
   edad. Si una variable contiene algún grupo menor, se suprimen todos sus resultados de
   ictus para evitar reconstrucción por resta dentro de esa variable. El umbral es una
   decisión de publicación, no un cálculo de anonimato ni suficiencia estadística.
+  Se registra como propuesta pendiente de confirmación del equipo en los acuerdos.
+  El coste concreto es omitir el desglose laboral completo por el grupo de siete pacientes;
+  no se agrupan categorías para recuperarlo ni se modifica el contrato #12.
 - `work_age` conserva categoría, `n` y mediana anulada bajo el límite; no calcula para
   publicación mínimos y máximos. La misma representación alimenta JSON y salida de texto.
   Los ejes categóricos se asignan explícitamente y solo se ocultan los realmente sobrantes.
@@ -57,8 +60,8 @@ anonimato. No se toca el contrato de preprocesado #12 ni su implementación #13.
 - JSON modificado → documentar campos retirados y regenerar sus consumidores y artefactos.
 - Gráficos distintos entre plataformas → separar pruebas de texto y contenido de una
   comprobación visual/nativa de Windows; no prometer identidad visual universal sin medirla.
-- Dependencia pendiente de revisión → #64 sigue sin integrarse en `main`. La sincronización
-  local no es aprobación. Repetir checks tras la integración y cambio autorizado de base.
+- Cambios en la base → #64 se integró en `main` mediante `4e6252f`. Repetir checks tras
+  incorporarla a esta rama; ello no equivale a aprobación de #65 ni de su política propuesta.
 
 ## Migration Plan
 
@@ -70,5 +73,3 @@ Actualizar guía y registro, y ejecutar `task check` y controles de secretos dif
 No publicar ni revertir archivos del usuario para obtener un resultado correcto. Cualquier
 recuperación posterior de código o artefactos se coordinará con el equipo; no se reescribe
 historia compartida ni se afirma que puedan retirarse copias públicas anteriores.
-
-Autor: David Lafuente (`davidlafuentem`), con asistencia de IA mediante OpenCode.

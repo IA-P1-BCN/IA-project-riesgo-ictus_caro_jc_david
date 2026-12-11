@@ -5,6 +5,7 @@ import errno
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import warnings
@@ -465,7 +466,7 @@ def test_git_allows_only_the_shared_manifest_under_data(tmp_path: Path) -> None:
     assert result.stdout.splitlines() == paths[:-1]
 
 
-def test_shared_manifest_contains_only_positions_and_metadata() -> None:
+def _assert_shared_manifest() -> None:
     # No CSV real: el manifiesto compartido no debe incluir registros de pacientes.
     root = Path(__file__).resolve().parents[1]
     manifest = json.loads((root / "data/splits/manifest.json").read_text(encoding="utf-8"))
@@ -475,6 +476,14 @@ def test_shared_manifest_contains_only_positions_and_metadata() -> None:
     assert manifest["dataset"].keys() == {"sha256", "n_rows"}
     assert isinstance(manifest["dataset"]["sha256"], str)
     assert len(manifest["dataset"]["sha256"]) == 64
+    downloader = (root / "scripts/data-fetch.sh").read_text(encoding="utf-8")
+    expected_hash = re.search(
+        r'^EXPECTED_SHA256="\$\{DATA_FETCH_SHA256:-([0-9a-f]{64})\}"$', downloader, re.MULTILINE
+    )
+    assert expected_hash, "No se reconoce la definición del hash aprobado en el descargador"
+    assert manifest["dataset"]["sha256"] == expected_hash.group(1), (
+        "El manifiesto no corresponde al CSV aprobado por el descargador"
+    )
     assert isinstance(manifest["sklearn_version"], str) and manifest["sklearn_version"].strip()
     n_rows = manifest["dataset"]["n_rows"]
     assert type(n_rows) is int and n_rows > 0
@@ -485,3 +494,23 @@ def test_shared_manifest_contains_only_positions_and_metadata() -> None:
         assert all(type(index) is int for index in positions)
         combined.extend(positions)
     assert sorted(combined) == list(range(n_rows))
+
+
+def test_shared_manifest_contains_only_positions_and_metadata() -> None:
+    _assert_shared_manifest()
+
+
+def test_shared_manifest_rejects_another_dataset_hash(monkeypatch: pytest.MonkeyPatch) -> None:
+    _assert_shared_manifest()  # Confirmar que la preparación es válida antes de simular el cambio.
+    path = Path(__file__).resolve().parents[1] / "data/splits/manifest.json"
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    manifest["dataset"]["sha256"] = "0" * 64
+    contents = json.dumps(manifest)
+    read_text = Path.read_text
+
+    def changed_manifest(self, *args, **kwargs):
+        return contents if self == path else read_text(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", changed_manifest)
+    with pytest.raises(AssertionError, match="CSV aprobado"):
+        _assert_shared_manifest()

@@ -108,7 +108,8 @@ Las guías contienen los procedimientos: no se duplican aquí.
   bytes no UTF-8; recuentos de grupos pequeños y extremos de edad publicados; octavo eje
   oculto; cambio de ejecutor no detectado por el control de procedencia. Las regresiones
   pasan tras corregir cada mecanismo, con entradas válidas y datos sintéticos.
-- Política aprobada: límite único de 30, supresión del desglose de ictus de toda variable
+- Política aceptada por David para revisión del equipo: límite único de 30 y supresión del desglose
+  de ictus de toda variable
   con grupos menores, sin mínimos/máximos laborales y sin mediana bajo 30. No se eliminan
   pacientes ni se promete anonimato; el historial y copias anteriores pueden conservar datos.
 - NumPy y Matplotlib pasan a ser dependencias directas. uv conserva todas las versiones
@@ -123,3 +124,42 @@ Las guías contienen los procedimientos: no se duplican aquí.
   sin hallazgos; no garantiza ausencia absoluta de secretos.
 - Esta implementación queda sin commit ni push y no tiene CI propio. No se fusiona #64/#65
   ni se implementan #12/#13. Verificación y límites: [docs/eda.md](docs/eda.md).
+
+## 11/12/2026 · Comprobación del origen del manifiesto (#14)
+
+- El test del manifiesto compartido compara ahora su huella de CSV con la definición
+  predeterminada de `scripts/data-fetch.sh`, sin duplicar esa constante ni necesitar el CSV.
+- La regresión parte del manifiesto válido y simula únicamente una huella diferente de
+  64 caracteres. Antes del ajuste no se rechazaba; después se detecta por el motivo esperado.
+  La simulación no escribe el manifiesto real ni cambia las pertenencias.
+- Se resumen los acuerdos sin estado de publicación de PR, quedando 56 de 60 líneas.
+  Los créditos de esta entrega se concentran en la guía de partición, este registro y el
+  historial; se conservan los créditos generales del equipo en el README.
+- Verificación local: `task check` completo correcto, **84 tests**; tres casos específicos
+  de manifiesto compartido correctos. Entorno macOS arm64, usuario no root. La guía recoge
+  la comprobación sin CSV y sus efectos locales.
+- Gitleaks sin hallazgos en historial y en los diez archivos de la corrección, sin copiar
+  el CSV; no garantiza ausencia absoluta de secretos. Validación OpenSpec estricta correcta.
+- Pendientes la confirmación de Juan Carlos y la aprobación formal. Estos ajustes aún no
+  están publicados ni tienen CI propio. No se modifica la implementación local de #65.
+
+## 11/12/2026 · Integración de la base y entrega de las correcciones (#65)
+
+- Se conserva la implementación en `076109e` antes de incorporar `origin/main`, sin stash,
+  descartes ni reescritura de historia. La base `4e6252f` ya contiene la integración humana de
+  #64; no se realiza merge de la PR #65 ni se modifica `main`.
+- Conflictos resueltos: README conserva los créditos generales de `main` y elimina el cierre
+  individual; este registro conserva ambas entradas. La atribución del EDA sigue en su guía,
+  notebook, este registro y commits, sin cierres repetidos en los documentos OpenSpec.
+- La política de publicación se registra como propuesta pendiente de acuerdo del equipo,
+  no como aprobación unánime. La guía explica su coste: se omite todo el desglose de ictus
+  por trabajo debido a los siete casos de `Never_worked`. Se mantienen los tamaños de grupo
+  y no se une esa categoría con `children` ni se implementa una regla de #12.
+- Dos ejecuciones posteriores a la sincronización producen artefactos idénticos y conservan
+  bytes, fecha e inodo del CSV y manifiesto. Las cifras generales, correlaciones, agregados
+  permitidos y huellas de las cuatro figuras coinciden con la implementación previa; solo
+  se actualiza la huella de las fuentes del notebook por las aclaraciones de texto.
+- Verificación local completa: `task check` correcto, **106 tests**; OpenSpec estricto correcto,
+  macOS arm64, usuario no root. La simulación cp1252 pasa; Windows nativo sigue pendiente.
+- Publicación y nueva solicitud de revisión a Juan Carlos autorizadas. Los resultados locales
+  no se presentan como CI de la revisión final hasta comprobar su ejecución remota.

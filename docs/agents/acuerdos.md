@@ -7,14 +7,15 @@ se actualiza aquí en una PR. Hasta que un ☐ esté marcado, no se empieza lo q
 
 - [ ] **Datos:** nombre `data/stroke.csv`; licencia comprobada (el repo es público) → 
 - [ ] **Preprocesado (4.1):** variables, imputación de `bmi`, `gender = Other`, `id` fuera → 
-- [ ] **Partición:** David aprueba 60/20/20 estratificada, semilla 42, y acepta la propuesta
-      de Carolay: compartir `data/splits/manifest.json` en Git y avisar, no rechazar, por versión.
-      Publicación y aprobación final pendientes; CSV excluido. [Guía](../particion.md).
+- [ ] **Partición:** propuesta 60/20/20 estratificada, semilla 42; manifiesto compartido, CSV excluido.
+      Otra versión avisa, no rechaza. Falta Juan Carlos. [Guía](../particion.md).
 - [ ] **Artefacto del modelo:** formato (modelo MLflow o `.keras` + preprocesado) y dónde vive el umbral → 
 - [ ] **Esquema de la API (8.1):** nombres de campos = columnas del dataset → 
 
 ## Métricas y selección (antes de mirar el test)
 
+- [ ] **Publicación EDA:** propuesta de 30 pacientes, sin agrupar y sin extremos de edad.
+      Pendiente de acuerdo del equipo. [Criterio y coste](../eda.md).
 - [ ] **Regla de selección:** p. ej. «máximo recall con precisión ≥ X»; X = 
 - [ ] **MLflow:** nombres de ejecución y etiquetas `author` y `model`; métricas fijas de ml-rules.md
 - [ ] **Evidencia de los ≥5 experimentos:** servidor compartido (p. ej. DagsHub), una sola
@@ -55,6 +56,3 @@ se actualiza aquí en una PR. Hasta que un ☐ esté marcado, no se empieza lo q
 - [x] **Decisiones con Juan Carlos:** co-revisa sin bloquear los contratos de preprocesado (4.1) y
       del modelo (6.1) y la regla de selección (7.5); si no responde en 2 h, la PR sigue. Va al
       arranque. Hace 7.7 (hiperparámetros) y 5.3 (validación cruzada): la competencia principal
-
-Actualización de partición y coordinación: David Lafuente (`davidlafuentem`), con asistencia de IA mediante
-OpenCode; se preservan las aportaciones y los acuerdos del equipo.

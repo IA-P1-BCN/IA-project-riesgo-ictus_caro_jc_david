@@ -36,5 +36,3 @@ nuevas dependencias. Solo `data/splits/manifest.json` será una excepción al co
 de `data/`; el CSV y cualquier otro archivo de datos seguirán fuera de Git.
 No modifica API, preprocesado, infraestructura remota ni dependencias de GitHub.
 El adelanto de #14 está autorizado por David; no completa incidentalmente #12 o #13.
-
-Autor: David Lafuente (`davidlafuentem`), con asistencia de IA mediante OpenCode.
