@@ -39,6 +39,7 @@ Cobertura de cada criterio de evaluación: [docs/evaluacion.md](docs/evaluacion.
 | acuerdos del equipo | [docs/agents/acuerdos.md](docs/agents/acuerdos.md) |
 | reservar y verificar las particiones | [docs/particion.md](docs/particion.md) |
 | explorar entrenamiento y reproducir resultados | [docs/eda.md](docs/eda.md) |
+| revisar el contrato propuesto de preprocesado (#12) | [propuesta OpenSpec](openspec/changes/define-preprocessing-contract/proposal.md) |
 | contribuir (ramas, commits, PR) | [docs/agents/workflow.md](docs/agents/workflow.md) |
 | issues, hitos y tablero | [docs/agents/issue-tracker.md](docs/agents/issue-tracker.md) |
 | etiquetas y triaje | [docs/agents/triage.md](docs/agents/triage.md) |
