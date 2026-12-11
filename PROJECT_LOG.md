@@ -163,3 +163,33 @@ Las guías contienen los procedimientos: no se duplican aquí.
   macOS arm64, usuario no root. La simulación cp1252 pasa; Windows nativo sigue pendiente.
 - Publicación y nueva solicitud de revisión a Juan Carlos autorizadas. Los resultados locales
   no se presentan como CI de la revisión final hasta comprobar su ejecución remota.
+
+## 11/12/2026 · Contrato de preprocesado (#12, parte de #11)
+
+- Rama `feat/12-preprocessing-contract` actualizada mediante avance directo a `fd53959`,
+  con #64/#65 ya integradas. Sin cambios en `main`, CSV, reserva o informes del EDA.
+- Plan: [define-preprocessing-contract](openspec/changes/define-preprocessing-contract/proposal.md).
+  Incluye especificación, diseño y tareas futuras de #13; no existe aún implementación.
+- Decisiones de David: catálogo explícito con representación de categorías válidas aunque
+  no aparezcan en train, rechazo de valores ajenos y dos variantes de imputación de IMC.
+  Para la variante por edad pide descubrir grupos por semejanza de IMC, no fijar cumpleaños.
+- Fuente comprobada: metadatos de Kaggle/fedesoriano, versión 1. Se documenta `Govt_jov`
+  en la descripción frente a `Govt_job` en entrenamiento; no se consultan categorías de
+  validación/test para completar el catálogo ni se corrigen datos silenciosamente.
+- Propuesta técnica: mediana general y árbol pequeño de edad para medianas por intervalos,
+  con comparación interna de IMC ocultados solo en train. Parámetros para revisión, no
+  aprobación de equipo ni evidencia de que los grupos mejoren la clasificación de ictus.
+- Verificación local: OpenSpec estricto correcto para este cambio; `task check` completo
+  correcto con **106 tests existentes**, macOS arm64, Python 3.12.11, pandas 3.1.2 y
+  scikit-learn 1.9.1. No son tests de un preprocesado ya implementado. Gitleaks del historial
+  y, por separado, de los contenidos actuales de los siete archivos de la entrega (incluidos
+  nuevos y sin commit), sin hallazgos. No garantiza ausencia absoluta de secretos.
+- Procedimiento numerado, efectos y fallos en
+  [design.md · Verification](openspec/changes/define-preprocessing-contract/design.md#verification).
+  Preparación sin búsqueda real de intervalos, entrenamiento de clasificadores, evaluación
+  del test o llamadas a AGY. CI de esta entrega aún pendiente en el momento de escribirla.
+- Pendientes: revisión de Caro y co-revisión de Juan Carlos; implementar #13 en su rama
+  tras el contrato. #11 requiere además integración y archivado, no se declara terminada.
+- David autoriza commit y push de #12 y envío a revisión de Juan Carlos mediante PR a
+  `main`. No autoriza merge ni cierre directo de issues; no se cambia el revisor consumidor
+  indicado en #12. La publicación y sus checks se verificarán sobre el commit resultante.
