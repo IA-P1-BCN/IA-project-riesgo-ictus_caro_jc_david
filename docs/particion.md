@@ -63,6 +63,11 @@ No se hace sobremuestreo ni se entrena ningún modelo.
 6. **Pruebas aisladas.** Ejecutar `uv run pytest -q tests/test_split.py`.
    Utiliza pacientes sintéticos en temporales locales; no necesita Kaggle ni AGY.
    Prueba errores y confirma que un archivo incompatible no se sobrescribe.
+   Para comprobar el origen sin disponer del CSV, ejecutar
+   `uv run pytest -q tests/test_split.py -k shared_manifest`: deben pasar tres casos.
+   Compara la huella del manifiesto con el valor predeterminado de `scripts/data-fetch.sh`,
+   la fuente de verdad de la descarga, y simula otra huella para comprobar su rechazo.
+   No modifica el manifiesto real; solo crea temporales de pruebas y cachés locales.
    `task check` añade el resto de comprobaciones locales; la validación OpenSpec usa npx
    y puede necesitar descargar su herramienta. No publica ni activa CI remoto.
 7. **Comprobar la excepción de Git.** Ejecutar `git check-ignore data/stroke.csv`: debe

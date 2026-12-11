@@ -71,5 +71,3 @@ No hay particiones previas conocidas. Crear primero tests con fixtures sintétic
 el módulo. Para uso real, disponer del CSV verificado, generar el manifiesto una vez y
 reutilizarlo. No generar otra partición en #8. No eliminar o reemplazar un manifiesto existente
 para conseguir otro resultado; cualquier cambio posterior exige acuerdo y trazabilidad.
-
-Autor: David Lafuente (`davidlafuentem`), con asistencia de IA mediante OpenCode.

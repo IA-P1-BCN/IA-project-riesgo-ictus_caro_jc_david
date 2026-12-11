@@ -96,5 +96,3 @@ aparezca en varios grupos; una estrategia por paciente requerirá una decisión 
 #### Scenario: Un paciente tiene varias filas
 - **WHEN** dos filas comparten el mismo `id`
 - **THEN** se informa del problema sin guardar una partición por filas
-
-Autor: David Lafuente (`davidlafuentem`), con asistencia de IA mediante OpenCode.

@@ -24,6 +24,3 @@
 
 - No leen ni imprimen `.env` ni ficheros de credenciales.
 - No publican nada (push, PR, comentarios, releases) sin permiso explícito de la persona.
-
-Ajuste del manifiesto: David Lafuente (`davidlafuentem`), con asistencia de IA mediante
-OpenCode; se conservan las reglas de seguridad y las aportaciones del equipo.

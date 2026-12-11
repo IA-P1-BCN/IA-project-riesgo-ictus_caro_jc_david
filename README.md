@@ -49,6 +49,3 @@ Cobertura de cada criterio de evaluación: [docs/evaluacion.md](docs/evaluacion.
 
 Carolay ([@carovasq](https://github.com/carovasq)) · Juan Carlos ([@jcxk](https://github.com/jcxk)) ·
 David ([@davidlafuentem](https://github.com/davidlafuentem)). Factoría F5, Barcelona.
-
-Guía de partición: David Lafuente, con asistencia de IA mediante OpenCode; se conserva
-la autoría del equipo sobre el resto del proyecto.

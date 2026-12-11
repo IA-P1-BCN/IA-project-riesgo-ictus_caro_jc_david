@@ -56,3 +56,21 @@ Las guías contienen los procedimientos: no se duplican aquí.
   ausencia absoluta de secretos ni un escaneo de cambios preparados para commit.
 - Esta corrección no está publicada ni tiene CI propio todavía. Continúa pendiente de
   revisión humana; no se ha fusionado #64. Procedimiento: [guía](docs/particion.md).
+
+## 11/12/2026 · Comprobación del origen del manifiesto (#14)
+
+- El test del manifiesto compartido compara ahora su huella de CSV con la definición
+  predeterminada de `scripts/data-fetch.sh`, sin duplicar esa constante ni necesitar el CSV.
+- La regresión parte del manifiesto válido y simula únicamente una huella diferente de
+  64 caracteres. Antes del ajuste no se rechazaba; después se detecta por el motivo esperado.
+  La simulación no escribe el manifiesto real ni cambia las pertenencias.
+- Se resumen los acuerdos sin estado de publicación de PR, quedando 56 de 60 líneas.
+  Los créditos de esta entrega se concentran en la guía de partición, este registro y el
+  historial; se conservan los créditos generales del equipo en el README.
+- Verificación local: `task check` completo correcto, **84 tests**; tres casos específicos
+  de manifiesto compartido correctos. Entorno macOS arm64, usuario no root. La guía recoge
+  la comprobación sin CSV y sus efectos locales.
+- Gitleaks sin hallazgos en historial y en los diez archivos de la corrección, sin copiar
+  el CSV; no garantiza ausencia absoluta de secretos. Validación OpenSpec estricta correcta.
+- Pendientes la confirmación de Juan Carlos y la aprobación formal. Estos ajustes aún no
+  están publicados ni tienen CI propio. No se modifica la implementación local de #65.

@@ -65,5 +65,3 @@
 - No ejecutar automáticamente commits, pushes, PRs, cambios de dependencias del tablero o merge.
 - Tras revisión e integración autorizadas, archivar la propuesta según el procedimiento del equipo.
 - Volver al EDA #8 utilizando únicamente entrenamiento y sin recalcular la división.
-
-Autor: David Lafuente (`davidlafuentem`), con asistencia de IA mediante OpenCode.
