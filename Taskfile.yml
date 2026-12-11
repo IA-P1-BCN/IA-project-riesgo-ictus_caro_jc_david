@@ -68,6 +68,18 @@ tasks:
     cmds:
       - uv run python -m src.split --csv {{shellQuote (.CSV | default "data/stroke.csv")}} --output {{shellQuote (.OUTPUT | default "data/splits/manifest.json")}}
 
+  eda:run:
+    desc: Ejecuta el notebook EDA solo sobre entrenamiento y exporta agregados
+    summary: |
+      Requiere el CSV verificado y el manifiesto de #14. Ejecuta las celdas guardadas
+      de notebooks/01_eda.ipynb sin crear particiones, imputar, entrenar ni evaluar modelos.
+      Escribe reports/eda_summary.json y cuatro SVG en reports/figures/; no guarda filas
+      individuales ni modifica las salidas del notebook. Comando y tests comparten
+      src/eda.py; EDA_ROOT se reserva para tests. Solo ejecutar el notebook confiable del repo.
+      Requisitos y comprobaciones en docs/eda.md. No requiere Jupyter para este comando.
+    cmds:
+      - uv run python -m src.eda
+
   check:
     desc: Puerta de calidad antes de una PR (lint, tests, secretos, docs, specs)
     summary: |

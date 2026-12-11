@@ -1,0 +1,307 @@
+{
+  "bmi_median_train": 28.1,
+  "bmi_missing_by_target": [
+    {
+      "actual_stroke": 0,
+      "missing_bmi": 109,
+      "missing_pct": 3.74,
+      "n": 2917
+    },
+    {
+      "actual_stroke": 1,
+      "missing_bmi": 30,
+      "missing_pct": 20.13,
+      "n": 149
+    }
+  ],
+  "categorical_rates": [
+    {
+      "category": "Female",
+      "n": 1823,
+      "positive_rate_pct": null,
+      "positives": null,
+      "variable": "gender"
+    },
+    {
+      "category": "Male",
+      "n": 1242,
+      "positive_rate_pct": null,
+      "positives": null,
+      "variable": "gender"
+    },
+    {
+      "category": "Other",
+      "n": 1,
+      "positive_rate_pct": null,
+      "positives": null,
+      "variable": "gender"
+    },
+    {
+      "category": "0",
+      "n": 2772,
+      "positive_rate_pct": 4.04,
+      "positives": 112,
+      "variable": "hypertension"
+    },
+    {
+      "category": "1",
+      "n": 294,
+      "positive_rate_pct": 12.59,
+      "positives": 37,
+      "variable": "hypertension"
+    },
+    {
+      "category": "0",
+      "n": 2898,
+      "positive_rate_pct": 4.21,
+      "positives": 122,
+      "variable": "heart_disease"
+    },
+    {
+      "category": "1",
+      "n": 168,
+      "positive_rate_pct": 16.07,
+      "positives": 27,
+      "variable": "heart_disease"
+    },
+    {
+      "category": "No",
+      "n": 1029,
+      "positive_rate_pct": 1.85,
+      "positives": 19,
+      "variable": "ever_married"
+    },
+    {
+      "category": "Yes",
+      "n": 2037,
+      "positive_rate_pct": 6.38,
+      "positives": 130,
+      "variable": "ever_married"
+    },
+    {
+      "category": "Govt_job",
+      "n": 388,
+      "positive_rate_pct": null,
+      "positives": null,
+      "variable": "work_type"
+    },
+    {
+      "category": "Never_worked",
+      "n": 7,
+      "positive_rate_pct": null,
+      "positives": null,
+      "variable": "work_type"
+    },
+    {
+      "category": "Private",
+      "n": 1760,
+      "positive_rate_pct": null,
+      "positives": null,
+      "variable": "work_type"
+    },
+    {
+      "category": "Self-employed",
+      "n": 490,
+      "positive_rate_pct": null,
+      "positives": null,
+      "variable": "work_type"
+    },
+    {
+      "category": "children",
+      "n": 421,
+      "positive_rate_pct": null,
+      "positives": null,
+      "variable": "work_type"
+    },
+    {
+      "category": "Rural",
+      "n": 1504,
+      "positive_rate_pct": 4.59,
+      "positives": 69,
+      "variable": "Residence_type"
+    },
+    {
+      "category": "Urban",
+      "n": 1562,
+      "positive_rate_pct": 5.12,
+      "positives": 80,
+      "variable": "Residence_type"
+    },
+    {
+      "category": "Unknown",
+      "n": 932,
+      "positive_rate_pct": 3.11,
+      "positives": 29,
+      "variable": "smoking_status"
+    },
+    {
+      "category": "formerly smoked",
+      "n": 537,
+      "positive_rate_pct": 8.19,
+      "positives": 44,
+      "variable": "smoking_status"
+    },
+    {
+      "category": "never smoked",
+      "n": 1130,
+      "positive_rate_pct": 4.34,
+      "positives": 49,
+      "variable": "smoking_status"
+    },
+    {
+      "category": "smokes",
+      "n": 467,
+      "positive_rate_pct": 5.78,
+      "positives": 27,
+      "variable": "smoking_status"
+    }
+  ],
+  "dataset_sha256": "644d473b05d2797006bd94865e4f8bb057f0c721617911613c82c8fcfc707420",
+  "duplicates": {
+    "complete_rows": 0,
+    "without_id": 0
+  },
+  "executor_source_sha256": "6721d7b901a2cb97aec108b0606c81977ee3620972ffec92b19338643f4e7482",
+  "figures_sha256": {
+    "eda_categories.svg": "4f67c4f4b7376d754e5753af12cd8513cfc1c28bf497c9bafb10838aaec39b0e",
+    "eda_missing.svg": "59232a523349b8204ca18f001fe6f9b99722bc005245b0e9f3dc3b5236928dfa",
+    "eda_numeric.svg": "02b12566ff2269f2f3a373d77616281356d56909ce7f9fd21e492ebdfbbc3eb0",
+    "eda_target.svg": "f1afb73b8bf2ac1ee56fa3c4c214dba8e39dfae8d77f94d23256c6be95fb0e8b"
+  },
+  "manifest_sha256": "db4867b1a59dd43d96736815eec1223f5130b981ca6a3e48a46216fa75a4691a",
+  "min_group_size_for_rate": 30,
+  "min_public_group_size": 30,
+  "n_samples": 3066,
+  "notebook_source_sha256": "aa664ed0d1a0958925f2eecc20af2155681d0aad5caa69afbc55f5c8ca735cd6",
+  "numeric_associations": [
+    {
+      "n_valid": 3066,
+      "pearson_r": 0.24253882020253717,
+      "variable": "age"
+    },
+    {
+      "n_valid": 3066,
+      "pearson_r": 0.1373185053730085,
+      "variable": "avg_glucose_level"
+    },
+    {
+      "n_valid": 2927,
+      "pearson_r": 0.0475221048342006,
+      "variable": "bmi"
+    }
+  ],
+  "partition": "train",
+  "quality": [
+    {
+      "columna": "id",
+      "nulos": 0,
+      "porcentaje_nulos": 0.0,
+      "tipo": "str"
+    },
+    {
+      "columna": "gender",
+      "nulos": 0,
+      "porcentaje_nulos": 0.0,
+      "tipo": "str"
+    },
+    {
+      "columna": "age",
+      "nulos": 0,
+      "porcentaje_nulos": 0.0,
+      "tipo": "float64"
+    },
+    {
+      "columna": "hypertension",
+      "nulos": 0,
+      "porcentaje_nulos": 0.0,
+      "tipo": "int64"
+    },
+    {
+      "columna": "heart_disease",
+      "nulos": 0,
+      "porcentaje_nulos": 0.0,
+      "tipo": "int64"
+    },
+    {
+      "columna": "ever_married",
+      "nulos": 0,
+      "porcentaje_nulos": 0.0,
+      "tipo": "str"
+    },
+    {
+      "columna": "work_type",
+      "nulos": 0,
+      "porcentaje_nulos": 0.0,
+      "tipo": "str"
+    },
+    {
+      "columna": "Residence_type",
+      "nulos": 0,
+      "porcentaje_nulos": 0.0,
+      "tipo": "str"
+    },
+    {
+      "columna": "avg_glucose_level",
+      "nulos": 0,
+      "porcentaje_nulos": 0.0,
+      "tipo": "float64"
+    },
+    {
+      "columna": "bmi",
+      "nulos": 139,
+      "porcentaje_nulos": 4.53,
+      "tipo": "float64"
+    },
+    {
+      "columna": "smoking_status",
+      "nulos": 0,
+      "porcentaje_nulos": 0.0,
+      "tipo": "str"
+    },
+    {
+      "columna": "stroke",
+      "nulos": 0,
+      "porcentaje_nulos": 0.0,
+      "tipo": "int64"
+    }
+  ],
+  "target_counts": {
+    "0": 2917,
+    "1": 149
+  },
+  "unknown_smoking_count": 932,
+  "uv_lock_sha256": "13e423bf7ab7632a6d320305d5896953b5bd3760525e9c1b554e3be3a3273cfa",
+  "versions": {
+    "matplotlib": "3.11.2",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scikit-learn_partition": "1.9.1"
+  },
+  "work_age": [
+    {
+      "median": 52.0,
+      "n": 388,
+      "work_type": "Govt_job"
+    },
+    {
+      "median": null,
+      "n": 7,
+      "work_type": "Never_worked"
+    },
+    {
+      "median": 45.0,
+      "n": 1760,
+      "work_type": "Private"
+    },
+    {
+      "median": 63.0,
+      "n": 490,
+      "work_type": "Self-employed"
+    },
+    {
+      "median": 6.0,
+      "n": 421,
+      "work_type": "children"
+    }
+  ]
+}

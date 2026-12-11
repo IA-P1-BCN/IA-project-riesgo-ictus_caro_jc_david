@@ -14,6 +14,8 @@ se actualiza aquí en una PR. Hasta que un ☐ esté marcado, no se empieza lo q
 
 ## Métricas y selección (antes de mirar el test)
 
+- [ ] **Publicación EDA:** propuesta de 30 pacientes, sin agrupar y sin extremos de edad.
+      Pendiente de acuerdo del equipo. [Criterio y coste](../eda.md).
 - [ ] **Regla de selección:** p. ej. «máximo recall con precisión ≥ X»; X = 
 - [ ] **MLflow:** nombres de ejecución y etiquetas `author` y `model`; métricas fijas de ml-rules.md
 - [ ] **Evidencia de los ≥5 experimentos:** servidor compartido (p. ej. DagsHub), una sola

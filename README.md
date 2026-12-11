@@ -16,6 +16,7 @@ task setup         # dependencias y hooks de git
 task data:fetch    # descarga data/stroke.csv y verifica sha256
 task data:describe # resumen del dataset en ~20 líneas
 task data:split    # valida la reserva compartida; ver docs/particion.md
+task eda:run       # EDA con ejecutor Python compartido; ver docs/eda.md
 task               # lista todos los comandos
 task check         # puerta de calidad antes de una PR
 ```
@@ -37,6 +38,7 @@ Cobertura de cada criterio de evaluación: [docs/evaluacion.md](docs/evaluacion.
 |---|---|
 | acuerdos del equipo | [docs/agents/acuerdos.md](docs/agents/acuerdos.md) |
 | reservar y verificar las particiones | [docs/particion.md](docs/particion.md) |
+| explorar entrenamiento y reproducir resultados | [docs/eda.md](docs/eda.md) |
 | contribuir (ramas, commits, PR) | [docs/agents/workflow.md](docs/agents/workflow.md) |
 | issues, hitos y tablero | [docs/agents/issue-tracker.md](docs/agents/issue-tracker.md) |
 | etiquetas y triaje | [docs/agents/triage.md](docs/agents/triage.md) |
