@@ -74,19 +74,11 @@ tasks:
       Requiere el CSV verificado y el manifiesto de #14. Ejecuta las celdas guardadas
       de notebooks/01_eda.ipynb sin crear particiones, imputar, entrenar ni evaluar modelos.
       Escribe reports/eda_summary.json y cuatro SVG en reports/figures/; no guarda filas
-      individuales ni modifica las salidas del notebook. EDA_ROOT se reserva para tests.
+      individuales ni modifica las salidas del notebook. Comando y tests comparten
+      src/eda.py; EDA_ROOT se reserva para tests. Solo ejecutar el notebook confiable del repo.
       Requisitos y comprobaciones en docs/eda.md. No requiere Jupyter para este comando.
     cmds:
-      - |
-        uv run python - <<'PY'
-        import json
-        from pathlib import Path
-        notebook = Path("notebooks/01_eda.ipynb")
-        namespace = {"__name__": "__main__"}
-        for index, cell in enumerate(json.loads(notebook.read_text())["cells"]):
-            if cell["cell_type"] == "code":
-                exec(compile("".join(cell["source"]), f"{notebook}:cell-{index}", "exec"), namespace)
-        PY
+      - uv run python -m src.eda
 
   check:
     desc: Puerta de calidad antes de una PR (lint, tests, secretos, docs, specs)

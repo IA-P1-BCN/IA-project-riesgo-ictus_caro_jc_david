@@ -6,14 +6,16 @@ Sin uso de AGY en esta implementación.
 ## Alcance y fuentes
 
 - Cálculos, gráficos y propuestas: [01_eda.ipynb](../notebooks/01_eda.ipynb).
+- Ejecución: [src/eda.py](../src/eda.py), única función que usan comando y pruebas.
+  Ejecuta Python confiable del proyecto; no es un sandbox ni un motor completo de Jupyter.
 - Resultados registrados: [reports/eda_summary.json](../reports/eda_summary.json).
   Son agregados de entrenamiento, no filas individuales ni métricas de un modelo.
 - Gráficos: `reports/figures/eda_*.svg`, enlazados desde el notebook. No contienen puntos
   de pacientes individuales. Se conserva el notebook sin salidas para no duplicar resultados.
 - Datos: CSV aprobado por el equipo, verificado por `task data:fetch`; no se publica.
 - Pertenencias: manifiesto existente de #14, sin recalcular la división dentro del EDA.
-  Ver [partición](particion.md). Esta entrega se apoya en `1a434ae`, PR #64 aún pendiente
-  de revisión al iniciarla. No equivale a integrar #14 en `main`.
+  Ver [partición](particion.md). Esta corrección incorpora `e0156d3` de #64, con el
+  manifiesto compartido en Git. No equivale a integrar #14 en `main`.
 
 ## Resultados observados (entrenamiento, ejecución del 10/12/2026)
 
@@ -30,7 +32,7 @@ Sin uso de AGY en esta implementación.
 La tabla es una instantánea del resultado identificado por las huellas del JSON. Si el
 notebook cambia, regenerar los artefactos y revisar esta evidencia; las cifras no son
 configuración. El JSON registra huellas del CSV, manifiesto, fuentes del notebook,
-lockfile y SVG, y versiones de las bibliotecas.
+ejecutor Python, lockfile y SVG, y versiones de las bibliotecas.
 
 La correlación de Pearson compara cada variable continua con el resultado real `stroke`
 en los casos completos de entrenamiento: edad **0,2425** (3066 pacientes), glucosa media
@@ -41,15 +43,16 @@ Se observa ictus registrado en 37/294 pacientes con hipertensión (12,59 %), fre
 112/2772 sin hipertensión (4,04 %); y en 27/168 con cardiopatía (16,07 %), frente a
 122/2898 sin ella (4,21 %). No son comparaciones ajustadas por edad u otros factores.
 
-No se estima la tasa de grupos con menos de 30 pacientes. Si una variable contiene alguna
-categoría con menos de cinco, se omiten los recuentos de ictus y las tasas de **todas** sus
+Si una variable contiene alguna categoría con menos de 30 pacientes, se omiten los
+recuentos de ictus y las tasas de **todas** sus
 categorías: ocultar solo la pequeña permitiría reconstruir su resultado por resta.
 Los pacientes siguen en entrenamiento; únicamente cambia el detalle publicado.
 Es una reducción de exposición, no una garantía general de anonimato ni fiabilidad estadística.
 También hay grupos grandes con pocos positivos.
-`children` presenta edades de 0,08 a 16 años en entrenamiento, pero no documenta una regla
-universal de asignación. `Private` incluye edades poco intuitivas para una categoría laboral,
-desde 8 años: aclarar la fuente antes de reinterpretar o corregir registros.
+`work_age` publica solo categoría laboral, número de pacientes y mediana de edad; la mediana
+es `null` bajo el límite de 30. Se retiran `minimum` y `maximum` del JSON y del texto.
+No se publican edades extremas ni se infiere una regla universal de asignación laboral.
+Estos cambios no eliminan versiones anteriores ya publicadas en el historial o sus copias.
 
 ## Propuestas de preparación (#10, todavía no implementadas)
 
@@ -111,14 +114,18 @@ reasignan tareas ni se da por aprobado el contrato completo. Si no se observa un
    `git status --short --branch` solo lee el estado. No descartar trabajo al cambiar de rama.
 2. **Entorno:** desde la raíz, `uv sync --frozen`. Usa el lockfile existente y escribe `.venv/`;
    puede descargar dependencias. Jupyter/VS Code con kernel compatible permite abrir las celdas;
-   `task eda:run` no requiere Jupyter ni añade dependencias.
+   `task eda:run` no requiere Jupyter. NumPy y Matplotlib se declaran directamente en
+   `pyproject.toml`; sus versiones resueltas se conservan en `uv.lock`.
 3. **Datos y reserva:** seguir `docs/particion.md`. CSV y manifiesto deben corresponderse.
    `task data:fetch` solo descarga si falta la copia válida. El EDA falla si falta el manifiesto;
-   no crea otro reparto para eludir errores. En este worktree se copió la reserva verificada
-   de #14, comprobando su identidad y sin modificar el original.
+   no crea otro reparto para eludir errores. Se utiliza el manifiesto compartido de #14,
+   comprobando su identidad contra el CSV local sin modificar ninguno de los dos.
 4. **Leer:** `task nb:read FILE=notebooks/01_eda.ipynb` solo lee código y texto, sin imágenes
    codificadas ni datos individuales. No entrena ni llama a servicios de IA.
-5. **Ejecutar:** `task eda:run`. Selecciona entrenamiento para todos los agregados.
+5. **Ejecutar:** `task eda:run` llama a `python -m src.eda`. La función `run_notebook`
+   lee las celdas en UTF-8 y las ejecuta en orden, con variables nuevas por ejecución.
+   Las pruebas llaman a la misma función: no mantienen otro bucle ejecutor.
+   El notebook selecciona entrenamiento para todos los agregados.
    Escribe o reemplaza el JSON agregado y los cuatro SVG en `reports/`; no modifica CSV,
    manifiesto ni salidas del notebook. Debe mostrar los resultados anteriores.
 6. **Inspeccionar:** abrir notebook y figuras; comprobar entrenamiento, clases reales,
@@ -129,16 +136,34 @@ reasignan tareas ni se da por aprobado el contrato completo. Si no se observa un
    mediana, nulos y tasas contra cálculos independientes de entrenamiento, además de huellas,
    figuras y supresión de desgloses pequeños. Un control adicional compara los artefactos
    versionados con el notebook y lockfile actuales: cambiar fuentes sin regenerar `reports/`
-   debe fallar, sin necesitar el CSV real en CI. `scikit-learn_partition` identifica la versión
-   registrada al crear la partición; el cargador exige que coincida con la instalada.
+   debe fallar, sin necesitar el CSV real en CI. El control también compara la huella del
+   ejecutor y del manifiesto compartido. `scikit-learn_partition` identifica la versión
+   registrada al crear la partición; si difiere de la instalada, el cargador avisa y valida
+   los índices antes de permitir su lectura, sin regenerar ni reescribir.
    No se usan pacientes reales en CI.
    `task check` añade el resto de la puerta local; no dispara CI remoto ni publica.
 8. **Si falla:** detenerse ante discrepancias de identidad; no borrar el manifiesto.
    Si cambia #14 tras revisión, adaptar y repetir el EDA. El CI de #64 no verifica los cambios
    nuevos de #8. No se ha evaluado un modelo ni una capacidad médica futura.
 
-Los datos siguen excluidos de Git. La selección de entrenamiento evita usar los predictores
+El CSV sigue excluido de Git; solo se comparte el manifiesto de posiciones y metadatos.
+La selección de entrenamiento evita usar los predictores
 reservados en el análisis; el cargador de #14 sí comprueba etiquetas para validar la
 estratificación. Se lee el CSV como texto y se interpretan los tipos numéricos después de
 seleccionar entrenamiento; ni siquiera se infieren tipos a partir de los predictores reservados.
 Esta distinción no equivale a un control físico de acceso al test.
+
+## Comprobación de codificación y Windows
+
+1. En la misma rama y con el entorno preparado, ejecutar
+   `uv run pytest -q tests/test_eda_runner.py tests/test_eda_notebook.py -k cp1252`.
+   Esperado: tres casos correctos. Simula cp1252 como codificación predeterminada de las
+   operaciones de texto sin `encoding`, comprueba el fallo previo y usa solo datos sintéticos.
+   Escribe únicamente temporales y cachés locales; no publica ni envía datos.
+2. Para la comprobación nativa, Carolay puede ejecutar en Windows `task check`, desde la
+   raíz y con los requisitos del README. Se espera éxito, sin pedir regenerar un notebook
+   intacto. Si falla, conservar los archivos y compartir el error y la codificación mostrada
+   por `uv run python -c "import locale; print(locale.getpreferredencoding(False))"`.
+3. La simulación local no certifica una ejecución nativa de Windows ni identidad visual
+   universal de SVG entre sistemas. La verificación nativa sigue pendiente hasta recibir
+   evidencia de esa máquina; la codificación explícita no modifica la configuración del sistema.

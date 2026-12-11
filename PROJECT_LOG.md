@@ -96,3 +96,30 @@ Las guías contienen los procedimientos: no se duplican aquí.
 - Plan: [harden-eda-execution](openspec/changes/harden-eda-execution/proposal.md), con
   especificación, diseño y tareas pendientes. Todavía no se modifica el ejecutor ni el
   notebook, no se regeneran informes ni se llama a AGY. Sin commit, push ni cambios de PR.
+
+## 10/12/2026 · Ejecutor único y correcciones del EDA (#65)
+
+- Publicado primero `7b61345`: sincronización de #64 y plan OpenSpec, con revisión
+  solicitada a Juan Carlos. Su [CI Linux](https://github.com/IA-P1-BCN/IA-project-riesgo-ictus_caro_jc_david/actions/runs/48664306272)
+  terminó correctamente. Esa revisión contiene el plan, no la implementación descrita aquí.
+- Después se implementa localmente `src.eda.run_notebook`, única ejecución de celdas
+  compartida por comando y pruebas. El notebook conserva los cálculos y no guarda salidas.
+- Reproducidos antes del arreglo: huella distinta con lectura cp1252 y JSON escrito con
+  bytes no UTF-8; recuentos de grupos pequeños y extremos de edad publicados; octavo eje
+  oculto; cambio de ejecutor no detectado por el control de procedencia. Las regresiones
+  pasan tras corregir cada mecanismo, con entradas válidas y datos sintéticos.
+- Política aprobada: límite único de 30, supresión del desglose de ictus de toda variable
+  con grupos menores, sin mínimos/máximos laborales y sin mediana bajo 30. No se eliminan
+  pacientes ni se promete anonimato; el historial y copias anteriores pueden conservar datos.
+- NumPy y Matplotlib pasan a ser dependencias directas. uv conserva todas las versiones
+  resueltas; también ajusta automáticamente la revisión de formato del lockfile de 5 a 3.
+- Dos ejecuciones finales producen JSON y cuatro SVG idénticos. CSV y manifiesto conservan
+  bytes, fecha e inodo; se mantienen 3066 pacientes, 149 ictus registrados, 139 IMC ausentes,
+  mediana IMC 28,1 y las correlaciones anteriores. El CSV local es una copia verificada de
+  solo lectura. Las figuras se revisan visualmente mediante PNG de los mismos objetos.
+- `task check` local completo correcto: **105 tests**, incluidos 22 del ejecutor/EDA,
+  en macOS arm64, usuario no root. La simulación cp1252 pasa; Windows nativo sigue pendiente.
+  Gitleaks del historial y archivos de la corrección, incluidos los nuevos y sin CSV,
+  sin hallazgos; no garantiza ausencia absoluta de secretos.
+- Esta implementación queda sin commit ni push y no tiene CI propio. No se fusiona #64/#65
+  ni se implementan #12/#13. Verificación y límites: [docs/eda.md](docs/eda.md).

@@ -16,7 +16,7 @@ task setup         # dependencias y hooks de git
 task data:fetch    # descarga data/stroke.csv y verifica sha256
 task data:describe # resumen del dataset en ~20 líneas
 task data:split    # valida la reserva compartida; ver docs/particion.md
-task eda:run       # EDA solo de entrenamiento; ver docs/eda.md
+task eda:run       # EDA con ejecutor Python compartido; ver docs/eda.md
 task               # lista todos los comandos
 task check         # puerta de calidad antes de una PR
 ```

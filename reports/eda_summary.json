@@ -81,36 +81,36 @@
     {
       "category": "Govt_job",
       "n": 388,
-      "positive_rate_pct": 5.41,
-      "positives": 21,
+      "positive_rate_pct": null,
+      "positives": null,
       "variable": "work_type"
     },
     {
       "category": "Never_worked",
       "n": 7,
       "positive_rate_pct": null,
-      "positives": 0,
+      "positives": null,
       "variable": "work_type"
     },
     {
       "category": "Private",
       "n": 1760,
-      "positive_rate_pct": 5.06,
-      "positives": 89,
+      "positive_rate_pct": null,
+      "positives": null,
       "variable": "work_type"
     },
     {
       "category": "Self-employed",
       "n": 490,
-      "positive_rate_pct": 7.76,
-      "positives": 38,
+      "positive_rate_pct": null,
+      "positives": null,
       "variable": "work_type"
     },
     {
       "category": "children",
       "n": 421,
-      "positive_rate_pct": 0.24,
-      "positives": 1,
+      "positive_rate_pct": null,
+      "positives": null,
       "variable": "work_type"
     },
     {
@@ -161,17 +161,18 @@
     "complete_rows": 0,
     "without_id": 0
   },
+  "executor_source_sha256": "6721d7b901a2cb97aec108b0606c81977ee3620972ffec92b19338643f4e7482",
   "figures_sha256": {
-    "eda_categories.svg": "d9c6ef3b2c58755548da2a62b8ba226cfd6b086d7d6edb04644ce190707028d8",
+    "eda_categories.svg": "4f67c4f4b7376d754e5753af12cd8513cfc1c28bf497c9bafb10838aaec39b0e",
     "eda_missing.svg": "59232a523349b8204ca18f001fe6f9b99722bc005245b0e9f3dc3b5236928dfa",
     "eda_numeric.svg": "02b12566ff2269f2f3a373d77616281356d56909ce7f9fd21e492ebdfbbc3eb0",
     "eda_target.svg": "f1afb73b8bf2ac1ee56fa3c4c214dba8e39dfae8d77f94d23256c6be95fb0e8b"
   },
   "manifest_sha256": "db4867b1a59dd43d96736815eec1223f5130b981ca6a3e48a46216fa75a4691a",
   "min_group_size_for_rate": 30,
-  "min_public_group_size": 5,
+  "min_public_group_size": 30,
   "n_samples": 3066,
-  "notebook_source_sha256": "ab966dcb170045f0a1ba4c045f599580a7200a7117dc30259cdb4b5188ce7109",
+  "notebook_source_sha256": "0f0e1fd5bb979486d93e8c8fbe2537cb760c4e02147626a4018533918d2f31b9",
   "numeric_associations": [
     {
       "n_valid": 3066,
@@ -269,7 +270,7 @@
     "1": 149
   },
   "unknown_smoking_count": 932,
-  "uv_lock_sha256": "33662925fe35ab6ec24ba3800b00ce0186f8f38c0c91badd035fbe73761652c3",
+  "uv_lock_sha256": "13e423bf7ab7632a6d320305d5896953b5bd3760525e9c1b554e3be3a3273cfa",
   "versions": {
     "matplotlib": "3.11.2",
     "numpy": "2.5.5",
@@ -278,37 +279,27 @@
   },
   "work_age": [
     {
-      "maximum": 82.0,
       "median": 52.0,
-      "minimum": 16.0,
       "n": 388,
       "work_type": "Govt_job"
     },
     {
-      "maximum": 23.0,
-      "median": 17.0,
-      "minimum": 13.0,
+      "median": null,
       "n": 7,
       "work_type": "Never_worked"
     },
     {
-      "maximum": 82.0,
       "median": 45.0,
-      "minimum": 8.0,
       "n": 1760,
       "work_type": "Private"
     },
     {
-      "maximum": 82.0,
       "median": 63.0,
-      "minimum": 14.0,
       "n": 490,
       "work_type": "Self-employed"
     },
     {
-      "maximum": 16.0,
       "median": 6.0,
-      "minimum": 0.08,
       "n": 421,
       "work_type": "children"
     }
