@@ -193,3 +193,68 @@ Las guías contienen los procedimientos: no se duplican aquí.
 - David autoriza commit y push de #12 y envío a revisión de Juan Carlos mediante PR a
   `main`. No autoriza merge ni cierre directo de issues; no se cambia el revisor consumidor
   indicado en #12. La publicación y sus checks se verificarán sobre el commit resultante.
+
+## 11/12/2026 · Implementación local del preprocesado (#13)
+
+- #66 aprobada por Juan Carlos e integrada en `c583501`; #12 cerrada. Se crea desde esa
+  base `feat/13-patient-preprocessing`, sin modificar la rama anterior ni `main`.
+- Implementado [src/preprocess.py](src/preprocess.py): catálogo único, validación de diez
+  predictores, `id` excluido, `stroke` rechazado, mediana y variante por edad, indicador
+  permanente de ausencia y salida común de 22 columnas `float32`. Ajuste/transformación
+  separados y objeto clonable/serializable sin filas originales.
+- Pruebas [tests/test_preprocess.py](tests/test_preprocess.py): oráculos numéricos de
+  mediana, escala y MAE; centinelas en reserva sintética; categorías válidas no observadas;
+  exclusión del IMC ocultado de su propio ajuste; soporte, cortes, respaldos, clonación y
+  restauración propia. Todo fixture y ejemplo automatizado usa pacientes inventados.
+- TDD observado: tras corregir una importación del propio test, falla por módulo inexistente;
+  luego pasan las pruebas del método general. Seis casos de edad alcanzan la variante aún
+  no implementada y fallan; pasan al añadir búsqueda y respaldos. La revisión numérica
+  reproduce una varianza infinita que se aceptaba y añade su regresión antes de corregirla.
+- Validación local completa: `task check` correcto con **191 tests, 85 de preprocesado**;
+  OpenSpec estricto correcto para las tres propuestas. Ejemplo de la guía ejecutado
+  literalmente: mediana `[30,30]` frente a grupos `[20,40]`, siempre salida `(2,22)`.
+  Entorno: macOS arm64, UID 501, Python 3.12.11, pandas 3.1.2 y scikit-learn 1.9.1.
+- Comprobación real adicional, sin clasificador: seleccionar solo entrenamiento antes de
+  convertir tipos y ajustar ambas variantes. Se transforman **3066 filas**, con **2927 IMC
+  conocidos**, a 22 columnas; mediana general **28,1 kg/m²**. No se evalúa ictus ni se
+  consultan predictores de validación/test para ajustar o seleccionar grupos.
+- Diagnóstico de selección, cinco pliegues internos de entrenamiento, semilla 42:
+  MAE de referencia **6,0561667 kg/m²**; candidatos de hasta 2/3/4/5 grupos,
+  **5,1807995 / 5,0722070 / 5,0597198 / 5,0300137 kg/m²**. Gana el máximo de cinco
+  dentro de esta búsqueda acotada, no entre todos los agrupamientos posibles. No es una
+  evaluación independiente ni evidencia de mayor recall o validez clínica.
+
+  | Intervalo de edad aprendido | Mediana de IMC (kg/m²) | IMC conocidos de train |
+  |---|---:|---:|
+  | hasta 10,5 incluido | 18,4 | 309 |
+  | mayor que 10,5 y hasta 14,5 | 22,6 | 97 |
+  | mayor que 14,5 y hasta 27,5 | 25,4 | 404 |
+  | mayor que 27,5 y hasta 73,5 | 30,2 | 1823 |
+  | mayor que 73,5 | 28,25 | 294 |
+
+- Esta tabla es una instantánea del ajuste, no configuración manual. Procedencia: CSV
+  aprobado por la definición de `scripts/data-fetch.sh`, manifiesto compartido existente,
+  base `c583501` y SHA256 del código ejecutado `src/preprocess.py`:
+  `ce770e3319d86d92fbd8835e017715e73d43118b5e3cc2f2d23b6a2c360b68f3`.
+  No se persistieron modelos, filas o predicciones. La ausencia real de IMC puede seguir
+  otro mecanismo que los valores conocidos ocultados en la comparación.
+- Integridad: CSV aprobado por hash; CSV y manifiesto conservan hash, fecha e inodo tanto
+  durante `task check` como durante el ajuste real. Sin cambios en dependencias, ejecutor,
+  partición, notebook, informes EDA, Taskfile o entregables de modelado/API.
+- Procedimiento numerado, ejemplo, efectos locales y fallos: [docs/preprocesado.md](docs/preprocesado.md).
+  Gitleaks del historial y, por separado, de los contenidos actuales de los seis archivos
+  nuevos/modificados sin hallazgos; no garantiza ausencia absoluta de secretos.
+- Sin AGY, commit, push, PR, cambios de tarjetas, merge ni archivado. No hay CI de esta
+  revisión local; Windows y Linux nativos no verificados. Quedan revisión de Caro, adopción
+  por consumidores en sus propias issues, publicación autorizada e integración/archivado.
+
+## 12/12/2026 · Preparación de revisión de #13
+
+- David autoriza commit y push de esta entrega y PR a `main` con revisión de Caro
+  (`carovasq`). Base remota comprobada mediante fetch: `c583501`, sin cambios nuevos.
+- Se conserva la implementación y la evidencia del 11/12; no se repite la búsqueda real
+  para escoger otros intervalos ni se consulta el test. La comprobación previa a publicar
+  repetirá la puerta local y el análisis de secretos del cambio preparado.
+- CI del commit resultante y revisión humana pendientes al escribir esta entrada.
+  No se autoriza merge ni cierre directo de issues; #11 sigue pendiente de integración
+  y archivado. No se modifica la configuración o las tarjetas del Project.
