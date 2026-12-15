@@ -13,6 +13,9 @@ env:
   # Un solo almacén de MLflow en la raíz, se ejecute desde donde se ejecute (ml-rules.md).
   MLFLOW_TRACKING_URI: '{{.MLFLOW_TRACKING_URI | default (printf "sqlite:///%s/mlflow.db" .ROOT_DIR)}}'
   MLFLOW_DISABLE_AGENT_HINT: "1"
+  # El EDA escribe SVG y JSON: nunca necesita ventana. Sin esto, en Windows matplotlib
+  # elige Tk y falla de forma intermitente; la salida es idéntica en las tres plataformas.
+  MPLBACKEND: "Agg"
 
 tasks:
   default:
