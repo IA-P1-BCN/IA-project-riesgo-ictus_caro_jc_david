@@ -33,9 +33,9 @@ Ningún test usa el CSV real ni el grupo de test.
 
 ## 4. Integración
 
-- [ ] 4.1 Añadir `task model:baseline` con `desc` y `summary`, documentar el baseline en
+- [x] 4.1 Añadir `task model:baseline` con `desc` y `summary`, documentar el baseline en
   `docs/` y actualizar el estado en `README.md`. Verificar con `task docs:check`.
-- [ ] 4.2 Ejecutar el baseline sobre el CSV verificado y recoger las cinco métricas en
+- [x] 4.2 Ejecutar el baseline sobre el CSV verificado y recoger las cinco métricas en
   validación para la PR. Comprobar `task check` completo antes de pedir revisión.
 
 ## Workflow follow-up
