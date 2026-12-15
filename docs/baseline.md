@@ -2,9 +2,9 @@
 
 El listón mínimo contra el que se juzga la red neuronal de #19. Si la red no lo supera en
 validación, la red no aporta nada. Contrato completo en
-[la propuesta OpenSpec](../openspec/changes/train-logistic-baseline/proposal.md);
+[la propuesta OpenSpec](../openspec/changes/archive/2026-12-15-train-logistic-baseline/proposal.md);
 las decisiones con alternativa, en su
-[design.md](../openspec/changes/train-logistic-baseline/design.md).
+[design.md](../openspec/changes/archive/2026-12-15-train-logistic-baseline/design.md).
 
 ## Uso
 
