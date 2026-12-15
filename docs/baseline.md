@@ -21,8 +21,9 @@ artefacto lo fija #20 y lo escribe #27.
 
 | Hace | No hace |
 |---|---|
-| ajusta preprocesado y clasificador solo con el grupo `train` | leer el grupo `test` |
+| ajusta preprocesado y clasificador solo con el grupo `train` | usar el grupo `test` para ajustar o medir |
 | mide las cinco métricas de [ml-rules.md](agents/ml-rules.md) en validación | ajustar el umbral (#17) |
+| mide igual un modelo de scikit-learn y uno de Keras | interpretar una salida de dos unidades |
 | trata el desbalance con `class_weight="balanced"` | sobremuestrear (#30) |
 | falla si el ajuste no converge | registrar en MLflow (#27) |
 | falla si el CSV no corresponde al manifiesto | guardar el modelo (#20) |
@@ -65,6 +66,10 @@ Estos números son de **validación**. El test no se ha mirado y se mira una sol
 - `build_baseline(bmi_strategy, class_weight, max_iter)` devuelve un `Pipeline` clonable sin
   ajustar: #18 puede pasarlo a `cross_validate` tal cual.
 - `fit_baseline(modelo, X, y)` ajusta exigiendo convergencia.
-- `evaluate(modelo, X, y, umbral)` devuelve exactamente las cinco métricas; #17, #23 y #27
-  la reutilizan para que los números sigan siendo comparables entre modelos.
+- `compute_metrics(y, probabilidades, umbral)` es **la función común**: recibe
+  probabilidades y no un modelo, así que mide igual el baseline y la red. #17, #23 y #27 la
+  reutilizan para que los números sigan siendo comparables.
+- `positive_probabilities(modelo, X)` obtiene la probabilidad de `stroke=1` tanto de
+  `predict_proba` (scikit-learn, una columna por clase) como de `predict` (Keras, una sola
+  columna). `evaluate(modelo, X, y, umbral)` es el atajo que encadena ambas.
 - `load_groups(csv, manifiesto)` entrega solo `train` y `validation`, ya validados.

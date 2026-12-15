@@ -12,10 +12,14 @@ Autor: Carolay Vasquez (`carovasq`), con asistencia de IA mediante Claude Code.
 ### Requirement: Ajuste exclusivo con el grupo de entrenamiento
 
 El sistema SHALL ajustar preprocesado y clasificador únicamente con las filas del grupo
-`train` del manifiesto compartido. SHALL leer el grupo `validation` solo para evaluar, nunca
-para ajustar. SHALL NOT leer, transformar, contar ni resumir las filas del grupo `test`.
-SHALL validar la identidad del CSV frente al manifiesto antes de entrenar y SHALL fallar sin
-entrenar si no corresponde.
+`train` del manifiesto compartido, y SHALL usar `validation` solo para evaluar. SHALL NOT
+usar las filas del grupo `test` para ajustar, evaluar ni resumir, ni devolverlas a quien
+llama. SHALL validar la identidad del CSV frente al manifiesto antes de entrenar.
+
+#### Scenario: Lectura del archivo completo
+- **WHEN** se seleccionan las filas de un grupo dentro del CSV verificado
+- **THEN** se admite leer el archivo entero, como ya hace la comprobación de su hash, siempre
+  que las filas del grupo `test` no lleguen a ningún ajuste ni a ninguna métrica
 
 #### Scenario: Las filas reservadas no influyen en el resultado
 - **WHEN** se alteran los valores de las filas del grupo `test` y se repite la ejecución
@@ -45,7 +49,7 @@ lugar de devolver métricas de un ajuste incompleto.
 ### Requirement: Cinco métricas fijas con nombres estables
 
 El sistema SHALL devolver exactamente `recall`, `precision`, `f1`, `roc_auc` y `threshold`,
-con esos nombres, como resultado de evaluar un modelo ajustado sobre un grupo. SHALL calcular
+con esos nombres, al evaluar un grupo. SHALL calcular
 `roc_auc` con las probabilidades y las tres primeras con las predicciones del umbral vigente.
 SHALL devolver `precision` igual a 0 cuando no haya ningún positivo predicho, sin excepción
 ni valor ausente. SHALL NOT añadir, renombrar ni omitir métricas según el modelo evaluado.
@@ -57,6 +61,26 @@ ni valor ausente. SHALL NOT añadir, renombrar ni omitir métricas según el mod
 #### Scenario: Ningún positivo predicho
 - **WHEN** todas las probabilidades quedan por debajo del umbral
 - **THEN** `precision` vale 0, `recall` vale 0 y la evaluación no falla
+
+### Requirement: Evaluación independiente de la interfaz del modelo
+
+El sistema SHALL separar la obtención de probabilidades del cálculo de métricas. La función
+que calcula las cinco métricas SHALL recibir probabilidades ya obtenidas y no un modelo, de
+modo que el baseline y la red se midan con el mismo código. SHALL admitir tanto una salida
+con una columna por clase como una de una sola columna.
+
+#### Scenario: Entrada que no se interpreta por cuenta propia
+- **WHEN** se recibe un modelo sin interfaz de probabilidad o una salida de dos unidades
+- **THEN** se rechaza con un error que nombra el caso, sin devolver métricas
+
+#### Scenario: La misma evaluación para dos interfaces distintas
+- **WHEN** se evalúan dos modelos con las mismas probabilidades, uno que las expone con una
+  columna por clase y otro con una sola columna
+- **THEN** las cinco métricas coinciden
+
+#### Scenario: Salida sin función sigmoide
+- **WHEN** las probabilidades contienen valores fuera de 0 a 1
+- **THEN** se rechaza con un error explícito en lugar de devolver métricas sin sentido
 
 ### Requirement: Umbral declarado y parte de la salida
 

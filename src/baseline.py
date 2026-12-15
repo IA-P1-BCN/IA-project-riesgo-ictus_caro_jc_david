@@ -1,7 +1,8 @@
 """Baseline de regresión logística: ajusta con entrenamiento y mide en validación.
 
-Nunca lee el grupo de test, no registra en MLflow (#27), no guarda artefactos (#20)
-y no elige el umbral (#17). Contrato en openspec/changes/train-logistic-baseline/.
+El grupo de test no interviene en ningún ajuste ni métrica, no registra en MLflow (#27),
+no guarda artefactos (#20) y no elige el umbral (#17).
+Contrato en openspec/changes/train-logistic-baseline/.
 """
 
 import argparse
@@ -62,28 +63,79 @@ def fit_baseline(model: Pipeline, X: pd.DataFrame, y) -> Pipeline:
             ) from error
 
 
-def evaluate(model, X, y, threshold: float = THRESHOLD) -> dict[str, float]:
-    """Devuelve exactamente las cinco métricas de docs/agents/ml-rules.md."""
-    if not isinstance(threshold, (int, float)) or not 0.0 <= float(threshold) <= 1.0:
+def positive_probabilities(model, X) -> np.ndarray:
+    """Probabilidad de stroke=1, sea cual sea la interfaz del modelo.
+
+    scikit-learn expone predict_proba con una columna por clase; Keras expone predict con
+    una sola columna de salida sigmoide. Cada modelo obtiene aquí sus probabilidades y el
+    cálculo de métricas no necesita saber cuál es.
+    """
+    if hasattr(model, "predict_proba"):
+        raw = np.asarray(model.predict_proba(X), dtype=float)
+        if raw.ndim != 2 or raw.shape[1] != 2:
+            raise ValueError(
+                "predict_proba debe devolver una columna por clase; "
+                f"devolvió una forma {raw.shape}."
+            )
+        return raw[:, 1]
+    if hasattr(model, "predict"):
+        raw = np.asarray(model.predict(X), dtype=float)
+        if raw.ndim == 2 and raw.shape[1] == 1:
+            raw = raw[:, 0]
+        if raw.ndim != 1:
+            raise ValueError(
+                "predict debe devolver una sola columna de probabilidades de stroke=1; "
+                f"devolvió una forma {raw.shape}. Una salida de dos unidades no se "
+                "interpreta por cuenta propia."
+            )
+        return raw
+    raise ValueError("El modelo no expone predict_proba ni predict.")
+
+
+def compute_metrics(y, probabilities, threshold: float = THRESHOLD) -> dict[str, float]:
+    """Las cinco métricas de docs/agents/ml-rules.md, a partir de probabilidades ya obtenidas.
+
+    Función común a baseline y red: no recibe un modelo, así que no puede depender de su
+    interfaz y los números siguen siendo comparables entre modelos.
+    """
+    if isinstance(threshold, bool) or not isinstance(threshold, (int, float)):
+        raise ValueError("El umbral debe ser un número entre 0 y 1.")
+    if not 0.0 <= float(threshold) <= 1.0:
         raise ValueError("El umbral debe ser un número entre 0 y 1.")
     labels = np.asarray(y)
     if set(np.unique(labels)) != {0, 1}:
         raise ValueError("La evaluación requiere ambas clases de stroke en el grupo.")
-    probabilities = np.asarray(model.predict_proba(X), dtype=float)[:, 1]
-    predicted = probabilities >= float(threshold)
+    scores = np.asarray(probabilities, dtype=float)
+    if scores.shape != labels.shape:
+        raise ValueError("Hay una probabilidad por paciente: las longitudes deben coincidir.")
+    if not np.isfinite(scores).all() or scores.min() < 0.0 or scores.max() > 1.0:
+        raise ValueError(
+            "Las probabilidades deben ser finitas y estar entre 0 y 1: una salida sin "
+            "sigmoide daría métricas sin sentido en lugar de un error."
+        )
+    predicted = scores >= float(threshold)
     return {
         "recall": float(recall_score(labels, predicted, zero_division=0)),
         "precision": float(precision_score(labels, predicted, zero_division=0)),
         "f1": float(f1_score(labels, predicted, zero_division=0)),
-        "roc_auc": float(roc_auc_score(labels, probabilities)),
+        "roc_auc": float(roc_auc_score(labels, scores)),
         "threshold": float(threshold),
     }
+
+
+def evaluate(model, X, y, threshold: float = THRESHOLD) -> dict[str, float]:
+    """Atajo: obtiene las probabilidades del modelo y calcula las cinco métricas."""
+    return compute_metrics(y, positive_probabilities(model, X), threshold=threshold)
 
 
 def load_groups(
     csv_path: Path = DEFAULT_CSV, manifest_path: Path = DEFAULT_MANIFEST
 ) -> dict[str, tuple[pd.DataFrame, np.ndarray]]:
-    """Entrega entrenamiento y validación; el grupo de test no se lee ni se devuelve.
+    """Entrega entrenamiento y validación; las filas del grupo de test no se devuelven.
+
+    El archivo se lee entero para seleccionar filas por posición, como ya hace load_split
+    para comprobar su hash: lo que no ocurre es que el grupo de test llegue a un ajuste
+    o a una métrica.
 
     Delega en load_split la identidad del CSV: hash, filas, configuración e índices.
     Ordena las posiciones para no depender de cómo las listara el manifiesto.

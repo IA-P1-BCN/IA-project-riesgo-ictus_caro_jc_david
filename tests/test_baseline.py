@@ -17,10 +17,12 @@ from src.baseline import (
     METRICS,
     THRESHOLD,
     build_baseline,
+    compute_metrics,
     evaluate,
     fit_baseline,
     load_groups,
     main,
+    positive_probabilities,
     run_baseline,
 )
 from src.preprocess import CATEGORIES
@@ -102,6 +104,19 @@ class FakeModel:
 
     def predict_proba(self, X):
         return np.column_stack([1.0 - self.probabilities, self.probabilities])
+
+
+class KerasLikeModel:
+    """Solo predict, con la forma (n, 1) float32 de una salida sigmoide de Keras.
+
+    No importa Keras: el contrato que se comprueba es la forma de la salida, no la librería.
+    """
+
+    def __init__(self, probabilities):
+        self.probabilities = np.asarray(probabilities, dtype=np.float32).reshape(-1, 1)
+
+    def predict(self, X, verbose=0):
+        return self.probabilities
 
 
 # --- 1.1 Evaluación ----------------------------------------------------------------
@@ -274,3 +289,54 @@ def test_el_comando_devuelve_1_ante_un_error(tmp_path, capsys):
     code = main(["--csv", str(tmp_path / "ausente.csv"), "--manifest", str(tmp_path / "m.json")])
     assert code == 1
     assert capsys.readouterr().err.strip().startswith("Error:")
+
+
+# --- Evaluación compartida entre modelos (revisión de David en #69) ------------------
+
+
+def test_evaluate_acepta_la_salida_de_keras():
+    """Mismas métricas con predict_proba de dos columnas y con predict de una."""
+    scores = [0.1, 0.9, 0.4, 0.6]
+    labels = [0, 1, 0, 1]
+    assert evaluate(KerasLikeModel(scores), None, labels) == pytest.approx(
+        evaluate(FakeModel(scores), None, labels)
+    )
+
+
+def test_compute_metrics_no_necesita_un_modelo():
+    """La función común recibe probabilidades, así que no depende de ninguna interfaz."""
+    result = compute_metrics([0, 1, 0, 1], [0.1, 0.9, 0.4, 0.6])
+    assert set(result) == set(METRICS)
+    assert result["recall"] == 1.0
+
+
+def test_positive_probabilities_unifica_las_dos_interfaces():
+    scores = [0.2, 0.8, 0.5]
+    desde_sklearn = positive_probabilities(FakeModel(scores), None)
+    desde_keras = positive_probabilities(KerasLikeModel(scores), None)
+    assert desde_sklearn == pytest.approx(desde_keras, abs=1e-7)
+
+
+def test_un_modelo_sin_interfaz_de_probabilidad_falla():
+    with pytest.raises(ValueError, match="predict_proba ni predict"):
+        positive_probabilities(object(), None)
+
+
+def test_una_salida_de_dos_unidades_no_se_interpreta_sola():
+    class DosUnidades:
+        def predict(self, X):
+            return np.array([[0.7, 0.3], [0.2, 0.8]])
+
+    with pytest.raises(ValueError, match="una sola columna"):
+        positive_probabilities(DosUnidades(), None)
+
+
+def test_compute_metrics_rechaza_salidas_sin_sigmoide():
+    """Logits en lugar de probabilidades: error explícito, no métricas sin sentido."""
+    with pytest.raises(ValueError, match="entre 0 y 1"):
+        compute_metrics([0, 1, 0], [-2.5, 3.1, 0.4])
+
+
+def test_compute_metrics_exige_una_probabilidad_por_paciente():
+    with pytest.raises(ValueError, match="longitudes"):
+        compute_metrics([0, 1, 0], [0.1, 0.9])

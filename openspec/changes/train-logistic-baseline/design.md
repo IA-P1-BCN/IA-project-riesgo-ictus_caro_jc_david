@@ -86,11 +86,31 @@ Una regresión logística que agota las iteraciones da coeficientes a medio ajus
 que parecen válidas. `max_iter` se fija en 1000 y la advertencia de convergencia se convierte
 en error: es preferible no obtener números a publicarlos sin saber que están mal.
 
-### El grupo `test` no se lee
+### El grupo `test` no interviene
 
-La función de entrenamiento solo indexa `train` y `validation`. La comprobación es un test
-que altera las filas del grupo `test` del CSV sintético y exige métricas idénticas: una
-garantía de comportamiento, no una promesa en un comentario.
+La carga solo indexa `train` y `validation`, y no devuelve las filas reservadas. El archivo
+se lee entero para seleccionar filas por posición, igual que ya hace `load_split` para
+comprobar el hash: decir «no se lee» sería falso, y la revisión de #69 lo señaló con razón.
+Lo que se garantiza es que esas filas no llegan a ningún ajuste ni a ninguna métrica.
+
+La comprobación es un test que altera las filas del grupo `test` del CSV sintético, regenera
+su manifiesto y exige métricas idénticas: una garantía de comportamiento, no una promesa en
+un comentario.
+
+### La evaluación no depende de la interfaz del modelo
+
+`evaluate()` llamaba siempre a `predict_proba`, que es de scikit-learn; una red de Keras
+expone `predict` y habría dado `AttributeError`. Como esta evaluación se anuncia compartida
+para comparar baseline y red, eso la habría roto en #23 justo cuando hiciera falta.
+
+Se separan dos cosas: `positive_probabilities(modelo, X)` obtiene la probabilidad de
+`stroke=1` de cualquiera de las dos interfaces, y `compute_metrics(y, probabilidades,
+umbral)` calcula las cinco métricas sin recibir modelo alguno, de modo que no puede depender
+de su interfaz. `evaluate()` queda como atajo de las dos.
+
+Una salida de dos unidades no se interpreta por cuenta propia y una probabilidad fuera de 0 a
+1 es un error, no un número que ajustar: un modelo sin sigmoide daría métricas con aspecto
+válido calculadas sobre logits.
 
 ## Risks / Trade-offs
 

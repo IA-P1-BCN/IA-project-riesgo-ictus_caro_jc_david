@@ -22,8 +22,10 @@ modelos, que es justo lo que la comparación de #23 da por supuesto.
   `threshold`) con esos nombres exactos, calculadas en validación, como única salida de la
   evaluación. Las consumirán #18, #23 y #27 sin recalcularlas a su manera.
 - Fijar el **umbral en 0.5** como valor declarado y parte de la salida. Su ajuste es #17.
-- Hacer imposible por construcción que el baseline toque el grupo `test`: no lo lee, no lo
-  transforma y no lo cuenta.
+- Impedir por construcción que el grupo `test` intervenga: no se usa para ajustar ni para
+  medir, no se transforma y no se devuelve a quien llama.
+- Separar la obtención de probabilidades del cálculo de las métricas, para que la red de #21
+  se mida con el mismo código y no solo los modelos de scikit-learn.
 
 ## Capabilities
 
