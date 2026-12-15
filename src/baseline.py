@@ -2,7 +2,8 @@
 
 El grupo de test no interviene en ningún ajuste ni métrica, no registra en MLflow (#27),
 no guarda artefactos (#20) y no elige el umbral (#17).
-Contrato en openspec/changes/train-logistic-baseline/.
+Contrato en openspec/specs/baseline-training/ (propuesta archivada en
+openspec/changes/archive/2026-12-15-train-logistic-baseline/).
 """
 
 import argparse
