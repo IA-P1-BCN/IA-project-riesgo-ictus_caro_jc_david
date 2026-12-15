@@ -42,6 +42,7 @@ Cobertura de cada criterio de evaluación: [docs/evaluacion.md](docs/evaluacion.
 | explorar entrenamiento y reproducir resultados | [docs/eda.md](docs/eda.md) |
 | revisar el contrato propuesto de preprocesado (#12) | [propuesta OpenSpec](openspec/changes/define-preprocessing-contract/proposal.md) |
 | preparar predictores con el preprocesado compartido | [docs/preprocesado.md](docs/preprocesado.md) |
+| revisar el plan de validación cruzada (#18, sin implementar) | [propuesta OpenSpec](openspec/changes/cross-validate-logistic-baseline/proposal.md) |
 | entrenar el baseline y leer sus métricas | [docs/baseline.md](docs/baseline.md) |
 | contribuir (ramas, commits, PR) | [docs/agents/workflow.md](docs/agents/workflow.md) |
 | issues, hitos y tablero | [docs/agents/issue-tracker.md](docs/agents/issue-tracker.md) |
