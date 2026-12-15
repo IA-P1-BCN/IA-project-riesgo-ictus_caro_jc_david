@@ -8,26 +8,26 @@ Ningún test usa el CSV real ni el grupo de test.
 
 ## 1. Evaluación
 
-- [ ] 1.1 Implementar `evaluate(modelo, X, y, umbral)` devolviendo exactamente `recall`,
+- [x] 1.1 Implementar `evaluate(modelo, X, y, umbral)` devolviendo exactamente `recall`,
   `precision`, `f1`, `roc_auc` y `threshold`. Probar separación perfecta, ausencia de
   positivos predichos (`precision` igual a 0, sin excepción), el límite exacto
   `probabilidad == umbral` y que el conjunto de claves no cambia con el modelo.
 
 ## 2. Clasificador
 
-- [ ] 2.1 Implementar `build_baseline(...)` como `Pipeline` clonable sin ajustar, con
+- [x] 2.1 Implementar `build_baseline(...)` como `Pipeline` clonable sin ajustar, con
   `class_weight="balanced"` y la estrategia de IMC como argumentos. Probar que `clone`
   conserva los parámetros, que el preprocesado queda dentro del `Pipeline` y que el
   equilibrado mejora el recall frente a no usarlo en un conjunto sintético desbalanceado.
-- [ ] 2.2 Convertir la falta de convergencia en error. Probar con iteraciones insuficientes
+- [x] 2.2 Convertir la falta de convergencia en error. Probar con iteraciones insuficientes
   que falla y que no devuelve métricas.
 
 ## 3. Datos y ejecución
 
-- [ ] 3.1 Cargar predictores y resultado con `load_split` validando la identidad del CSV, y
+- [x] 3.1 Cargar predictores y resultado con `load_split` validando la identidad del CSV, y
   seleccionar `train` y `validation` sin tocar `test`. Probar con un CSV sintético y su
   manifiesto: tamaños correctos, `sha256` distinto rechazado y `stroke` fuera de `X`.
-- [ ] 3.2 Implementar `run_baseline(...)` y el comando `python -m src.baseline`. Probar que
+- [x] 3.2 Implementar `run_baseline(...)` y el comando `python -m src.baseline`. Probar que
   dos ejecuciones dan métricas idénticas, que alterar las filas del grupo `test` no las
   cambia y que no se escriben archivos.
 
