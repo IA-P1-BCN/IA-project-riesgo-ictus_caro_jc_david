@@ -4,6 +4,24 @@ Autor: David Lafuente (`davidlafuentem`), con asistencia de IA mediante OpenCode
 Registro breve de decisiones y evidencia; el estado del trabajo vive en las issues y el tablero.
 Las guías contienen los procedimientos: no se duplican aquí.
 
+## 15/12/2026 · Elección explícita de age_tree para el modelado
+
+- David solicita registrar la elección de `age_tree` para evitar dudas al comenzar #16.
+  Se actualiza la fuente de acuerdos y se enlaza el procedimiento en la guía de preprocesado.
+  No se atribuye una aprobación adicional a Caro o Juan Carlos ni una mejora de ictus medida.
+- #16/#18 usarán el constructor con estrategia explícita. En validación cruzada el ajuste
+  ocurre dentro de cada ronda; el paquete conservado se ajusta con todo train y la API
+  reutiliza ese objeto sin reajuste. Los respaldos ya contratados se mantienen.
+- Cambio documental separado en `docs/18-age-tree-agreement`, desde `origin/main` en
+  `b5a210c`, tras fetch. Se preserva sin cambios el borrador local de #35 en su rama.
+- Parámetros de regresión logística y umbral siguen por coordinar con Caro. No se ejecutan
+  modelos ni se modifica el código, el valor predeterminado del constructor o los datos.
+- Procedimiento de comprobación: [guía](docs/preprocesado.md#estrategia-elegida-para-el-modelado).
+  `task check` completo correcto: **195 tests**, con el entorno local existente y sin
+  reinstalar dependencias; documentación, OpenSpec y análisis del historial correctos.
+  macOS arm64; no equivale a CI remoto. David autoriza commit y push de los tres documentos;
+  no hay PR abierta pertinente y no se autoriza su creación ni merge en esta operación.
+
 ## 09–10/12/2026 · Reserva reproducible (#14)
 
 - Decisión: una partición estratificada persistida, no un reparto diferente por experimento.
