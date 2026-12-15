@@ -154,6 +154,7 @@ def _fit_bmi(age, bmi, strategy):
     diagnostic = {
         "candidate_mae": {},
         "selected_max_leaf_nodes": 1,
+        "effective_group_count": 1,
         "reason": "mediana solicitada",
         "known_count": len(bmi),
         "config": {
@@ -175,7 +176,10 @@ def _fit_bmi(age, bmi, strategy):
             diagnostic["reason"] = "sin mejora interna"
             if best != 1:
                 groups = _fit_age_tree(age, bmi, best)
-                diagnostic["reason"] = "menor MAE interno"
+                diagnostic["effective_group_count"] = len(groups) or 1
+                diagnostic["reason"] = (
+                    "menor MAE interno" if len(groups) > 1 else "reajuste final sin división"
+                )
     return groups, diagnostic
 
 

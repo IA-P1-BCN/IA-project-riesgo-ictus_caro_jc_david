@@ -2,6 +2,7 @@
 
 import copy
 import pickle
+import warnings
 from statistics import fmean, median, pstdev
 
 import numpy as np
@@ -296,6 +297,7 @@ def test_age_groups_reproducibility_boundaries_and_available_bmi():
     assert p.bmi_groups_ == other.bmi_groups_
     assert p.bmi_search_ == other.bmi_search_
     assert p.bmi_search_["selected_max_leaf_nodes"] == 2
+    assert p.bmi_search_["effective_group_count"] == 2
     assert p.bmi_search_["candidate_mae"][2] == 0
     assert p.bmi_search_["candidate_mae"][1] > 0
     assert len(p.bmi_groups_) == 2
@@ -352,6 +354,7 @@ def test_age_fallback_records_reason_and_never_invents_cv(kind):
     p = build_preprocessor("age_tree").fit(x)
     assert p.bmi_groups_ == ()
     assert p.bmi_search_["selected_max_leaf_nodes"] == 1
+    assert p.bmi_search_["effective_group_count"] == 1
     assert p.bmi_search_["reason"] == (
         "muestra insuficiente" if kind == "few" else "sin mejora interna"
     )
@@ -367,6 +370,64 @@ def test_selection_tolerance_and_simpler_tie():
     assert _choose_max_leaves({1: 10, 2: 9, 3: 9 - 5e-13, 4: 9, 5: 9}) == 2
     assert _choose_max_leaves({1: 10, 2: 10 - 5e-13, 3: 10, 4: 10, 5: 10}) == 1
     assert _choose_max_leaves({1: 10, 2: 9, 3: 8, 4: 9, 5: 9}) == 3
+
+
+@pytest.mark.parametrize("effective_groups", [1, 2])
+def test_final_group_diagnostic_distinguishes_selected_maximum(monkeypatch, effective_groups):
+    import src.preprocess as module
+
+    x = patients(90) if effective_groups == 1 else age_bands()
+    if effective_groups == 1:
+        x["age"] = 30.0
+    reached = []
+
+    def selected_by_simulated_scores(age, bmi):
+        reached.append((len(age), len(bmi)))
+        return {1: 2.0, 2: 1.8, 3: 1.6, 4: 1.4, 5: 1.0}
+
+    # Solo se simula la selección: el reajuste posterior usa el árbol real y datos válidos.
+    monkeypatch.setattr(module, "_evaluate_imputers", selected_by_simulated_scores)
+    p = build_preprocessor("age_tree").fit(x)
+    assert reached == [(len(x), len(x))]
+    assert p.bmi_search_["selected_max_leaf_nodes"] == 5
+    assert len(p.bmi_groups_) == effective_groups
+    assert p.bmi_search_["reason"] == (
+        "reajuste final sin división" if effective_groups == 1 else "menor MAE interno"
+    )
+    assert p.bmi_search_["effective_group_count"] == effective_groups
+    future = x.iloc[:2].copy()
+    future["age"] = [30.0, 30.0] if effective_groups == 1 else [15.0, 65.0]
+    future["bmi"] = np.nan
+    expected = [median(x["bmi"])] * 2 if effective_groups == 1 else [20.0, 40.0]
+    np.testing.assert_allclose(raw_continuous(p, p.transform(future))[:, 2], expected, atol=1e-5)
+
+
+def test_general_median_reports_one_effective_group():
+    p = build_preprocessor("median").fit(patients(60))
+    assert p.bmi_groups_ == ()
+    assert p.bmi_search_["selected_max_leaf_nodes"] == 1
+    assert p.bmi_search_["effective_group_count"] == 1
+
+
+def test_warning_filters_and_explicit_capture_per_transform():
+    x = patients(60)
+    x["gender"] = "Female"
+    p = build_preprocessor().fit(x)
+    future = x.iloc[:1].copy()
+    future["gender"] = "Other"
+    with warnings.catch_warnings(record=True) as visible:
+        warnings.simplefilter("default", UserWarning)
+        for _ in range(3):
+            warnings.warn("Advertencia sintética repetida", UserWarning, stacklevel=1)
+    assert len(visible) == 1
+    # Las bibliotecas pueden cambiar filtros entre transformaciones; no se presupone
+    # cuántas vería stderr. Cada consulta se captura explícitamente y por separado.
+    for _ in range(3):
+        with warnings.catch_warnings(record=True) as captured:
+            warnings.simplefilter("always", UserWarning)
+            result = p.transform(future)
+        assert len(captured) == 1
+        assert result[0, list(p.get_feature_names_out()).index("gender__Other")] == 1
 
 
 def test_age_fit_scales_after_imputing_and_counts_only_known_patients():

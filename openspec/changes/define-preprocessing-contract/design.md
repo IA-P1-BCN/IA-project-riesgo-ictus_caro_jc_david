@@ -112,6 +112,10 @@ entrenamiento verificado. Se podrán comparar ambas estrategias sin cambiar la r
 La variante mediana no ejecuta la búsqueda. La variante por edad conserva diagnóstico
 agregado: candidatos, MAE fuera de pliegue, configuración elegida y causa de respaldo;
 no guarda edades/IMC por paciente, predicciones individuales o pertenencias de pliegues.
+El máximo elegido no equivale al número real de grupos. El diagnóstico de implementación
+registra `effective_group_count`: número de intervalos utilizados, o 1 para la mediana general.
+Si el reajuste final produce una sola hoja, conserva ese ajuste y aclara «reajuste final sin
+división», sin cambiar la selección ni las transformaciones para corregir una etiqueta.
 No se presenta el error usado para elegir grupos como evaluación independiente.
 La comparación de clasificadores en validación y su registro pertenecen al trabajo de
 modelado de Carolay; elegir grupos por menor error de IMC no demuestra mayor recall.
@@ -129,6 +133,10 @@ Así no se usa el bloque de ceros como sustituto silencioso de un valor ajeno al
 Un seguimiento de categorías observadas en train permite avisar con `UserWarning` al
 transformar etiquetas válidas sin ejemplos, una vez por columna y llamada; no cambia
 el catálogo ni el conjunto observado durante transformaciones sucesivas.
+La llamada a emitir una advertencia no garantiza que se vea en consola: los filtros de
+Python y sus cambios dentro de bibliotecas pueden suprimir o volver a mostrar repeticiones.
+Los consumidores que necesiten advertencias por consulta deben capturarlas explícitamente;
+el estimador no cambia los filtros globales para forzar visibilidad.
 
 Solo edad, glucosa e IMC se estandarizan: restar la media y dividir por la desviación
 poblacional aprendidas en entrenamiento, después de imputar el IMC. Escala 1 si la

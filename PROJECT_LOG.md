@@ -258,3 +258,29 @@ Las guías contienen los procedimientos: no se duplican aquí.
 - CI del commit resultante y revisión humana pendientes al escribir esta entrada.
   No se autoriza merge ni cierre directo de issues; #11 sigue pendiente de integración
   y archivado. No se modifica la configuración o las tarjetas del Project.
+
+## 15/12/2026 · Aclaraciones de diagnóstico y advertencias (#13, PR #67)
+
+- Sobre `3b2741e`, se distingue el máximo elegido de los grupos utilizados mediante
+  `bmi_search_["effective_group_count"]`: 1 para la mediana general o el número de intervalos
+  del ajuste final. Si un candidato por edad termina en una sola hoja, el motivo indica
+  «reajuste final sin división». No cambian selección, cortes, medianas ni transformación.
+- Regresión reproducida antes de corregir: selección simulada de un máximo de cinco y
+  reajuste real con edades constantes que solo aprende un grupo, pero registraba «menor MAE
+  interno». También se cubren dos grupos reales frente al máximo de cinco y los respaldos
+  de mediana, con comprobación independiente de los valores imputados esperados.
+- Advertencias: el ejemplo aislado de Python muestra una sola para tres emisiones repetidas;
+  el preprocesador real mostró tres en este entorno. Se corrige la expectativa de la prueba,
+  no el código de producción: la visibilidad depende de filtros y cambios de bibliotecas,
+  no sirve para contar consultas. Captura explícita por transformación comprobada.
+- La guía explica los campos, los filtros y una comprobación dirigida de cuatro casos.
+  Su ejemplo sintético completo sigue produciendo `median (2, 22) [30.0, 30.0]` y
+  `age_tree (2, 22) [20.0, 40.0]`, ejecutado literalmente sin CSV ni servicios.
+- Verificación local: **89 tests de preprocesado, 195 totales**, `task check` completo y
+  OpenSpec estricto correctos. macOS arm64, UID 501, Python 3.12.11; no equivale a Windows
+  ni Linux nativos. No se repite la búsqueda con pacientes reales ni se toca la reserva,
+  EDA, dependencias o los consumidores de #20/#27/#36.
+- Gitleaks sin hallazgos en el historial y en los seis archivos modificados, analizados
+  por separado sin copiar CSV ni archivos personales; no garantiza ausencia de secretos.
+- Cambios todavía locales, sin commit ni push. El CI de la revisión publicada anterior
+  no verifica esta corrección; su revisión e integración siguen pendientes.

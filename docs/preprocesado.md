@@ -38,6 +38,24 @@ activa su columna y emite una advertencia por columna y llamada: representar no 
 haber validado el rendimiento en ese caso. Una etiqueta fuera del catálogo se rechaza.
 No se cambian mayúsculas ni se quitan espacios silenciosamente.
 
+La advertencia se solicita por columna y llamada, pero los filtros de Python pueden ocultar
+mensajes repetidos con el mismo texto y procedencia. Otras bibliotecas también pueden
+restablecer esos filtros: no se garantiza que una advertencia aparezca siempre una sola vez
+por proceso. En una API o un bucle, **no contar consultas a partir de `stderr`** (el canal
+de salida de avisos y errores). Para recogerlas de forma explícita por llamada:
+
+```python
+import warnings
+
+with warnings.catch_warnings(record=True) as captured:
+    warnings.simplefilter("always", UserWarning)
+    output = preprocessor.transform(X)
+```
+
+El consumidor importa `warnings` y aporta el objeto ajustado y sus predictores. El contexto
+restaura los filtros al salir; el preprocesador no impone filtros globales para forzar visibilidad.
+Esta guía no implementa la captura en el paquete del modelo ni en la API de otras issues.
+
 Para un consumidor que lea el CSV, cargar primero la reserva validada con `load_split()`;
 leer el CSV como texto, seleccionar `raw.iloc[manifest["indices"]["train"]]`, separar
 `stroke` y convertir a numéricos únicamente los predictores numéricos de esas filas antes
@@ -93,7 +111,17 @@ El intervalo izquierdo incluye su corte (`<=`) y el siguiente comienza por encim
 Los cortes no se redondean al transformar. Un IMC disponible se mantiene antes del escalado.
 
 El objeto expone `bmi_groups_` (límites, mediana y soporte), `bmi_search_` (MAE por candidato,
-configuración y motivo) y `bmi_median_`. No conserva las filas ni los valores ocultados.
+configuración y motivo) y `bmi_median_`. En `bmi_search_` se distinguen:
+
+- `selected_max_leaf_nodes`: el máximo de grupos elegido en la comparación interna.
+- `effective_group_count`: grupos realmente utilizados tras el ajuste final; vale 1 para
+  la mediana general, aunque `bmi_groups_` esté vacío porque no hay intervalos explícitos.
+- `reason`: si se eligió un candidato por edad pero el reajuste real no divide, indica
+  «reajuste final sin división», no solamente «menor MAE interno».
+
+Por ejemplo, permitir hasta cinco grupos puede terminar en uno o dos. Es una aclaración del
+diagnóstico: no cambia la selección, los cortes, las medianas ni la matriz transformada.
+No se conservan las filas ni los valores ocultados.
 La estrategia `median` no ejecuta la búsqueda; los dos métodos mantienen el mismo indicador
 de ausencia, escala y orden de columnas. La búsqueda se repite al ajustar una instancia nueva,
 por lo que debe ocurrir dentro de cada pliegue si se hace CV del clasificador.
@@ -115,6 +143,11 @@ sin consultar el test para decidir la imputación.
 3. **Pruebas dirigidas:** `uv run pytest -q tests/test_preprocess.py`. Deben pasar validación,
    catálogo, mediana, intervalos sintéticos, prevención de filtraciones, escalado y reutilización.
    Solo escriben temporales/cachés locales. No consultan pacientes reales ni el test reservado.
+   Para los ajustes de diagnóstico y avisos, ejecutar
+   `uv run pytest -q tests/test_preprocess.py -k 'final_group_diagnostic or general_median_reports or warning_filters'`:
+   se esperan cuatro casos correctos. La selección interna se simula; el árbol del reajuste
+   se ejecuta de verdad con datos sintéticos. Se verifican uno/dos grupos reales frente al
+   máximo de cinco, los valores imputados esperados y la captura explícita por consulta.
 4. **Ejemplo sintético:** ejecutar el siguiente bloque desde la raíz. No escribe artefactos,
    entrena clasificadores ni envía datos. Ajusta únicamente los dos preprocesadores con la
    tabla inventada en memoria. Esperado: `median (2, 22) [30.0, 30.0]` y

@@ -69,6 +69,20 @@ implementar y comprobar el éxito. No usar CSV real en tests o CI.
   dependencias, informes EDA y código de otros entregables no cambian. CI solo se declarará
   correcto tras observarlo en el commit publicado con autorización específica.
 
+## 6. Aclaraciones de revisión de #67
+
+- [x] 6.1 Reproducir con selección interna simulada y reajuste real los casos de máximo
+  de cinco grupos que termina en uno o dos. Añadir recuento efectivo y motivo específico
+  cuando no se divide, sin cambiar medianas, cortes, selección ni salida; verificar con
+  pruebas sintéticas e imputaciones esperadas, incluidos respaldos de mediana general.
+- [x] 6.2 Aclarar los filtros de advertencias de Python y su captura por llamada en la guía.
+  Probar la deduplicación de un ejemplo Python aislado desde la misma línea y una advertencia
+  por transformación real con captura explícita, sin cambiar filtros de producción.
+  Documentar también la diferencia entre máximo seleccionado y grupos efectivos.
+- [x] 6.3 Ejecutar suite dirigida, `task check`, OpenSpec estricto y análisis de secretos
+  de archivos actuales además del historial. Registrar resultados y limitaciones, sin
+  tocar CSV, reserva, consumidores #20/#27/#36 ni publicar cambios sin autorización.
+
 ## Workflow follow-up
 
 - #12 se entrega como contrato en su rama y PR propias. Revisa Caro y co-revisa Juan Carlos;
