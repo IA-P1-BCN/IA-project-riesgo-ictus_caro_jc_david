@@ -83,6 +83,19 @@ tasks:
     cmds:
       - uv run python -m src.eda
 
+  model:baseline:
+    desc: Entrena el baseline de regresión logística y mide las cinco métricas en validación
+    summary: |
+      Requiere el CSV verificado y el manifiesto de #14. Ajusta el preprocesado compartido
+      y una regresión logística con class_weight equilibrado usando solo el grupo de
+      entrenamiento, e imprime las cinco métricas de ml-rules.md en validación.
+      No lee el grupo de test, no guarda el modelo, no registra en MLflow y no ajusta el
+      umbral, que queda declarado en 0.5: eso es #17. Reentrena en segundos con semilla fija.
+      BMI=age_tree imputa el IMC por tramos de edad en lugar de la mediana acordada.
+      Reglas, decisiones y resultados medidos en docs/baseline.md.
+    cmds:
+      - uv run python -m src.baseline --bmi-strategy {{shellQuote (.BMI | default "median")}}
+
   check:
     desc: Puerta de calidad antes de una PR (lint, tests, secretos, docs, specs)
     summary: |
