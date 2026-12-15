@@ -1,4 +1,5 @@
 # Acuerdos del equipo
+Actualización de preprocesado: David Lafuente (`davidlafuentem`), con asistencia de IA mediante OpenCode.
 
 Se cierran en la reunión de arranque (15 min). Cada acuerdo, con su decisión al lado; si cambia,
 se actualiza aquí en una PR. Hasta que un ☐ esté marcado, no se empieza lo que depende de él.
@@ -6,7 +7,8 @@ se actualiza aquí en una PR. Hasta que un ☐ esté marcado, no se empieza lo q
 ## Contratos de datos y código (bloquean el trabajo en paralelo)
 
 - [ ] **Datos:** nombre `data/stroke.csv`; licencia comprobada (el repo es público) → 
-- [ ] **Preprocesado (4.1):** variables, imputación de `bmi`, `gender = Other`, `id` fuera → 
+- [x] **Preprocesado (4.1):** contrato #12 e implementación #13 integrados; estrategia elegida
+      **`median`** para #16/#18 y el paquete usado por la API, revisado tras la tabla de #16. [Motivo y límites](../preprocesado.md#estrategia-elegida-para-el-modelado).
 - [ ] **Partición:** propuesta 60/20/20 estratificada, semilla 42; manifiesto compartido, CSV excluido.
       Otra versión avisa, no rechaza. Falta Juan Carlos. [Guía](../particion.md).
 - [ ] **Artefacto del modelo:** formato (modelo MLflow o `.keras` + preprocesado) y dónde vive el umbral → 
