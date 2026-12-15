@@ -49,13 +49,22 @@ En el límite exacto `probabilidad == umbral` se predice positivo. En un problem
 falso negativo es el error caro, la frontera cae del lado que no descarta al paciente, y
 además coincide con el criterio que #20 fija para la inferencia de la API.
 
-### Imputación del IMC: `age_tree`
+### Imputación del IMC: `median`, por acuerdo del equipo
 
-`PatientPreprocessor` admite `median` y `age_tree`. Se usa `age_tree`: elige el número de
-tramos de edad por MAE fuera de pliegue y solo con filas de entrenamiento, así que es una
-decisión validada, no una preferencia. El acuerdo «Preprocesado (4.1)» sigue abierto en
-`docs/agents/acuerdos.md`; por eso la estrategia es un argumento con valor por omisión y no
-una constante: si el equipo cierra el acuerdo en `median`, cambia un parámetro, no el módulo.
+`PatientPreprocessor` admite `median` y `age_tree`. Se usa `median` porque es lo que fija el
+acuerdo «Preprocesado (4.1)» de `docs/agents/acuerdos.md`, cerrado el 15/12/2026 para #16,
+#18 y el paquete que consumirá la API. El acuerdo se revisó precisamente sobre la tabla de
+este baseline: las dos estrategias dan el mismo recall y el mismo AUC, y `median` sale cinco
+diezmilésimas por delante en precisión y siete en F1, así que se eligió la más simple.
+
+La estrategia sigue siendo un argumento con valor por omisión, no una constante incrustada:
+`age_tree` queda implementada y accesible para los experimentos de #28-#30 sin tocar código,
+y un cambio de acuerdo vuelve a ser un parámetro. El preprocesador se construye pasando la
+estrategia de forma explícita, aunque coincida con el valor por defecto, para que la
+configuración de cada experimento sea identificable desde fuera.
+
+Que las métricas apenas se muevan no acredita equivalencia estadística entre las dos
+imputaciones, solo que con este clasificador la elección no es lo que decide el resultado.
 
 ### Un `Pipeline` de scikit-learn, no transformar a mano
 

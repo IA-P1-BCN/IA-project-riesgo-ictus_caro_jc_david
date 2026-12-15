@@ -159,6 +159,7 @@ def test_build_baseline_no_viene_ajustado(training_frame):
 
 
 def test_build_baseline_expone_sus_parametros():
+    assert BMI_STRATEGY == "median", "acuerdo «Preprocesado (4.1)» de docs/agents/acuerdos.md"
     params = build_baseline().get_params()
     assert params["clasificador__class_weight"] == "balanced"
     assert params["clasificador__random_state"] == SEED
@@ -166,9 +167,9 @@ def test_build_baseline_expone_sus_parametros():
 
 
 def test_build_baseline_es_clonable():
-    original = build_baseline(bmi_strategy="median", class_weight=None)
+    original = build_baseline(bmi_strategy="age_tree", class_weight=None)
     copy = clone(original)
-    assert copy.get_params()["preprocesado__bmi_strategy"] == "median"
+    assert copy.get_params()["preprocesado__bmi_strategy"] == "age_tree"
     assert copy.get_params()["clasificador__class_weight"] is None
 
 

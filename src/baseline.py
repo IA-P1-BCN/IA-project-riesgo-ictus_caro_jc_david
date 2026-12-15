@@ -21,7 +21,8 @@ from src.split import DEFAULT_CSV, DEFAULT_MANIFEST, SEED, load_split
 
 METRICS = ("recall", "precision", "f1", "roc_auc", "threshold")
 THRESHOLD = 0.5
-BMI_STRATEGY = "age_tree"
+# Acuerdo «Preprocesado (4.1)», revisado el 15/12/2026: docs/agents/acuerdos.md.
+BMI_STRATEGY = "median"
 CLASS_WEIGHT = "balanced"
 MAX_ITER = 1000
 TRAINING_GROUPS = ("train", "validation")
