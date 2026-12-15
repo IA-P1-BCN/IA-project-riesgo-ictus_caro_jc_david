@@ -454,16 +454,17 @@ def test_git_allows_only_the_shared_manifest_under_data(tmp_path: Path) -> None:
         "data/splits/manifest.json.backup",
         "data/splits/manifest.json",
     ]
+    # En bytes: en modo texto el salto se traduce a \r\n al escribir al pipe y git toma
+    # el \r como parte del nombre, de modo que ni siquiera la negación del manifiesto casa.
     result = subprocess.run(
         ["git", "check-ignore", "--no-index", "--stdin"],
-        input="\n".join(paths) + "\n",
+        input=("\n".join(paths) + "\n").encode(),
         cwd=tmp_path,
         capture_output=True,
-        text=True,
         check=False,
     )
-    assert result.returncode == 0, result.stderr
-    assert result.stdout.splitlines() == paths[:-1]
+    assert result.returncode == 0, result.stderr.decode()
+    assert result.stdout.decode().splitlines() == paths[:-1]
 
 
 def _assert_shared_manifest() -> None:

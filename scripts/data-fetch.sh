@@ -14,10 +14,12 @@ cd "$(git rev-parse --show-toplevel)"
 
 compute_sha256() {
   local file="$1" out
+  # Por la entrada estándar: con el nombre como argumento, sha256sum antepone \ a la línea
+  # y escapa la ruta cuando contiene una barra invertida (cualquier ruta de Windows).
   if command -v sha256sum >/dev/null 2>&1; then
-    out="$(sha256sum "$file")"
+    out="$(sha256sum <"$file")"
   elif command -v shasum >/dev/null 2>&1; then
-    out="$(shasum -a 256 "$file")"
+    out="$(shasum -a 256 <"$file")"
   else
     echo "✗ No se encontró 'sha256sum' ni 'shasum' para verificar el sha256." >&2
     exit 1

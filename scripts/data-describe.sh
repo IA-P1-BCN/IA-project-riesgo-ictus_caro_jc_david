@@ -17,7 +17,10 @@ if [[ ! -f "$file" ]]; then
   exit 1
 fi
 
-LC_ALL=C awk -v label="$file" '
+# Por el entorno y no con -v: POSIX exige que -v interprete \, que mutila las rutas de
+# Windows (C:\Users\… llega como C:Users…) y provoca avisos de secuencia de escape.
+LC_ALL=C CSV_LABEL="$file" awk '
+BEGIN { label = ENVIRON["CSV_LABEL"] }
 function parse_csv(line, fields,    k, n, i, len, ch, in_q, val) {
   for (k in fields) delete fields[k]
   if (index(line, "\"") == 0) {
