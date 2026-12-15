@@ -6,6 +6,8 @@ import subprocess
 import zipfile
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parent.parent
 DESCRIBE_SH = ROOT / "scripts" / "data-describe.sh"
 FETCH_SH = ROOT / "scripts" / "data-fetch.sh"
@@ -206,3 +208,39 @@ def test_fetch_fallo_descarga_muestra_ayuda_manual(tmp_path: Path) -> None:
     assert res.returncode != 0
     assert not dest.exists()
     assert "Alternativa manual" in res.stderr
+
+
+# Regresión de #70. En POSIX la barra invertida es un carácter válido dentro de un nombre de
+# fichero, y es la única forma de ejercitar allí lo que en Windows ocurre en cualquier ruta:
+# sha256sum escapa su salida y antepone una barra a la línea, y awk -v interpreta secuencias
+# de escape. Sin estos dos tests, la regresión solo se vería en Windows.
+solo_posix = pytest.mark.skipif(
+    os.name == "nt", reason="Windows no admite la barra invertida dentro de un nombre de fichero"
+)
+
+
+@solo_posix
+def test_fetch_verifica_el_hash_con_barra_invertida_en_la_ruta(tmp_path: Path) -> None:
+    csv_bytes = b"id,stroke\n1,1\n2,0\n"
+    zip_path = tmp_path / "dataset.zip"
+    sha = _make_zip(zip_path, "stroke.csv", csv_bytes)
+    dest = tmp_path / "con\\barra.csv"
+
+    res = _run_fetch(zip_path.as_uri(), sha, dest)
+
+    assert res.returncode == 0, res.stderr
+    assert dest.read_bytes() == csv_bytes
+    assert "descargado y verificado" in res.stdout
+    assert "no coincide" not in res.stderr
+
+
+@solo_posix
+def test_describe_muestra_intacta_una_ruta_con_barra_invertida(tmp_path: Path) -> None:
+    csv_path = tmp_path / "con\\barra.csv"
+    csv_path.write_text("id,stroke\n1,1\n2,0\n", encoding="utf-8")
+
+    res = _run_describe(csv_path)
+
+    assert res.returncode == 0, res.stderr
+    assert str(csv_path) in res.stdout
+    assert "escape sequence" not in res.stderr
