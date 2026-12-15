@@ -4,6 +4,102 @@ Autor: David Lafuente (`davidlafuentem`), con asistencia de IA mediante OpenCode
 Registro breve de decisiones y evidencia; el estado del trabajo vive en las issues y el tablero.
 Las guías contienen los procedimientos: no se duplican aquí.
 
+## 15/12/2026 · Ajustes del plan #18 tras la revisión de Caro en #74
+
+- David autoriza reparar el plan a partir del comentario de Caro sobre `9e85491`:
+  [revisión](https://github.com/IA-P1-BCN/IA-project-riesgo-ictus_caro_jc_david/pull/74#issuecomment-7739081445).
+  Se acepta reutilizar load_groups(...)["train"] y probar identidad exacta de X/y con el
+  baseline, en lugar de mantener un cargador paralelo. Selección de filas no equivale a fit.
+- Umbral declarable por función/CLI/comando, predeterminado desde THRESHOLD (0,5), único
+  en las cinco rondas. No se optimiza en #18; valores de #17 se registran como otra
+  configuración y no convierten la CV en evaluación independiente de toda la selección.
+- Se aclara que esta CV no registra ejecuciones ni cuenta entre los cinco experimentos
+  mínimos: el registro es #27. Las cinco rondas tampoco son cinco experimentos independientes.
+- Tareas/documentación indican reemplazar la fila del README por la guía al implementar;
+  se corrige el formato de Migration Plan. El archivado del baseline sigue a cargo de Caro,
+  fuera de #18. Se conservan median, cinco rondas estratificadas y ajuste dentro de cada una.
+- Cambios solo en propuesta, diseño, especificación, tareas y registro. No se implementa
+  código ni se publica respuesta, commit o push con esta autorización. La PR sigue en
+  revisión, sin aprobación formal observada. `task check` completo correcto: **227 tests
+  existentes**, macOS arm64; OpenSpec estricto y `git diff --check` correctos. No son pruebas
+  de la CV futura ni CI de esta revisión local sin publicar.
+- Después de esos controles, David autoriza commit y push de los cinco documentos, comentario
+  de cambios en #74 y revisión de Caro. CI del nuevo commit pendiente al escribir; sin merge.
+
+## 15/12/2026 · Publicación del plan #18 para revisión
+
+- David autoriza commit, push y PR del plan hacia main con revisión de Caro y comentario
+  visible. Alcance: propuesta, especificación, diseño, tareas, enlace README y este registro.
+  No se entrega la implementación ni se cierra #18: se usará `Refs #18`, no `Closes #18`.
+- Base comprobada tras fetch: `1229048`. Verificación local previa: `task check` correcto,
+  227 tests existentes y OpenSpec estricto válido. CI del commit que se publique pendiente
+  al escribir; no se confunde con los checks del baseline ya integrado. Sin merge autorizado.
+
+## 15/12/2026 · Sincronización de la base y actualización del plan #18
+
+- David autoriza continuar con la actualización de base y plan. Tras fetch, avance directo
+  de `feat/18-baseline-cross-validation` desde `5e550a3` hasta `origin/main` en `1229048`.
+  Se conserva el borrador local mediante copia de seguridad verificada; el README incorpora
+  el enlace propio de #18 junto a la documentación del baseline de Caro, sin sustituirla.
+- Propuesta, diseño y tareas reconocen #69 como integrada. Se documenta la interfaz final
+  de métricas/probabilidades y se marca la comprobación de dependencia realizada; no cambian
+  los requisitos de las cinco rondas. Queda usar el baseline común, no copiarlo.
+- Validación posterior en la propia copia de #18: `task check` completo correcto,
+  **227 tests de la base**, OpenSpec estricto correcto e importación de la interfaz común
+  comprobada. Entorno local existente del mismo lockfile, sin reinstalar dependencias.
+  Tareas 1.1/1.2 realizadas; diez restantes, incluida la implementación de CV, pendientes.
+- Sin implementación de CV, commit, push o cambios remotos. Los resultados locales no
+  equivalen a CI de una entrega de #18, todavía no publicada.
+
+## 15/12/2026 · Comprobación de la integración del baseline para #18
+
+- Tras nuevo fetch, #69 está integrada en `origin/main` como `1229048`; #16 está cerrada.
+  La revisión final `4f83ab8` tiene aprobación de David y CI correcto. Esta comprobación
+  no publica una revisión adicional ni modifica PRs, asignaciones o estado del tablero.
+- Revisión en copia aislada de `1229048`, usando el entorno local cuyo lockfile coincide:
+  `task check` correcto, **227 tests**, macOS arm64. La copia de #18 continúa en `5e550a3`
+  con su planificación sin commit; no se sincroniza ni mezcla automáticamente el borrador.
+- Interfaces comprobadas: build_baseline crea Pipeline sin ajustar, fit_baseline exige
+  convergencia, compute_metrics calcula las cinco métricas desde probabilidades;
+  positive_probabilities adapta predict_proba o predict de una columna y evaluate los une.
+  Configuración para reutilizar: median, balanced, max_iter=1000, semilla 42, umbral 0,5
+  fijo con igualdad positiva. No implica seleccionar ese umbral para el modelo final.
+- Reproducción local con CSV verificado y manifiesto compartido: ambas imputaciones
+  coinciden con la tabla de docs/baseline.md a cuatro decimales. Se ajusta con 3066 filas
+  train y se evalúa con 1022 de validación; no se calculan métricas de test. CSV/manifiesto
+  conservan hash, fecha e inodo, sin guardar pacientes, modelos o registros de MLflow.
+- Conclusión para #18: dependencia técnica integrada e interfaz utilizable sin duplicar
+  modelo o métricas. Se mantiene la carga específica de train: load_groups también entrega
+  validación externa. Leer el CSV para integridad no equivale a usar test para ajustar/evaluar.
+  El plan anterior describe la situación previa; procede actualizarlo y sincronizar la
+  base de #18 conservando sus cambios antes de implementar. Sin commit ni publicación nuevos.
+
+## 15/12/2026 · Inicio de planificación de validación cruzada (#18)
+
+- David solicita comenzar #18 y contrastar cambios remotos y acuerdos. Tras fetch se crea
+  `feat/18-baseline-cross-validation` desde `origin/main` en `5e550a3`, con #67, #68 y #72
+  integradas. Copia separada de trabajo: el borrador sin commit de #35 permanece intacto.
+- #18 tiene solo a David como responsable, revisión de Caro y ambos bloqueantes cerrados.
+  Estrategia vigente: `median`. PR #69 propone baseline común con balanced, 1000 iteraciones,
+  semilla 42 y umbral declarado 0,5; está abierta en `0510de9a`, CI correcto, sin revisión.
+  Se identifica como dependencia técnica aunque no figure entre los bloqueantes nativos.
+- Plan [cross-validate-logistic-baseline](openspec/changes/cross-validate-logistic-baseline/proposal.md):
+  cinco rondas dentro de train, ajuste independiente de preprocesado/clasificador, cinco
+  métricas comunes por ronda y media/desviación poblacional de recall/F1 para stroke=1.
+  No se copia el baseline ni se evalúan validación externa/test; implementación tras confirmar
+  e integrar su interfaz. No se repiten decisiones de modelo o umbral de otras issues.
+- Herramientas disponibles: Python 3.12.11, sklearn 1.9.1, NumPy 2.5.5, pandas 3.1.2,
+  pytest 9.2.0, Ruff 0.17.6, task 3.54.0, uv 0.12.19, ShellCheck 0.12.0, Gitleaks 8.30.1
+  y Node 26.11.1. No se instalan dependencias ni se preparan recursos clínicos para planificar.
+- Project observado en In progress; el diagnóstico de automatización no puede leer la
+  configuración personal esperada en main. No se afirma automatización completa ni se
+  modifica el tablero, workflows o credenciales para resolverlo dentro de #18.
+- Verificación y límites en [design.md](openspec/changes/cross-validate-logistic-baseline/design.md#verification).
+  `task check` completo correcto: **197 tests de la base**, macOS arm64, entorno local
+  existente; OpenSpec estricto del nuevo cambio correcto. No son pruebas de una CV ya
+  implementada. Sin código nuevo, entrenamiento real, commit, push o PR de esta entrega;
+  CI remoto propio pendiente de una eventual publicación autorizada.
+
 ## 15/12/2026 · Revisión posterior del acuerdo: median como estrategia vigente
 
 - Tras el acuerdo inicial de `age_tree` publicado en `c8bec80`, David aporta una captura
