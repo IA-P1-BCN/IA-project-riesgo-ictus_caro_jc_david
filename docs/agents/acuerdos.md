@@ -8,7 +8,7 @@ se actualiza aquí en una PR. Hasta que un ☐ esté marcado, no se empieza lo q
 
 - [ ] **Datos:** nombre `data/stroke.csv`; licencia comprobada (el repo es público) → 
 - [x] **Preprocesado (4.1):** contrato #12 e implementación #13 integrados; estrategia elegida
-      **`age_tree`** para #16/#18 y el paquete usado por la API. [Alcance y ajuste](../preprocesado.md#estrategia-elegida-para-el-modelado).
+      **`median`** para #16/#18 y el paquete usado por la API, revisado tras la tabla de #16. [Motivo y límites](../preprocesado.md#estrategia-elegida-para-el-modelado).
 - [ ] **Partición:** propuesta 60/20/20 estratificada, semilla 42; manifiesto compartido, CSV excluido.
       Otra versión avisa, no rechaza. Falta Juan Carlos. [Guía](../particion.md).
 - [ ] **Artefacto del modelo:** formato (modelo MLflow o `.keras` + preprocesado) y dónde vive el umbral → 

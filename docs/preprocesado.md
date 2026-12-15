@@ -17,36 +17,54 @@ acepta la errata como alias ni se examina el test para completar categorías.
 
 ## Estrategia elegida para el modelado
 
-Decisión registrada el **15/12/2026**, por indicación expresa de David: utilizar
-**`bmi_strategy="age_tree"`** en el baseline de #16 y su validación cruzada de #18.
+Decisión revisada el **15/12/2026**, por indicación expresa de David: utilizar
+**`bmi_strategy="median"`** en el baseline de #16 y su validación cruzada de #18.
 El registro autoritativo de la elección es [Acuerdos del equipo](agents/acuerdos.md).
-Crear el objeto mediante **`build_preprocessor(bmi_strategy="age_tree")`**: el valor
-predeterminado del constructor sigue siendo `median`; no basta con omitir el argumento.
+Crear el objeto mediante **`build_preprocessor(bmi_strategy="median")`**, de forma explícita
+para que la configuración del experimento sea identificable, aunque coincide con el valor por defecto.
 Esta decisión selecciona una alternativa ya implementada; no cambia el contrato ni el código.
+
+La elección inicial de `age_tree`, registrada en el commit `c8bec80` de #68, se sustituye
+por simplicidad tras la tabla del baseline comunicada por David como resultado de Caro en #16:
+
+Recall, precision y F1 se refieren a `stroke=1`; los valores se expresan en escala de 0 a 1.
+
+| Estrategia | Recall | Precision | F1 | ROC-AUC | Umbral |
+|---|---:|---:|---:|---:|---:|
+| `age_tree` | 0,7800 | 0,1403 | 0,2378 | 0,8418 | 0,5 |
+| `median` | 0,7800 | 0,1408 | 0,2385 | 0,8418 | 0,5 |
+
+Procedencia: captura facilitada por David el 15/12/2026, atribuida a la comparación de #16;
+no se han reproducido las ejecuciones ni verificado su partición, configuración o identidad
+de MLflow en esta entrega documental. Caro debe confirmar esos datos y enlazar la evidencia
+reproducible en #16. Los valores muestran igual recall y ROC-AUC a la precisión presentada,
+y precision/F1 ligeramente mayores con `median`; no equivalencia general o estadística.
+No se ha medido el ahorro de recursos. El umbral 0,5 describe la tabla, no fija el de #18
+ni el del modelo final. Se conserva la decisión anterior en el registro, sin reescribirla.
 
 - **#16, entrenamiento del baseline:** ajustar el preprocesador solo con el train compartido;
   transformar validación con ese mismo objeto ya ajustado, sin aprender de validación/test.
 - **#18, cinco rondas de validación cruzada:** separar primero los cinco grupos dentro de
-  train. En cada ronda crear un preprocesador nuevo con `age_tree`, ajustarlo solo con los
+  train. En cada ronda crear un preprocesador nuevo con `median`, ajustarlo solo con los
   cuatro grupos de entrenamiento y transformar el quinto sin reajuste. No imputar todo
   train antes de separar los grupos: los pacientes de comprobación influirían en las reglas.
-  La búsqueda interna de intervalos de `age_tree` ocurre dentro de cada uno de esos ajustes.
+  La mediana y las escalas se recalculan solo con esos cuatro grupos, nunca con el quinto.
 - **Paquete y API:** para el modelo que se conserve, ajustar el preprocesador con todo el
   train compartido y entrenar el clasificador con su salida. Guardarlos juntos en #27.
-  Sus intervalos y medianas son los de esa versión: no fusionar los de las cinco rondas ni
-  copiar los cortes históricos del registro. La API solo aplica `transform()` del objeto
+  Su mediana y escalas son las de esa versión: no fusionar las de las cinco rondas ni
+  copiar estadísticas históricas del registro. La API solo aplica `transform()` del objeto
   guardado, manteniendo las 22 columnas y su orden, sin aprender de pacientes nuevos.
 
-`age_tree` conserva los respaldos a mediana general previstos en el contrato; elegir esta
-estrategia no garantiza varios intervalos en todo ajuste. `median` sigue disponible como
-alternativa de comparación, no como estrategia principal de #16/#18. No se ha demostrado
-que `age_tree` mejore recall/F1 de ictus: la evidencia previa mide estimación interna del IMC.
+`age_tree` sigue disponible como alternativa experimental y conserva sus respaldos
+contractuales; no se elimina ni se modifica. Su menor MAE interno al estimar IMC no
+demuestra mayor recall/F1 de ictus. Con `median`, la API no asigna IMC mediante grupos de edad:
+usa la mediana aprendida de los IMC conocidos de entrenamiento cuando falta ese dato.
 La elección no fija hiperparámetros de regresión logística, ponderación de clases ni umbral;
 esas decisiones deben coordinarse con Caro antes de presentar resultados comparables.
 
 Verificación documental de este acuerdo:
 1. En la rama `docs/18-age-tree-agreement`, con Git, Bash y go-task disponibles, leer
-   `docs/agents/acuerdos.md` y esta sección: deben identificar `age_tree` como elección,
+   `docs/agents/acuerdos.md` y esta sección: deben identificar `median` como elección vigente,
    ajuste dentro de cada ronda y reutilización del objeto guardado en la API.
 2. Desde la raíz ejecutar `task docs:check` y `git diff --check`: deben terminar sin errores.
    Solo comprueban documentación y formato; no entrenan, publican ni consultan pacientes.
@@ -236,7 +254,7 @@ También se ha comprobado el ajuste y la transformación de las 3066 filas de en
 del CSV verificado, con ambas variantes y sin persistir pacientes o artefactos. Intervalos,
 soportes y MAE interno observados están registrados únicamente en el registro del proyecto;
 no son constantes de configuración ni deben copiarse a otro preprocesador.
-Se ha elegido `age_tree` según el acuerdo enlazado arriba, no por una comparación de
-métricas de ictus ya ejecutada; no se ha evaluado validación/test en esta entrega.
+Se ha revisado la elección a `median` según el acuerdo y la tabla comunicada arriba;
+no se ha ejecutado ni reproducido una evaluación de validación/test en esta entrega documental.
 La implementación no cierra por sí sola #13/#11: siguen pendientes revisión, publicación
 autorizada, integración humana y archivado de OpenSpec.

@@ -4,6 +4,23 @@ Autor: David Lafuente (`davidlafuentem`), con asistencia de IA mediante OpenCode
 Registro breve de decisiones y evidencia; el estado del trabajo vive en las issues y el tablero.
 Las guías contienen los procedimientos: no se duplican aquí.
 
+## 15/12/2026 · Revisión posterior del acuerdo: median como estrategia vigente
+
+- Tras el acuerdo inicial de `age_tree` publicado en `c8bec80`, David aporta una captura
+  atribuida al baseline de Caro en #16 y autoriza cambiar la documentación a `median`.
+  Tabla y límites en [la guía](docs/preprocesado.md#estrategia-elegida-para-el-modelado);
+  no se duplican sus métricas aquí ni se modifica la entrada histórica anterior.
+- Se elige simplicidad ante la ausencia de ventaja observada de `age_tree` en esa tabla.
+  No se afirma equivalencia estadística, ahorro medido ni una reproducción independiente.
+  Faltan identidad de las ejecuciones y confirmación de las condiciones por Caro en #16.
+- Se actualizan acuerdos y guía para #16/#18 y el paquete de la API. El preprocesado se
+  ajustará dentro de cada ronda; la API reutilizará mediana y escalas del objeto guardado.
+  `age_tree` sigue implementado como alternativa. No se fija el umbral pendiente de #18.
+- David autoriza comentario en #68, commit, push y revisión de Caro sobre la misma PR abierta.
+  No se modifica #67, el código, datos, configuración remota ni el borrador local de #35.
+- Verificación local: `task check` completo correcto, **195 tests**, macOS arm64 con el
+  entorno existente sin reinstalar dependencias. CI del nuevo commit pendiente al escribir.
+
 ## 15/12/2026 · Elección explícita de age_tree para el modelado
 
 - David solicita registrar la elección de `age_tree` para evitar dudas al comenzar #16.
