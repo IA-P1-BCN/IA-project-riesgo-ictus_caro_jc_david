@@ -14,9 +14,9 @@ interfaz comprobada; las tareas ejecutadas se marcan debajo. El código futuro s
 
 ## 2. Carga de train y validación de entradas
 
-- [ ] 2.1 Añadir tests sintéticos primero en rojo para carga exclusiva de train, orden estable,
-  etiquetas binarias válidas y error ante identidad incompatible; implementar el cargador en
-  src/cross_validation.py hasta pasarlos, reutilizando load_split y catálogo numérico existente.
+- [ ] 2.1 Añadir tests sintéticos primero en rojo para identidad exacta de X/y recibidos por la
+  CV con load_groups(...)["train"], etiquetas binarias válidas y error de identidad incompatible;
+  implementar la llamada al cargador compartido, sin duplicarlo, hasta pasarlos.
 - [ ] 2.2 Probar no interferencia alterando predictores de validación/test sintéticos con
   identidad actualizada y sin cambiar pertenencias; exigir iguales entradas de CV y resultados.
   Documentar en docs/validacion-cruzada.md integridad del CSV frente a uso predictivo de reservas.
@@ -30,17 +30,20 @@ interfaz comprobada; las tareas ejecutadas se marcan debajo. El código futuro s
   y aprende su propia mediana/escala; implementar el bucle reutilizando las funciones del
   baseline y comprobar que la prueba detecta un preajuste de todo train.
 - [ ] 3.3 Probar cálculos independientes de media/std con ddof=0, cinco métricas por ronda y
-  frontera de umbral; implementar el resumen sin redondear antes de agregar y documentar
-  nombres, interpretación, configuración efectiva y límites en la guía.
+  umbral por defecto/personalizado, igualdad positiva y rechazo de valores inválidos antes
+  de fit; implementar parámetro y resumen sin redondeo previo y documentar configuración,
+  procedencia del umbral y límites, incluida la exclusión de los experimentos mínimos de MLflow.
 - [ ] 3.4 Simular falta de convergencia alcanzando fit y métricas no finitas en una ronda;
   verificar que no hay resumen parcial ni ceros inventados. Probar errores seguros y
   ausencia de mutaciones del DataFrame original con entradas sintéticas.
 
 ## 4. Comando, documentación y reproducibilidad
 
-- [ ] 4.1 Añadir CLI y task model:cv con desc/summary, enlace README y guía de verificación;
+- [ ] 4.1 Añadir CLI con --threshold y task model:cv con THRESHOLD opcional, desc/summary y
+  guía de verificación; sustituir en README la fila del plan por la guía sin añadir otra fila;
   ejecutar la CLI en fixtures sintéticos por subprocess y verificar salida, códigos de error,
-  rutas con espacios, ausencia de filas/probabilidades individuales y efectos documentados.
+  rutas con espacios, umbral efectivo en las cinco rondas, ausencia de filas/probabilidades
+  individuales y efectos documentados; task docs:check debe respetar README de 60 líneas.
 - [ ] 4.2 Ejecutar la guía real solo con CSV verificado y manifiesto compartido disponibles;
   registrar cinco resultados y resumen con revisión, hashes y versiones, sin pacientes ni
   modelos. Comprobar hashes y fechas de datos antes/después; si falta un recurso, registrar

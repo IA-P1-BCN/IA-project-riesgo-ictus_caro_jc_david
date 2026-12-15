@@ -4,6 +4,28 @@ Autor: David Lafuente (`davidlafuentem`), con asistencia de IA mediante OpenCode
 Registro breve de decisiones y evidencia; el estado del trabajo vive en las issues y el tablero.
 Las guías contienen los procedimientos: no se duplican aquí.
 
+## 15/12/2026 · Ajustes del plan #18 tras la revisión de Caro en #74
+
+- David autoriza reparar el plan a partir del comentario de Caro sobre `9e85491`:
+  [revisión](https://github.com/IA-P1-BCN/IA-project-riesgo-ictus_caro_jc_david/pull/74#issuecomment-7739081445).
+  Se acepta reutilizar load_groups(...)["train"] y probar identidad exacta de X/y con el
+  baseline, en lugar de mantener un cargador paralelo. Selección de filas no equivale a fit.
+- Umbral declarable por función/CLI/comando, predeterminado desde THRESHOLD (0,5), único
+  en las cinco rondas. No se optimiza en #18; valores de #17 se registran como otra
+  configuración y no convierten la CV en evaluación independiente de toda la selección.
+- Se aclara que esta CV no registra ejecuciones ni cuenta entre los cinco experimentos
+  mínimos: el registro es #27. Las cinco rondas tampoco son cinco experimentos independientes.
+- Tareas/documentación indican reemplazar la fila del README por la guía al implementar;
+  se corrige el formato de Migration Plan. El archivado del baseline sigue a cargo de Caro,
+  fuera de #18. Se conservan median, cinco rondas estratificadas y ajuste dentro de cada una.
+- Cambios solo en propuesta, diseño, especificación, tareas y registro. No se implementa
+  código ni se publica respuesta, commit o push con esta autorización. La PR sigue en
+  revisión, sin aprobación formal observada. `task check` completo correcto: **227 tests
+  existentes**, macOS arm64; OpenSpec estricto y `git diff --check` correctos. No son pruebas
+  de la CV futura ni CI de esta revisión local sin publicar.
+- Después de esos controles, David autoriza commit y push de los cinco documentos, comentario
+  de cambios en #74 y revisión de Caro. CI del nuevo commit pendiente al escribir; sin merge.
+
 ## 15/12/2026 · Publicación del plan #18 para revisión
 
 - David autoriza commit, push y PR del plan hacia main con revisión de Caro y comentario

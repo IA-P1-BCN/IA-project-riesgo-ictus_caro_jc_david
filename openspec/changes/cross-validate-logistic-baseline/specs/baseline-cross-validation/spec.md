@@ -24,6 +24,18 @@ configuración. La comprobación de integridad del CSV completo SHALL conservars
 - **WHEN** el CSV y el manifiesto no corresponden a la misma versión
 - **THEN** se rechaza la ejecución antes de ajustar o puntuar un clasificador
 
+### Requirement: Entrada idéntica a la reserva del baseline
+
+La CV SHALL recibir los mismos predictores y etiquetas de train que el baseline común,
+incluidos tipos, columnas y orden. SHALL NOT mantener una ruta alternativa de preparación.
+Preparar o seleccionar validación externa al cargar SHALL NOT implicar usarla en ajustes
+o métricas de CV.
+
+#### Scenario: Paridad de entrada
+- **WHEN** se ejecutan baseline y CV sobre el mismo CSV verificado y manifiesto
+- **THEN** los predictores y etiquetas de train recibidos por la CV son idénticos a los
+  del baseline, sin concatenar validación externa o test
+
 ### Requirement: Cinco rondas estratificadas reproducibles
 
 El sistema SHALL formar cinco grupos internos estratificados por stroke con mezcla y
@@ -51,14 +63,24 @@ transformarse sin reajuste. SHALL NOT prepararse todo train antes de separar las
 
 ### Requirement: Configuración común del baseline sin selección adicional
 
-La ejecución SHALL reutilizar la configuración común del baseline, con umbral fijo 0,5 y
-clase positiva stroke=1. La igualdad con el umbral SHALL clasificarse positiva.
+La ejecución SHALL reutilizar la configuración común del baseline y admitir un umbral
+declarado, 0,5 por defecto, igual en las cinco rondas. La clase positiva SHALL ser stroke=1
+y la igualdad con el umbral SHALL clasificarse positiva.
 SHALL NOT buscar hiperparámetros, seleccionar imputación o ajustar el umbral con los grupos
 de comprobación. La configuración usada SHALL declararse en la salida.
 
 #### Scenario: Frontera de clasificación
-- **WHEN** una probabilidad de stroke=1 coincide exactamente con 0,5
+- **WHEN** una probabilidad de stroke=1 coincide exactamente con el umbral declarado
 - **THEN** se cuenta como predicción positiva al calcular las métricas
+
+#### Scenario: Umbral suministrado expresamente
+- **WHEN** se ejecuta con umbral 0,75
+- **THEN** las cinco rondas aplican y declaran 0,75 sin optimizarlo; el resultado se
+  identifica como otra configuración, no como la referencia predeterminada de 0,5
+
+#### Scenario: Umbral inválido
+- **WHEN** el umbral es booleano, no finito o está fuera de 0 a 1
+- **THEN** la ejecución falla antes del primer ajuste sin producir un resumen
 
 ### Requirement: Resumen de las cinco métricas y su variación
 
