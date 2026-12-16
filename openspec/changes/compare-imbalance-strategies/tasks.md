@@ -19,7 +19,7 @@ Plan de #30 y #31. Tests con pacientes sintéticos y MLflow temporal; ninguno le
 
 ## 3. Regla de selección (#31)
 
-- [ ] 3.1 Mínimo de precisión definitivo justificado en `design.md`, con la evidencia de 2.1.
-- [ ] 3.2 Regla y modelo elegido en el `README.md`, antes de mirar el test.
-- [ ] 3.3 `MIN` deja de estar repetido en el `Taskfile.yml`; una sola fuente en `src/threshold.py`.
-- [ ] 3.4 Acuerdo «Regla de selección» marcado en `docs/agents/acuerdos.md`.
+- [x] 3.1 Mínimo de precisión definitivo justificado en `design.md`, con la evidencia de 2.1.
+- [x] 3.2 Regla y modelo elegido en el `README.md`, antes de mirar el test.
+- [x] 3.3 `MIN` deja de estar repetido en el `Taskfile.yml`; una sola fuente en `src/threshold.py`.
+- [x] 3.4 Acuerdo «Regla de selección» marcado en `docs/agents/acuerdos.md`.

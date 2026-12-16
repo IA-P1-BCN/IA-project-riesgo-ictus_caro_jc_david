@@ -18,7 +18,6 @@ import mlflow
 
 from src.baseline import (
     BMI_STRATEGY,
-    CLASS_WEIGHT,
     METRICS,
     build_baseline,
     fit_baseline,

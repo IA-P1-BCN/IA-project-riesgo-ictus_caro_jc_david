@@ -18,7 +18,7 @@ se actualiza aquí en una PR. Hasta que un ☐ esté marcado, no se empieza lo q
 
 - [ ] **Publicación EDA:** propuesta de 30 pacientes, sin agrupar y sin extremos de edad.
       Pendiente de acuerdo del equipo. [Criterio y coste](../eda.md).
-- [ ] **Regla de selección:** p. ej. «máximo recall con precisión ≥ X»; X = provisional 0.13 en #17 (validación, decisión educativa sin validez clínica); el definitivo lo fija #31
+- [x] **Regla de selección:** máximo recall con precisión >= 0.13 en validación; a igual recall, mayor precisión. X definitivo en #31: entre 0.10 y 0.15 el modelo elegido no cambia. Decisión educativa, sin validez clínica. En el [README](../../README.md)
 - [ ] **MLflow:** nombres de ejecución y etiquetas `author` y `model`; métricas fijas de ml-rules.md → implementado en #27 (`task model:train`); falta confirmar
 - [ ] **Evidencia de los ≥5 experimentos:** propuesta en #27: `task mlflow:export` versiona
       `reports/experimentos.csv` (sin pacientes); `mlflow.db` sigue local. Falta confirmar

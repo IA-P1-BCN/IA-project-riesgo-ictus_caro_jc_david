@@ -31,3 +31,31 @@ durante el ajuste y todo el trabajo lo hace el umbral elegido en validación.
 
 Tres estrategias por modelo (`logreg` y `red`), seis ejecuciones, todas con la misma partición,
 la misma semilla y la misma regla de umbral. La diferencia entre ellas es la única variable.
+
+## Mínimo de precisión definitivo y modelo final (#31)
+
+El acuerdo de #17 dejó el mínimo en 0.13 «provisional, el definitivo lo fija #31». Medido sobre
+el modelo elegido, en validación:
+
+| Mínimo exigido | Umbral | recall | precision | Detecta | Falsos positivos |
+|---|---|---|---|---|---|
+| 0.10 a 0.15 | 0.5137 | 0.9000 | 0.1520 | 45/50 | 251 |
+| 0.16 | 0.6177 | 0.6800 | 0.1635 | 34/50 | 174 |
+| 0.18 | 0.6904 | 0.5400 | 0.1812 | 27/50 | 122 |
+| 0.20 | 0.7559 | 0.3800 | 0.2184 | 19/50 | 68 |
+
+**Se confirma 0.13.** No porque sea especial, sino porque la decisión es insensible a él: todo el
+tramo de 0.10 a 0.15 lleva al mismo umbral y al mismo modelo. El mínimo solo empieza a morder en
+0.16, donde comprar 1,2 puntos de precisión cuesta 11 pacientes sin detectar. Confirmar el valor
+ya acordado mantiene además comparables las 43 ejecuciones ya publicadas.
+
+**Modelo final: `red-optuna`.** Aplicando la regla a las 43 ejecuciones gana con 45 de 50 y la
+mayor precisión del grupo que llega a ese recall (0.1520 frente a 0.1475 de `red-base`). Se
+reprodujo en Windows desde los hiperparámetros publicados y da las cinco métricas idénticas,
+umbral incluido, así que la elección no depende de la máquina que la entrenó.
+
+**Lo que la regla no dice, y conviene recordar en el informe:** 45 de 50 cuesta marcar 296 de los
+1.022 pacientes de validación, 251 de ellos sanos. Es la consecuencia de priorizar el recall con
+un 5 % de positivos, y es una decisión educativa: no acredita validez clínica. La ventaja sobre
+`red-base` son unos 9 falsos positivos menos, elegida entre 30 configuraciones y 43 ejecuciones
+con 50 positivos: optimista por construcción. El test (#32) dirá cuánto se sostiene.

@@ -2,7 +2,9 @@
 
 La regla la acordó el equipo el 15/12/2026: máximo recall de la clase positiva entre los
 umbrales cuya precisión alcance un mínimo declarado y, entre empates, mayor precisión.
-El mínimo vigente es provisional; su valor definitivo se decide en #31.
+El mínimo quedó fijado en #31: 0.13, el mismo valor provisional de #17. La medida que lo
+respalda está en docs/experimentos.md; con el modelo elegido, cualquier mínimo entre 0.10 y
+0.15 lleva al mismo umbral, así que la decisión no depende de acertar la cifra exacta.
 
 No elige nada mirando el grupo de test, no escribe archivos y no cambia `THRESHOLD`: el
 umbral elegido se suministra de forma explícita a quien lo quiera aplicar.
@@ -30,7 +32,7 @@ from src.baseline import (
     positive_probabilities,
 )
 
-# Acuerdo del equipo del 15/12/2026, provisional: el valor definitivo es #31.
+# Acuerdo del equipo del 15/12/2026, fijado como definitivo en #31 con la medida de #30.
 # Decisión educativa medida en validación; no acredita validez clínica.
 MIN_PRECISION = 0.13
 PRECISION_GRID = (0.10, 0.12, 0.13, 0.14, 0.15)
