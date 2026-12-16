@@ -103,9 +103,10 @@ probabilidad de `stroke=1` SHALL obtenerse con la función común que publica
 ### Requirement: Umbral propio de la versión e inmutable en inferencia
 
 El sistema SHALL guardar en la configuración el umbral que esa versión aplica y SHALL asignar
-la clase positiva cuando la probabilidad de `stroke=1` alcanza ese umbral. SHALL NOT aceptar
-un umbral enviado en la consulta ni editable desde un formulario. El umbral SHALL NOT elegirse
-ni ajustarse con el test.
+la clase positiva cuando la probabilidad de `stroke=1` alcanza ese umbral. Un umbral enviado
+en la consulta SHALL ignorarse, y la respuesta SHALL informar del umbral realmente aplicado;
+SHALL NOT descartarse en silencio ni quedar editable desde un formulario. El umbral SHALL NOT
+elegirse ni ajustarse con el test.
 
 #### Scenario: Umbral aplicado desde el paquete
 - **WHEN** la probabilidad estimada es igual al umbral de la versión
@@ -113,7 +114,8 @@ ni ajustarse con el test.
 
 #### Scenario: Umbral propuesto por el cliente
 - **WHEN** la consulta incluye su propio umbral
-- **THEN** no se aplica y la respuesta mantiene el umbral de la versión cargada
+- **THEN** no se aplica, la respuesta informa del umbral de la versión cargada y quien
+  consulta puede ver que el suyo no se usó, en vez de creer que se respetó
 
 ### Requirement: Compatibilidad comprobada al cargar el paquete
 
