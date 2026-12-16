@@ -31,14 +31,15 @@ sobrescribirlas.
 
 La configuración SHALL declarar versión, fecha, tipo de modelo, umbral y su procedencia, las
 métricas que esa procedencia obtuvo, nombres de las columnas de entrada del modelo, estrategia
-de IMC, semilla, versión del manifiesto de partición, versiones de las librerías y **el commit
-del código que escribió el paquete**. Las métricas SHALL ser las cinco fijas que publica `baseline-training` y SHALL NOT
+de IMC, semilla, **la identidad del manifiesto de partición** (hash del CSV y su
+configuración, no la versión de esquema), versiones de las librerías y el commit que lo
+escribió. Las métricas SHALL ser las cinco fijas que publica `baseline-training` y SHALL NOT
 proceder del grupo de test.
 
 #### Scenario: Versión auditable después
 - **WHEN** se inspecciona la configuración de un paquete escrito hace semanas
-- **THEN** puede saberse con qué datos, semilla y umbral se obtuvo, y qué métricas alcanzó,
-  sin abrir el modelo ni volver a entrenar
+- **THEN** puede saberse con qué datos, con qué partición exacta, semilla y umbral se obtuvo,
+  y qué métricas alcanzó, sin abrir el modelo ni volver a entrenar
 
 #### Scenario: Métricas de un grupo reservado
 - **WHEN** las métricas declaradas proceden del grupo de test

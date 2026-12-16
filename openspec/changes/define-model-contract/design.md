@@ -115,8 +115,12 @@ los nombres de columnas no lo detecta ninguna de las comprobaciones anteriores, 
 configuración registra también el commit que escribió el paquete. Ese contraste es deliberado:
 las librerías, que cambian cada meses, se exigen iguales; el código propio, que cambia a
 diario, solo se avisa. Exigirlo igual dejaría ilegible cada paquete al commit siguiente. Queda
-dicho que la garantía es más débil ahí, en vez de dar por cubierto lo que no lo está. El manifiesto de partición queda registrado para poder demostrar que el
-preprocesado se ajustó solo con train.
+dicho que la garantía es más débil ahí, en vez de dar por cubierto lo que no lo está.
+
+Del manifiesto de partición se registra su **identidad** —el hash del CSV y su configuración—,
+no su `schema_version`: ese número identifica el formato del fichero, así que dos particiones
+generadas con semillas distintas serían ambas «versión 1» e indistinguibles. Con la identidad
+sí puede demostrarse que el preprocesado se ajustó con el train de esa partición y no de otra.
 
 ### 7. Las versiones se comparan exactas, y el remedio es regenerar
 

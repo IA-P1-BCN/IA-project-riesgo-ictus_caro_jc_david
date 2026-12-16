@@ -46,6 +46,9 @@ Ninguna. Se consumen tal cual dos capacidades y no se altera ninguna:
 - `baseline-training` (#16, #17): la probabilidad de `stroke=1` se obtiene con su función
   común publicada, no con un despacho propio por tipo de modelo. Es una dependencia de
   código, no solo documental: cambiar esa firma rompería el paquete.
+- `dataset-partition` (#14): el paquete registra la identidad del manifiesto —hash del CSV y
+  configuración— para poder demostrar con qué partición se entrenó. No lo regenera ni lo
+  modifica. Esta capacidad tampoco está publicada todavía.
 
 ## Impact
 
@@ -61,11 +64,12 @@ Ninguna. Se consumen tal cual dos capacidades y no se altera ninguna:
   formato se decide aquí. **La casilla no se marca con esta propuesta**: la marca la tarea 4.2
   al implementar en #27, cuando el paquete exista de verdad. «Esquema de la API» queda para
   #35, que es su contrato.
-- **Dependencia no resuelta:** este contrato cita los predictores de `patient-preprocessing`,
-  que hoy **no está publicada** en `openspec/specs/`: sigue siendo la propuesta
-  `define-preprocessing-contract` de @davidlafuentem, mergeada pero sin archivar. Mientras no
-  se archive, `model-package` se apoya en una capacidad que la fuente de verdad no contiene.
-  No bloquea escribir esta propuesta, pero sí conviene archivarla antes que esta.
+- **Dependencias no resueltas:** de las tres capacidades que este contrato consume, solo
+  `baseline-training` está publicada en `openspec/specs/`. `patient-preprocessing` y
+  `dataset-partition` siguen siendo propuestas de @davidlafuentem (`define-preprocessing-contract`
+  y `reserve-stratified-test`), mergeadas pero sin archivar, así que `model-package` se apoya
+  en dos capacidades que la fuente de verdad aún no contiene. No bloquea escribir esta
+  propuesta, pero conviene archivarlas antes que esta.
 - Relación con #17: aquella eligió el umbral del baseline sobre validación y publicó la regla
   en `baseline-training`; esta fija **dónde se guarda** el umbral que se elija, sea el del
   baseline o el de la red. El valor provisional de hoy puede cambiar en #31 sin tocar este
