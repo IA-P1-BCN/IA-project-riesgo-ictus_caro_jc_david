@@ -14,7 +14,9 @@ el empaquetado, los hashes y MLflow para #27.
 Desde entonces han entrado el baseline (#69), la elección del umbral (#76) y su archivado
 (#77), así que `openspec/specs/baseline-training/` ya publica cómo se elige un umbral y que
 0.5 sigue siendo el valor por omisión. Este contrato se escribe encima de eso: el paquete
-guarda el umbral **elegido**, no el predeterminado.
+guarda el umbral que aplica **junto a su procedencia**, que distingue el elegido en validación
+del 0.5 declarado por omisión. Empaquetar el predeterminado es legítimo mientras el paquete
+diga que lo es; lo que no cabe es servirlo como si fuera un umbral ajustado.
 
 Este contrato recoge la propuesta de coordinación de David del 15/12 sobre preprocesado
 compartido, entrega conjunta, carga única, respuesta y fallos seguros. Los puntos de su
@@ -22,8 +24,9 @@ mensaje que ya eran contrato de #12 no se renegocian aquí. Es propuesta para re
 David (quien la consume) y co-revisión de Juan Carlos.
 
 Una mitad sí llega pre-acordada: el 15/12 el equipo decidió que **el umbral elegido vive
-dentro del paquete versionado**, y #17 lo dejó anotado en `acuerdos.md` sin marcar la casilla
-a la espera de esta propuesta. El formato del paquete, en cambio, se decide aquí y no está
+dentro del paquete versionado**, y #17 lo dejó anotado en `acuerdos.md` sin marcar la casilla.
+Esta propuesta tampoco la marca: la casilla espera a que #27 implemente el paquete, porque
+acordar un formato no es tener un artefacto. El formato, en cambio, se decide aquí y no está
 pre-acordado.
 
 ## Goals / Non-Goals

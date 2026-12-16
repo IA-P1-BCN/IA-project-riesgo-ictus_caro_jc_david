@@ -22,9 +22,11 @@ modelo final (#24) para que la API no cambie cuando se elija.
 - Acordar **una sola función de inferencia** compartida: carga una vez, transforma sin
   reajustar y no elige modelo por su cuenta.
 - Fijar el umbral como parte inmutable de la versión del modelo, no un parámetro de la
-  petición, **aplicando el pre-acuerdo del equipo del 15/12**: el umbral elegido vive dentro
-  del paquete versionado. El paquete guarda el umbral *elegido* según `baseline-training`, no
-  el 0.5 por omisión, que ese contrato conserva para comparar entre modelos.
+  petición, **aplicando el pre-acuerdo del equipo del 15/12**: el umbral que se aplica vive
+  dentro del paquete versionado, junto a **su procedencia**. Esa procedencia distingue el
+  umbral elegido en validación según `baseline-training` del 0.5 declarado por omisión, que
+  ese contrato conserva para comparar modelos entre sí. Empaquetar el segundo sigue siendo
+  legítimo; empaquetarlo sin decir que lo es, no.
 - Exigir comprobación de compatibilidad al cargar y fallo explícito: nunca una predicción
   inventada, nunca datos médicos en mensajes ni en logs.
 
@@ -48,7 +50,8 @@ Ninguna. Se consumen tal cual dos capacidades y no se altera ninguna:
 ## Impact
 
 - Implementación posterior en **#27** (`src/train.py` escribe el paquete) y en la función
-  común de inferencia en `src/`. Dependencias ya en el lockfile; TensorFlow solo si el
+  común de inferencia en `src/`. Sin dependencias nuevas: TensorFlow ya está declarado en
+  `pyproject.toml` y fijado en el lockfile, y solo se carga en tiempo de ejecución si el
   modelo final es la red.
 - Consumidores: API (#35/#36/#37) y evaluación en test (#32) de David; despliegue (#42/#43)
   y Docker (#38/#39) propios. La API programa contra la firma acordada aquí, sin esperar
@@ -71,4 +74,5 @@ Ninguna. Se consumen tal cual dos capacidades y no se altera ninguna:
   y su registro en MLflow (#28-#30), la comparación de imputaciones de IMC, la evaluación en
   test, las rutas y el esquema JSON de la API, la base de datos y el despliegue.
 - Fijar el contrato no acredita rendimiento del modelo ni validez clínica, y no autoriza a
-  mirar el test. #19 no se cierra con estos documentos: faltan implementación y archivado.
+  mirar el test. #19 no se cierra con estos documentos: además de la implementación (#27) y el archivado de
+  esta propuesta, la historia espera a sus otras tres tareas (#21, #22 y #23).

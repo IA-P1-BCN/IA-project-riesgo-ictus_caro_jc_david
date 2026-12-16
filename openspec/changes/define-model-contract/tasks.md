@@ -23,10 +23,12 @@ sintéticos primero: fallo esperado, código, verde. Ningún test usa el CSV rea
   preprocesado restaurado y contra las entradas que espera el modelo. Probar: paquete
   correcto, nombres distintos con las mismas 22 columnas, pieza ausente y `config.json`
   incompleto. El error nombra la discrepancia y no deja un paquete a medio validar.
-- [ ] 2.1bis Comprobar el umbral al cargar: finito, entre 0 y 1, con grupo y regla
-  declarados, y rechazar el que diga haberse elegido con el grupo de test. Probar los cuatro
-  rechazos y que un umbral ausente **no** se sustituye por el 0.5 del entrenamiento: la carga
-  falla en vez de servir con otro punto de corte.
+- [ ] 2.1bis Comprobar el umbral al cargar: finito, entre 0 y 1, y con procedencia
+  declarada, sea «validación» con su grupo y su regla o «declarado por omisión». Probar los
+  cinco rechazos —umbral ausente, no finito, fuera de 0 a 1, sin procedencia y con procedencia
+  `test`— y que un umbral ausente **no** se sustituye por el 0.5 del entrenamiento: la carga
+  falla en vez de servir con otro punto de corte. Probar también que un paquete con el 0.5
+  declarado por omisión **sí** carga: el contrato lo admite si lo dice.
 - [ ] 2.2 Comprobar versiones de librerías registradas frente al entorno y leer la ruta de
   `MODEL_PACKAGE_DIR`. Probar que una ruta recibida como argumento de consulta no se usa,
   que no se busca el paquete más reciente y añadir la variable a `.env.example`.
@@ -63,5 +65,8 @@ sintéticos primero: fallo esperado, código, verde. Ningún test usa el CSV rea
   la regla del equipo; el definitivo llega de #31 y los experimentos de #28-#30. Esta
   implementación no los adelanta ni autoriza a mirar el test.
 - Commit, push, PR, solicitudes de revisión y cierre de issues requieren autorización expresa.
-- Tras el merge, archivar con `task spec:archive ID=define-model-contract` en una PR pequeña.
-  #20 no se cierra hasta que la propuesta esté archivada.
+- Tras el merge, archivar en una PR pequeña. `task spec:archive ID=define-model-contract`
+  **falla hoy**: pide confirmación por teclado y la tarea no pasa `--yes`, así que sale 1. Pasó
+  igual al archivar #16 (PR #75) y #17 (PR #77), donde se resolvió con
+  `npx -y @fission-ai/openspec@2.3.0 archive <id> --yes`. Es deuda ajena a esta propuesta y
+  tiene que acabar en su propia issue. #20 no se cierra hasta que la propuesta esté archivada.
