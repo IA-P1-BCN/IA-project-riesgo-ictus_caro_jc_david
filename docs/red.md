@@ -43,9 +43,9 @@ Hay **sobreajuste a partir de la época 21**: la pérdida de entrenamiento sigue
 | Modelo | Umbral | recall | precision | f1 | roc_auc | threshold | detecta |
 |---|---|---|---|---|---|---|---|
 | Regresión logística | 0.5 por omisión | 0.7800 | 0.1408 | 0.2385 | 0.8418 | 0.5 | 39/50 |
-| Regresión logística | regla #17 (precisión ≥ 0.13) | 0.8800 | 0.1366 | 0.2366 | 0.8418 | 0.4268687 | 44/50 |
+| Regresión logística | regla #17 (precisión >= 0.13) | 0.8800 | 0.1366 | 0.2366 | 0.8418 | 0.4268687 | 44/50 |
 | Red densa | 0.5 por omisión | 0.9000 | 0.1442 | 0.2486 | 0.8376 | 0.5 | 45/50 |
-| Red densa | regla #17 (precisión ≥ 0.13) | 0.9000 | 0.1475 | 0.2535 | 0.8376 | 0.5181 | 45/50 |
+| Red densa | regla #17 (precisión >= 0.13) | 0.9000 | 0.1475 | 0.2535 | 0.8376 | 0.5181 | 45/50 |
 
 **Conclusión.** Con la misma regla de umbral, la red detecta un paciente más (45 frente a 44
 de 50) con algo más de precisión, pero ordena igual que el baseline (AUC 0.838 frente a

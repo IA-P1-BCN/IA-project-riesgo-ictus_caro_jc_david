@@ -3,7 +3,7 @@
 Los dos modelos se entrenan con el mismo grupo `train`, se miden con la misma función
 (`compute_metrics`) sobre el mismo grupo `validation` y se comparan dos veces: con el umbral
 por omisión (0.5) y con el umbral que cada uno obtiene al aplicar la regla de #17 (máximo
-recall con precisión ≥ 0.13). El grupo de test no interviene.
+recall con precisión >= 0.13). El grupo de test no interviene.
 """
 
 import argparse
@@ -11,7 +11,6 @@ import sys
 from pathlib import Path
 
 from src.baseline import (
-    BMI_STRATEGY,
     METRICS,
     THRESHOLD,
     build_baseline,
@@ -37,7 +36,7 @@ def compare_models(
     groups = load_groups(csv_path, manifest_path)
     features, labels = groups["validation"]
     models = {
-        MODELS[0]: fit_baseline(build_baseline(bmi_strategy=BMI_STRATEGY), *groups["train"]),
+        MODELS[0]: fit_baseline(build_baseline(bmi_strategy=config.bmi_strategy), *groups["train"]),
         MODELS[1]: fit_network(*groups["train"], *groups["validation"], config=config),
     }
     rows = []
@@ -46,7 +45,7 @@ def compare_models(
         chosen = choose_threshold(labels, probabilities, min_precision=min_precision)
         for rule, threshold in (
             ("0.5 por omisión", THRESHOLD),
-            (f"regla #17 (precisión ≥ {min_precision})", chosen["published_threshold"]),
+            (f"regla #17 (precisión >= {min_precision})", chosen["published_threshold"]),
         ):
             metrics = compute_metrics(labels, probabilities, threshold=threshold)
             detected = round(metrics["recall"] * int(labels.sum()))
