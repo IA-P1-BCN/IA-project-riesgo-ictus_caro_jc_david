@@ -79,7 +79,20 @@ métricas fijas de `ml-rules.md`). Aquí solo se fija dónde vive y que es inmut
 otra decisión clínica sin registro. La respuesta informa del umbral aplicado para que una
 captura de pantalla sea reproducible.
 
-### 5. La compatibilidad se comprueba con nombres, no con el número de columnas
+### 5. El umbral se comprueba al cargar, no al primer paciente
+
+Si el umbral es lo que este contrato pone dentro del paquete, es también lo que hay que
+verificar al sacarlo. Sin esta comprobación, un paquete con el umbral ausente, fuera de rango
+o con el 0.5 sin ajustar cargaría sin protestar y la API serviría pacientes con un punto de
+corte distinto del acordado. Por eso la carga exige además **la procedencia**: con qué grupo y
+con qué regla se eligió. Un umbral sin criterio no se puede auditar, y `baseline-training`
+admite tanto el 0.5 declarado como uno elegido: solo la procedencia los distingue.
+
+Y por eso un umbral inválido **no se sustituye** por el predeterminado del entrenamiento:
+responder con 0.5 cuando se esperaba uno ajustado no es un respaldo, es otra decisión clínica
+sin que nadie la haya tomado.
+
+### 6. La compatibilidad se comprueba con nombres, no con el número de columnas
 
 Al cargar se comparan los nombres de `config.json` con `get_feature_names_out()` del
 preprocesado restaurado y con el número de entradas que espera el modelo; además se comparan
@@ -87,6 +100,16 @@ las versiones de scikit-learn, NumPy y, si procede, TensorFlow. Dos catálogos d
 dar 22 columnas igualmente, y pickle no garantiza compatibilidad entre versiones: por eso el
 fallo es en la carga. El manifiesto de partición queda registrado para poder demostrar que el
 preprocesado se ajustó solo con train.
+
+### 7. Las versiones se comparan exactas, y el remedio es regenerar
+
+«Coinciden» se interpreta como igualdad exacta, incluido el último número. Es la opción cara:
+cualquier `uv lock` deja ilegibles los paquetes anteriores. Se elige igual porque restaurar un
+objeto serializado bajo otra versión de scikit-learn o Keras puede cambiar predicciones en
+silencio, y aquí el fallo ruidoso es preferible. El coste es asumible en este proyecto: el
+baseline se reentrena en segundos y #27 reescribe el paquete, así que el remedio es regenerar,
+no relajar la comprobación. Si el equipo prefiere avisar en lugar de fallar, es una decisión
+suya y cambia este párrafo y su escenario.
 
 ## Risks / Trade-offs
 

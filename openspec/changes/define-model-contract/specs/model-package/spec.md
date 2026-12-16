@@ -14,8 +14,9 @@ Autor: Carolay Vasquez (`carovasq`), con asistencia de IA mediante Claude Code.
 
 El sistema SHALL entregar el modelo como un paquete identificado por una versión, que
 contiene el modelo entrenado, el objeto de preprocesado ya ajustado y una configuración con
-umbral, tipo de modelo, nombres de las columnas de entrada del modelo, estrategia de IMC,
-semilla, versión del manifiesto de partición y versiones de las librerías usadas al entrenar.
+umbral **y su procedencia** (grupo con el que se eligió y regla aplicada), tipo de modelo,
+nombres de las columnas de entrada del modelo, estrategia de IMC, semilla, versión del
+manifiesto de partición y versiones de las librerías usadas al entrenar.
 SHALL excluir registros de pacientes del paquete. SHALL conservar las versiones anteriores
 sin sobrescribirlas.
 
@@ -91,9 +92,9 @@ El umbral SHALL NOT elegirse ni ajustarse con el test.
 
 El sistema SHALL comprobar al cargar que los nombres de columnas declarados en la
 configuración coinciden con los que produce el preprocesado restaurado y con los que espera
-el modelo, y que las versiones de librerías registradas coinciden con las del entorno.
-SHALL fallar en la carga, no en la primera consulta, cuando algo no coincida, indicando la
-discrepancia. Contar 22 columnas SHALL NOT bastar como comprobación.
+el modelo, y que las versiones de librerías registradas coinciden **exactamente** con las del
+entorno. SHALL fallar en la carga, no en la primera consulta, cuando algo no coincida,
+indicando la discrepancia. Contar 22 columnas SHALL NOT bastar como comprobación.
 
 #### Scenario: Preprocesado de otra versión del contrato
 - **WHEN** el preprocesado restaurado produce nombres distintos de los declarados
@@ -101,8 +102,34 @@ discrepancia. Contar 22 columnas SHALL NOT bastar como comprobación.
   sin atender consultas con un paquete a medio validar
 
 #### Scenario: Entorno con otras versiones de librerías
-- **WHEN** las versiones del entorno no coinciden con las registradas al entrenar
-- **THEN** la carga falla indicándolo, sin dar por buena la restauración
+- **WHEN** cualquier versión registrada al entrenar difiere de la del entorno, aunque sea en
+  el último número
+- **THEN** la carga falla indicándolo, sin dar por buena la restauración, y la salida nombra
+  el remedio: volver a escribir el paquete con el entorno actual
+
+### Requirement: Umbral comprobado al cargar, no al primer paciente
+
+El sistema SHALL comprobar al cargar que la configuración declara un umbral finito entre 0 y
+1 y que registra su procedencia. Declarar el umbral por omisión, sin mirar datos, SHALL ser
+una procedencia válida: empaquetar un modelo sin ajustar el umbral sigue siendo legítimo para
+comparar. SHALL fallar en la carga cuando la procedencia falte, cuando el umbral no sea
+interpretable como probabilidad o cuando declare haberse elegido con el grupo de test.
+SHALL NOT sustituir un umbral ausente o inválido por el valor por omisión del entrenamiento:
+servir con 0.5 cuando se esperaba un umbral ajustado es una predicción distinta de la
+acordada, no un valor de respaldo.
+
+#### Scenario: Umbral ausente o fuera de rango
+- **WHEN** la configuración no trae umbral, o trae un valor no finito o fuera de 0 a 1
+- **THEN** la carga falla nombrando el campo y el proceso queda sin modelo disponible
+
+#### Scenario: Umbral sin su procedencia
+- **WHEN** el umbral no declara ni el grupo ni la regla con que se eligió, ni que se declaró
+  por omisión
+- **THEN** la carga falla: un umbral sin criterio no puede auditarse después
+
+#### Scenario: Umbral elegido con el grupo reservado
+- **WHEN** la configuración declara que el umbral se eligió mirando el grupo `test`
+- **THEN** la carga falla y el paquete se rechaza, aunque el valor esté en rango
 
 ### Requirement: Salida con clase, probabilidad y advertencias
 

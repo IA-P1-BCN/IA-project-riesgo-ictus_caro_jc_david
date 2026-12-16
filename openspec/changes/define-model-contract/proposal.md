@@ -48,10 +48,16 @@ catálogo, orden de salida ni estrategias de IMC, y no regenera la reserva de #1
 - Consumidores: API (#35/#36/#37) y evaluación en test (#32) de David; despliegue (#42/#43)
   y Docker (#38/#39) propios. La API programa contra la firma acordada aquí, sin esperar
   al modelo final.
-- Acuerdos que cierra en `docs/agents/acuerdos.md`: «Artefacto del modelo» (formato y dónde
-  vive el umbral). La segunda mitad ya está pre-acordada desde el 15/12 y anotada por #17;
-  esta propuesta la convierte en contrato y marca la casilla. «Esquema de la API» queda para
+- Acuerdo que decide en `docs/agents/acuerdos.md`: «Artefacto del modelo» (formato y dónde
+  vive el umbral). La segunda mitad llega pre-acordada desde el 15/12 y anotada por #17; el
+  formato se decide aquí. **La casilla no se marca con esta propuesta**: la marca la tarea 4.2
+  al implementar en #27, cuando el paquete exista de verdad. «Esquema de la API» queda para
   #35, que es su contrato.
+- **Dependencia no resuelta:** este contrato cita los predictores de `patient-preprocessing`,
+  que hoy **no está publicada** en `openspec/specs/`: sigue siendo la propuesta
+  `define-preprocessing-contract` de @davidlafuentem, mergeada pero sin archivar. Mientras no
+  se archive, `model-package` se apoya en una capacidad que la fuente de verdad no contiene.
+  No bloquea escribir esta propuesta, pero sí conviene archivarla antes que esta.
 - Relación con #17: aquella eligió el umbral del baseline sobre validación y publicó la regla
   en `baseline-training`; esta fija **dónde se guarda** el umbral que se elija, sea el del
   baseline o el de la red. El valor provisional de hoy puede cambiar en #31 sin tocar este

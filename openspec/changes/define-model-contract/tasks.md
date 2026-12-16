@@ -8,10 +8,11 @@ sintéticos primero: fallo esperado, código, verde. Ningún test usa el CSV rea
 
 ## 1. Escritura del paquete
 
-- [ ] 1.1 Escribir `config.json` con versión, fecha, tipo, umbral, nombres de columnas,
-  estrategia de IMC, semilla, versión del manifiesto y versiones de librerías. Probar que
-  los nombres salen de `get_feature_names_out()` y no de una lista copiada, que no hay
-  valores de pacientes y que una versión nueva no sobrescribe la anterior.
+- [ ] 1.1 Escribir `config.json` con versión, fecha, tipo, umbral **y su procedencia**
+  (grupo y regla, o «declarado por omisión»), nombres de columnas, estrategia de IMC, semilla,
+  versión del manifiesto y versiones de librerías. Probar que los nombres salen de
+  `get_feature_names_out()` y no de una lista copiada, que no hay valores de pacientes, que la
+  procedencia queda escrita y que una versión nueva no sobrescribe la anterior.
 - [ ] 1.2 Guardar preprocesado y modelo según el tipo (`preprocessor.pkl` y `model.pkl` o
   `model.keras`). Probar ida y vuelta de ambos tipos con un modelo sintético diminuto y que
   el estado restaurado transforma igual que el original.
@@ -22,6 +23,10 @@ sintéticos primero: fallo esperado, código, verde. Ningún test usa el CSV rea
   preprocesado restaurado y contra las entradas que espera el modelo. Probar: paquete
   correcto, nombres distintos con las mismas 22 columnas, pieza ausente y `config.json`
   incompleto. El error nombra la discrepancia y no deja un paquete a medio validar.
+- [ ] 2.1bis Comprobar el umbral al cargar: finito, entre 0 y 1, con grupo y regla
+  declarados, y rechazar el que diga haberse elegido con el grupo de test. Probar los cuatro
+  rechazos y que un umbral ausente **no** se sustituye por el 0.5 del entrenamiento: la carga
+  falla en vez de servir con otro punto de corte.
 - [ ] 2.2 Comprobar versiones de librerías registradas frente al entorno y leer la ruta de
   `MODEL_PACKAGE_DIR`. Probar que una ruta recibida como argumento de consulta no se usa,
   que no se busca el paquete más reciente y añadir la variable a `.env.example`.
