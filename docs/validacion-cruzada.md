@@ -6,7 +6,7 @@ Autor: David Lafuente (`davidlafuentem`), con asistencia de IA mediante OpenCode
 
 Evalúa cinco entrenamientos del mismo baseline para observar la variación de sus métricas
 dentro de train. No elige modelos, hiperparámetros, imputación o umbral. Contrato:
-[propuesta OpenSpec](../openspec/changes/cross-validate-logistic-baseline/proposal.md).
+[spec OpenSpec](../openspec/specs/baseline-cross-validation/spec.md).
 
 La fuente de datos es exactamente `src.baseline.load_groups(...)["train"]`, con las mismas
 filas, columnas, tipos y orden que el baseline. Ese cargador lee el CSV completo, comprueba

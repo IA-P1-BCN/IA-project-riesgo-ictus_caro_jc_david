@@ -188,11 +188,13 @@ tasks:
     summary: |
       Pasa los deltas de openspec/changes/<ID>/ a openspec/specs/ y mueve la propuesta
       a openspec/changes/archive/. Se hace tras el merge, en una PR pequeña.
+      Confirma los cambios de spec sin preguntar (--yes): sin eso la orden falla
+      cuando no hay terminal interactiva, como en CI o desde un agente.
       Ejemplo: task spec:archive ID=add-keras-model
     requires:
       vars: [ID]
     cmds:
-      - '{{.OPENSPEC}} archive {{shellQuote .ID}}'
+      - '{{.OPENSPEC}} archive {{shellQuote .ID}} --yes'
 
   commit:check:
     desc: 'Comprueba un mensaje de commit (MSG="feat(api): ...")'
