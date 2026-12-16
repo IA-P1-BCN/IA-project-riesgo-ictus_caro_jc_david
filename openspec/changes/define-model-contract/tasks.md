@@ -25,7 +25,8 @@ sintéticos primero: fallo esperado, código, verde. Ningún test usa el CSV rea
   preprocesado restaurado y contra las entradas que espera el modelo, y de la estrategia de IMC
   declarada contra `bmi_strategy` del preprocesado restaurado. Probar: paquete correcto,
   nombres distintos con las mismas 22 columnas, estrategia declarada que no es la ajustada,
-  pieza ausente y `config.json` incompleto. El error nombra la discrepancia y no deja un paquete a medio validar.
+  pieza ausente y `config.json` incompleto. El error nombra la discrepancia y no deja un
+  paquete a medio validar.
 - [ ] 2.1bis Comprobar el umbral al cargar: finito, entre 0 y 1, y con procedencia
   declarada, sea «validación» con su grupo y su regla o «declarado por omisión». Probar los
   cinco rechazos —umbral ausente, no finito, fuera de 0 a 1, sin procedencia y con procedencia

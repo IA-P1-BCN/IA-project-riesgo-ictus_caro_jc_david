@@ -84,8 +84,8 @@ Clase positiva con `probabilidad >= umbral`. El valor del baseline ya se eligió
 validación en #17, con la regla «máximo recall con precisión ≥ X» acordada por el equipo el
 15/12, y su valor definitivo lo fija #31; se registra en MLflow (`threshold` es una de las
 métricas fijas de `ml-rules.md`). Aquí solo se fija dónde vive y que es inmutable: un formulario
-que deje moverlo convierte cada consulta en otra decisión clínica sin registro. La respuesta informa del umbral aplicado para que una
-captura de pantalla sea reproducible.
+que deje moverlo convierte cada consulta en otra decisión clínica sin registro. La respuesta
+informa del umbral aplicado para que una captura de pantalla sea reproducible.
 
 ### 5. El umbral se comprueba al cargar, no al primer paciente
 

@@ -7,14 +7,16 @@ Autor: Carolay Vasquez (`carovasq`), con asistencia de IA mediante Claude Code.
 El preprocesado común ya tiene contrato (#12) e implementación integrada (#13), y el umbral
 del baseline ya se elige con una regla publicada (#17), pero nadie ha fijado qué entrega el
 modelado a la API: con qué se carga el modelo, dónde vive ese umbral elegido y qué devuelve
-una consulta. Sin ese contrato, #35/#36 tendrían que adivinarlo y #27 podría
-empaquetar algo que la API no puede consumir. El contrato debe cerrarse antes de elegir el
+una consulta. Sin ese contrato, #35/#36 tendrían que adivinarlo y #27 podría empaquetar algo
+que la API no puede consumir. El contrato debe cerrarse antes de elegir el
 modelo final (#24) para que la API no cambie cuando se elija.
 
 ## What Changes
 
-- Definir un **paquete versionado** con modelo, preprocesado ajustado y configuración
-  (umbral, nombres de entrada, versiones y procedencia), sin registros de pacientes.
+- Definir un **paquete versionado** con modelo, preprocesado ajustado y una configuración que
+  declara su procedencia completa: umbral y de dónde salió, métricas, nombres de entrada,
+  estrategia de IMC, semilla, identidad de la partición, versiones de librerías y el commit que
+  lo escribió. Sin registros de pacientes.
 - Hacer el paquete **agnóstico al tipo de modelo**: la API consume igual el baseline de
   scikit-learn que la red de Keras, sin cambiar su código al decidirse el final.
 - Fijar las entradas de inferencia: los diez predictores del contrato, con `bmi` como único
@@ -39,7 +41,7 @@ modelo final (#24) para que la API no cambie cuando se elija.
 
 ### Modified Capabilities
 
-Ninguna. Se consumen tal cual dos capacidades y no se altera ninguna:
+Ninguna. Se consumen tal cual tres capacidades y no se altera ninguna:
 
 - `patient-preprocessing` (#12): no cambia predictores, catálogo, orden de salida ni
   estrategias de IMC, y no regenera la reserva de #14.
@@ -66,8 +68,8 @@ Ninguna. Se consumen tal cual dos capacidades y no se altera ninguna:
   #35, que es su contrato.
 - **Dependencias no resueltas:** de las tres capacidades que este contrato consume, solo
   `baseline-training` está publicada en `openspec/specs/`. `patient-preprocessing` y
-  `dataset-partition` siguen siendo propuestas de @davidlafuentem (`define-preprocessing-contract`
-  y `reserve-stratified-test`), mergeadas pero sin archivar, así que `model-package` se apoya
+  `dataset-partition` siguen siendo propuestas de David (`define-preprocessing-contract` y
+  `reserve-stratified-test`), mergeadas pero sin archivar, así que `model-package` se apoya
   en dos capacidades que la fuente de verdad aún no contiene. No bloquea escribir esta
   propuesta, pero conviene archivarlas antes que esta.
 - Relación con #17: aquella eligió el umbral del baseline sobre validación y publicó la regla
@@ -85,5 +87,5 @@ Ninguna. Se consumen tal cual dos capacidades y no se altera ninguna:
   y su registro en MLflow (#28-#30), la comparación de imputaciones de IMC, la evaluación en
   test, las rutas y el esquema JSON de la API, la base de datos y el despliegue.
 - Fijar el contrato no acredita rendimiento del modelo ni validez clínica, y no autoriza a
-  mirar el test. #19 no se cierra con estos documentos: además de la implementación (#27) y el archivado de
-  esta propuesta, la historia espera a sus otras tres tareas (#21, #22 y #23).
+  mirar el test. #19 no se cierra con estos documentos: además de la implementación (#27) y del
+  archivado de esta propuesta, la historia espera a sus otras tres tareas (#21, #22 y #23).
