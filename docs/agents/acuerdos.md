@@ -11,7 +11,7 @@ se actualiza aquí en una PR. Hasta que un ☐ esté marcado, no se empieza lo q
       **`median`** para #16/#18 y el paquete usado por la API, revisado tras la tabla de #16. [Motivo y límites](../preprocesado.md#estrategia-elegida-para-el-modelado).
 - [ ] **Partición:** propuesta 60/20/20 estratificada, semilla 42; manifiesto compartido, CSV excluido.
       Otra versión avisa, no rechaza. Falta Juan Carlos. [Guía](../particion.md).
-- [ ] **Artefacto del modelo:** formato (modelo MLflow o `.keras` + preprocesado) y dónde vive el umbral → el umbral, dentro del paquete versionado (pre-acuerdo 15/12, anotado en #17); formato propuesto en #20, la casilla se marca al implementarlo en #27
+- [ ] **Artefacto del modelo:** formato (modelo MLflow o `.keras` + preprocesado) y dónde vive el umbral → el umbral, dentro del paquete versionado (pre-acuerdo 15/12, aplicado en #17); formato pendiente, lo cierra #20
 - [ ] **Esquema de la API (8.1):** nombres de campos = columnas del dataset → 
 
 ## Métricas y selección (antes de mirar el test)
