@@ -111,6 +111,24 @@ tasks:
     cmds:
       - uv run python -m src.threshold --min-precision {{shellQuote (.MIN | default "0.13")}}
 
+  model:cv:
+    desc: Evalúa el baseline con cinco rondas estratificadas dentro de train
+    summary: |
+      Requiere el CSV verificado y el manifiesto compartido. Usa solo train de load_groups
+      y reajusta preprocesado median y clasificador balanced en cada ronda, con semilla 42.
+      Imprime JSON agregado: cinco métricas por ronda y media/desviación poblacional de
+      recall y F1. No evalúa validación externa/test ni guarda modelos, pacientes o MLflow.
+      THRESHOLD=<valor> declara otro umbral, sin seleccionarlo; por defecto usa el de
+      src.baseline (0.5). CSV=<ruta> y MANIFEST=<ruta> permiten usar recursos ya verificados.
+      Lectura local y cinco ajustes, sin red ni escrituras salvo cachés del entorno.
+      Resultados, límites y verificación: docs/validacion-cruzada.md.
+    cmds:
+      - >-
+        uv run python -m src.cross_validation
+        --csv {{shellQuote (.CSV | default "data/stroke.csv")}}
+        --manifest {{shellQuote (.MANIFEST | default "data/splits/manifest.json")}}
+        {{if .THRESHOLD}}--threshold {{shellQuote .THRESHOLD}}{{end}}
+
   check:
     desc: Puerta de calidad antes de una PR (lint, tests, secretos, docs, specs)
     summary: |

@@ -9,6 +9,10 @@ Motivación y límites en [proposal.md](proposal.md); comportamiento comprobable
 con revisión de Caro. Base actual `1229048`, tras avance directo desde `5e550a3`: preprocesado,
 acuerdo median, correcciones Windows y baseline de #69 integrados. No se copia ni modifica #16.
 
+Implementación local el 16/12/2026 en `feat/18-implement-baseline-cv`, desde `fdc0853` de main,
+con #76/#77 integradas. La planificación anterior fue revisada e integrada mediante #74;
+se mantiene el contrato de CV y la referencia predeterminada 0,5, sin usar el umbral de #17.
+
 La interfaz integrada de #69 ofrece `build_baseline`, `fit_baseline` y `evaluate` como puntos de
 reutilización. Su constructor usa `median`, `class_weight="balanced"`, `max_iter=1000`,
 semilla de `src.split.SEED` y restantes valores predeterminados de LogisticRegression;
@@ -20,7 +24,7 @@ con modelos de scikit-learn y salidas de una columna de Keras, sin implementar u
 
 ## Goals / Non-Goals
 
-**Goals:** ajustar cinco sistemas independientes, detectar filtraciones con pruebas de
+**Goals:** realizar cinco ajustes separados, detectar filtraciones con pruebas de
 comportamiento y generar evidencia agregada reproducible sobre train.
 
 **Non-Goals:** reentrenar/guardar el modelo final, ejecutar la evaluación independiente
@@ -30,7 +34,7 @@ de test, revisar o implementar #16, elegir umbral de #17, comparar imputaciones 
 
 ### Reutilizar el baseline en un bucle explícito
 
-`src/cross_validation.py` ofrecerá `cross_validate_baseline(X_train, y_train, threshold=THRESHOLD)`
+`src/cross_validation.py` ofrece `cross_validate_baseline(X_train, y_train, threshold=THRESHOLD)`
 y `run_cross_validation(csv_path, manifest_path, threshold=THRESHOLD)`, más CLI
 `python -m src.cross_validation --threshold <valor>` (argumento opcional).
 Cada ronda construirá un Pipeline nuevo mediante `src.baseline.build_baseline`, llamará
@@ -119,35 +123,20 @@ evaluación local como ejecución registrada o un paquete promovido.
   clínica. No cambiar semilla para obtener mejores resultados.
 - Lectura del CSV para integridad → explicitar la diferencia entre verificar el archivo y
   utilizar sus pacientes reservados. Probar no interferencia y no prometer aislamiento físico.
-- Automatización de Projects no verificada → tarjeta observada en In progress; no instalar
-  configuración o credenciales ni afirmar transiciones automáticas dentro de esta entrega.
+- Automatización de Projects no verificada → al retomar implementación, issue abierta pero
+  tarjeta observada en Done. No cambiar estados o configuración sin autorización ni afirmar
+  que la tarjeta confirma implementación/revisión.
 
 ## Migration Plan
 
-No hay migración de datos ni servicios. La dependencia ya está integrada; implementar #18
-cuando se solicite aplicar el plan, validar localmente y pedir publicación/revisión por separado.
+No hay migración de datos ni servicios. Implementación local solicitada por David;
+validar localmente y pedir publicación/revisión por separado.
 Un fallo detiene la ejecución sin modificar reservas: no necesita restaurar modelos o registros remotos.
 
 ## Verification
 
-1. **Plan actual:** rama `feat/18-baseline-cross-validation`, actualizada a `1229048`. Leer propuesta,
-   especificación y tareas; contrastar estrategia con `docs/agents/acuerdos.md` y comprobar
-   que #69 está integrada, se reutiliza load_groups sin duplicarlo y el umbral es declarable,
-   con 0,5 por defecto y sin selección interna. Comprobar la exclusión de los experimentos MLflow.
-2. **Herramientas:** Python 3.12 y dependencias del lockfile, task, uv, Node/npx, ShellCheck
-   y Gitleaks. `uv sync --frozen` solo si falta entorno: escribe .venv y puede descargar.
-   Las validaciones del plan pueden reutilizar un entorno existente de ese lockfile.
-3. **Ahora:** `task check`, OpenSpec estricto y `git diff --check` deben pasar; no entrenan
-   con datos reales ni publican cambios. Los tests solo escriben temporales/cachés locales.
-4. **Tras implementación, no disponible aún:** `uv run pytest -q tests/test_cross_validation.py`
-   verificará paridad de entrada con el baseline, cobertura, no filtración, convergencia,
-   umbral por defecto/personalizado/inválido y agregación con pacientes sintéticos.
-5. **Ejecución real futura:** con CSV verificado y manifiesto compartido disponible, ejecutar
-   `task model:cv`. Lectura local y cinco ajustes, salida agregada; no escribe modelos, envía
-   datos ni consulta métricas de validación externa/test. Se esperan cinco rondas y media/std
-   finitas de recall/F1, no valores numéricos inventados antes de ejecutar. Una ejecución
-   adicional con `THRESHOLD=<valor>` debe declarar ese mismo valor en las cinco rondas;
-   no usar esta opción para elegirlo mirando los resultados de CV ni acceder al test.
-6. **Ante fallo:** conservar error y confirmar revisión/entorno, identidad de CSV/manifiesto y
-   dependencia integrada. No regenerar la reserva, relajar controles o cambiar semilla para pasar.
-   CI debe comprobar el commit publicado por separado; validación del plan no verifica el código futuro.
+El procedimiento numerado vigente, los efectos de cada comando, las condiciones de fallo
+y la evidencia agregada están en [la guía de validación cruzada](../../../docs/validacion-cruzada.md).
+Las pruebas nuevas viven en `tests/test_cross_validation.py`; el código, en
+`src/cross_validation.py`. El README enlaza la guía en sustitución del plan, no como fila adicional.
+Verificación local no equivale a CI remoto, revisión humana, merge o cierre de #18.
