@@ -8,6 +8,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import warnings
 from pathlib import Path
 
@@ -515,3 +516,37 @@ def test_shared_manifest_rejects_another_dataset_hash(monkeypatch: pytest.Monkey
     monkeypatch.setattr(Path, "read_text", changed_manifest)
     with pytest.raises(AssertionError, match="CSV aprobado"):
         _assert_shared_manifest()
+
+
+def test_manifest_is_written_with_lf_when_the_platform_would_translate(
+    csv_path: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """El manifiesto se publica con LF aunque la plataforma traduzca por omisión (#83).
+
+    `data/splits/manifest.json` está versionado y `.gitattributes` fuerza `eol=lf`, así
+    que un manifiesto escrito con CRLF es byte-distinto del que el equipo tiene en
+    checkout: el `manifest_sha256` que el informe EDA registra sobre esos bytes deja de
+    cuadrar, y CI falla en Linux con «El informe no corresponde al manifiesto compartido»
+    sin un diff que lo explique, porque git normaliza antes de comparar.
+
+    La simulación reproduce la regla real: el modo texto traduce `\\n` al separador del
+    sistema **cuando quien escribe no fija `newline`**, y lo respeta cuando sí lo fija.
+    Por eso solo rellena el valor ausente. El manifiesto se **regenera**, no se copia:
+    copiarlo no ejercitaría el escritor, que es donde está el defecto.
+    """
+    real_named_temporary_file = tempfile.NamedTemporaryFile
+
+    def translating_named_temporary_file(*args, **kwargs):
+        kwargs.setdefault("newline", "\r\n")
+        return real_named_temporary_file(*args, **kwargs)
+
+    monkeypatch.setattr("src.split.tempfile.NamedTemporaryFile", translating_named_temporary_file)
+    destination = tmp_path / "splits" / "manifest.json"
+    create_split(csv_path, destination)
+    published = destination.read_bytes()
+    assert b"\r" not in published, (
+        "el manifiesto salió con CRLF: sus bytes no coinciden con los del repositorio, "
+        "aunque su contenido sea el mismo"
+    )
+    assert published.endswith(b"\n")
+    assert json.loads(published.decode("utf-8"))["schema_version"] == SCHEMA_VERSION

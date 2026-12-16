@@ -182,6 +182,9 @@ def _publish(manifest: dict, destination: Path) -> None:
         with tempfile.NamedTemporaryFile(
             mode="w",
             encoding="utf-8",
+            # LF explicito: el manifiesto esta versionado con eol=lf y en Windows el
+            # modo texto traduciria el salto final a CRLF, cambiando sus bytes (#83).
+            newline="\n",
             dir=destination.parent,
             prefix=f".{destination.name}.",
             suffix=".tmp",

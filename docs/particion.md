@@ -107,6 +107,11 @@ del proyecto sean compatibles con esa versión.
   Esto incluye FAT/exFAT: usar un sistema de archivos con soporte de enlaces duros.
   No se sustituye esta protección por un reemplazo que pueda borrar una reserva existente.
   La comprobación nativa local es macOS arm64, usuario no root; no equivale a Windows ni CI Linux.
+- El manifiesto se escribe con **LF explícito** en cualquier plataforma. Está versionado y
+  `.gitattributes` fuerza `eol=lf`, así que sin fijarlo Windows traduciría el salto final a
+  CRLF: mismos datos, bytes distintos de los del checkout, y el `manifest_sha256` que el
+  informe EDA registra sobre esos bytes dejaría de cuadrar. Verificado en Windows nativo
+  el 16/12/2026 (#83).
 - Reservar índices no impide físicamente leer el test. La prohibición de usarlo para
   decisiones es una regla de trabajo, no un control de acceso implementado.
 
