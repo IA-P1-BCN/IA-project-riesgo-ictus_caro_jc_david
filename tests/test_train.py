@@ -3,6 +3,8 @@
 Ningún test escribe en el mlflow.db ni en el models/ del repositorio.
 """
 
+import csv
+
 import mlflow
 import pytest
 from mlflow.tracking import MlflowClient
@@ -148,3 +150,42 @@ def test_estrategia_de_desbalance_desconocida_es_un_error(store):
             manifest_path=store["manifest"],
             models_dir=store["models"],
         )
+
+
+def _nombres(path):
+    with path.open(encoding="utf-8") as file:
+        return [row["run_name"] for row in csv.DictReader(file)]
+
+
+def test_la_evidencia_declara_la_estrategia_de_desbalance(store, oversampled_run):
+    from src.experiments import COLUMNS, collect_runs
+
+    assert "imbalance" in COLUMNS
+    rows = {row["run_name"]: row for row in collect_runs()}
+    assert rows["logreg-oversample"]["imbalance"] == "oversample"
+    assert rows["logreg-oversample"]["class_weight"] == "None"
+
+
+def test_exportar_no_borra_las_ejecuciones_de_otra_maquina(store, logreg_run, tmp_path):
+    """mlflow.db es local: cada persona exporta solo sus ejecuciones (#30)."""
+    from src.experiments import COLUMNS, collect_runs, write_csv
+
+    path = tmp_path / "experimentos.csv"
+    ajena = dict.fromkeys(COLUMNS, "")
+    ajena["run_name"] = "red-de-otra-persona"
+    ajena["recall"] = "0.9"
+    write_csv([ajena], path)
+
+    write_csv(collect_runs(), path)
+    nombres = _nombres(path)
+    assert "red-de-otra-persona" in nombres
+    assert "logreg-base" in nombres
+
+
+def test_reexportar_actualiza_la_fila_en_vez_de_duplicarla(store, logreg_run, tmp_path):
+    from src.experiments import collect_runs, write_csv
+
+    path = tmp_path / "experimentos.csv"
+    write_csv(collect_runs(), path)
+    write_csv(collect_runs(), path)
+    assert _nombres(path).count("logreg-base") == 1

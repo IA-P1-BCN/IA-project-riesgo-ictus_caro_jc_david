@@ -3,6 +3,11 @@
 `mlflow.db` es local y no se versiona; este CSV es la evidencia compartida de los
 experimentos (#28, #29): nombre, autor, modelo, parámetros que cambian y las cinco métricas
 fijas en validación. No contiene pacientes ni rutas locales.
+
+Por eso la escritura mezcla en vez de sobrescribir: cada persona exporta únicamente las
+ejecuciones de su propio almacén, y sobrescribir borraría las de los demás sin avisar (#30).
+Una ejecución con el mismo nombre se actualiza; las que no están en el almacén local se
+conservan tal cual.
 """
 
 import argparse
@@ -17,7 +22,16 @@ from src.train import EXPERIMENT
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUTPUT = ROOT / "reports" / "experimentos.csv"
-PARAMS = ("bmi_strategy", "hidden_units", "dropout", "l2", "learning_rate", "best_epoch")
+PARAMS = (
+    "bmi_strategy",
+    "imbalance",
+    "class_weight",
+    "hidden_units",
+    "dropout",
+    "l2",
+    "learning_rate",
+    "best_epoch",
+)
 COLUMNS = ("run_name", "author", "model", *PARAMS, *METRICS, "package_version")
 
 
@@ -45,8 +59,25 @@ def collect_runs(experiment: str = EXPERIMENT) -> list[dict]:
     return sorted(rows, key=lambda row: row["run_name"])
 
 
+def published_rows(path: Path = DEFAULT_OUTPUT) -> list[dict]:
+    """Lo que ya hay en el CSV, incluidas las ejecuciones de otras máquinas."""
+    if not path.exists():
+        return []
+    with path.open(encoding="utf-8", newline="") as file:
+        return list(csv.DictReader(file))
+
+
+def merge_rows(published: list[dict], fresh: list[dict]) -> list[dict]:
+    """Las recién exportadas mandan sobre las publicadas con el mismo nombre."""
+    merged = {row["run_name"]: row for row in published}
+    merged.update({row["run_name"]: row for row in fresh})
+    return sorted(merged.values(), key=lambda row: row["run_name"])
+
+
 def write_csv(rows: list[dict], path: Path = DEFAULT_OUTPUT) -> Path:
+    """Mezcla con lo ya publicado y reescribe el CSV entero, ordenado por nombre."""
     path.parent.mkdir(parents=True, exist_ok=True)
+    rows = merge_rows(published_rows(path), rows)
     with path.open("w", encoding="utf-8", newline="\n") as file:
         writer = csv.DictWriter(file, fieldnames=COLUMNS, lineterminator="\n")
         writer.writeheader()
@@ -65,7 +96,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Error: {error}", file=sys.stderr)
         return 1
     path = write_csv(rows, args.output)
-    print(f"{len(rows)} ejecuciones exportadas a {path}")
+    total = len(published_rows(path))
+    print(f"{len(rows)} ejecuciones de este equipo; {total} en {path}")
     for row in rows:
         metrics = " ".join(f"{name}={float(row[name]):.4f}" for name in METRICS if row[name] != "")
         print(f"- {row['run_name']} ({row['model']}, {row['author']}): {metrics}")
