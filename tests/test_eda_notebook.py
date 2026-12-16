@@ -177,6 +177,59 @@ def test_eda_exports_aggregate_figures(executed_eda) -> None:
         assert report["figures_sha256"][name] == hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+@pytest.mark.parametrize("artifact", ["figures", "summary"])
+def test_eda_exports_identical_bytes_with_crlf_defaults(
+    executed_eda, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, artifact: str
+) -> None:
+    original_root, _, _, _ = executed_eda
+    for relative in (
+        "AGENTS.md",
+        "notebooks/01_eda.ipynb",
+        "uv.lock",
+        "data/stroke.csv",
+        "data/splits/manifest.json",
+    ):
+        dest = tmp_path / relative
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(original_root / relative, dest)
+    write_text = Path.write_text
+
+    def windows_write(self, data, encoding=None, errors=None, newline=None):
+        # TextIO performs the actual translation, not a mock replacement of the SVG.
+        return write_text(
+            self,
+            data,
+            encoding=encoding,
+            errors=errors,
+            newline="\r\n" if newline is None else newline,
+        )
+
+    monkeypatch.setattr(Path, "write_text", windows_write)
+    probe = tmp_path / "newline-probe.txt"
+    probe.write_text("first\nsecond\n", encoding="utf-8")
+    assert probe.read_bytes() == b"first\r\nsecond\r\n"
+    probe.write_text("first\nsecond\n", encoding="utf-8", newline="\n")
+    assert probe.read_bytes() == b"first\nsecond\n"
+    monkeypatch.setenv("EDA_ROOT", str(tmp_path))
+    monkeypatch.setenv("MPLCONFIGDIR", str(tmp_path / "matplotlib-cache"))
+    with contextlib.redirect_stdout(io.StringIO()):
+        run_notebook(tmp_path / "notebooks/01_eda.ipynb")
+    report = json.loads((tmp_path / "reports/eda_summary.json").read_text(encoding="utf-8"))
+    paths = (
+        [Path("reports/figures") / name for name in report["figures_sha256"]]
+        if artifact == "figures"
+        else [Path("reports/eda_summary.json")]
+    )
+    for relative in paths:
+        raw = (tmp_path / relative).read_bytes()
+        assert b"\r" not in raw, f"CRLF in {relative}"
+        assert raw == (original_root / relative).read_bytes()
+    for name, digest in report["figures_sha256"].items():
+        assert (
+            digest == hashlib.sha256((tmp_path / "reports/figures" / name).read_bytes()).hexdigest()
+        )
+
+
 def test_saved_notebook_has_no_individual_outputs() -> None:
     notebook = json.loads(NOTEBOOK.read_text(encoding="utf-8"))
     for cell in notebook["cells"]:

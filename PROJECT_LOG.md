@@ -4,6 +4,41 @@ Autor: David Lafuente (`davidlafuentem`), con asistencia de IA mediante OpenCode
 Registro breve de decisiones y evidencia; el estado del trabajo vive en las issues y el tablero.
 Las guías contienen los procedimientos: no se duplican aquí.
 
+## 16/12/2026 · Preparación de publicación de #73
+
+- David autoriza commit, push y PR hacia `main` con revisión de `carovasq`, tras informar
+  de la publicación, notificaciones y persistencia del historial. Se incluye el comentario
+  de verificación anunciado; no se autoriza merge ni cierre manual de la issue.
+- Fetch previo: `origin/main` sigue en `ecd8add`, sin divergencia con la base local.
+  La única PR abierta observada es #79, sin archivos compartidos con esta corrección.
+  Alcance de publicación: los cinco archivos de #73, sin incorporar el borrador de #35.
+- El diagnóstico de automatización no encuentra la configuración de ciclo de tarjetas
+  en `main`; solo existen CI y desbloqueo. No se afirma transición automática a revisión
+  ni se modifica el tablero o instala automatización en esta entrega.
+- Publicación, CI de la revisión publicada y prueba nativa de Windows pendientes al escribir
+  esta entrada. Evidencia local y procedimiento conservados en la guía de EDA.
+
+## 16/12/2026 · Corrección local de finales de línea del EDA (#73)
+
+- Tras buscar en 15 worktrees, ramas, reflogs, stashes y dos notebooks recuperables sin
+  encontrar la corrección, se crea `fix/73-eda-line-endings` desde `origin/main` actualizado
+  en `ecd8add`. Se preserva el borrador sin publicar de #35; AGY permanece pausado.
+- Dos regresiones sintéticas reproducen mediante escritura de texto real la conversión
+  a CRLF. Ambas fallan antes de corregir SVG y JSON; pasan después de fijar LF explícito
+  en el notebook. Se comprueba que la simulación convierte saltos por defecto y respeta LF.
+- Se mantienen `reports/` versionado, hashes de bytes reales, cálculos y privacidad.
+  No se modifica `src/eda.py` ni se crea propuesta OpenSpec para este notebook exploratorio.
+- Dos ejecuciones aisladas de las fuentes finales con el CSV verificado producen bytes
+  idénticos: cuatro SVG sin cambios y JSON distinto solo en la huella del notebook.
+  CSV/manifiesto originales intactos; agregados únicamente de train, sin entrenar modelos.
+- Se corrige el formato señalado por Ruff y se repite la regeneración/comparación tras ese
+  ajuste. `task check` final correcto: **306 tests**, Ruff, ShellCheck, documentación,
+  OpenSpec, backlog y Gitleaks del historial sin hallazgos. Entorno macOS arm64 con el
+  lockfile compartido; no es una ejecución nativa de Windows ni CI de los cambios nuevos.
+- Procedimiento de revisión y comprobación Windows en [docs/eda.md](docs/eda.md#finales-de-línea-reproducibles-73).
+  Pendientes publicación autorizada, CI del commit publicado y revisión nativa de Caro.
+  No se hacen commits, push, PR ni cambios remotos con esta autorización de implementación.
+
 ## 16/12/2026 · Preparación de publicación de la implementación #18
 
 - David autoriza commit, push y PR hacia main con revisión de Caro y comentario de cambios.

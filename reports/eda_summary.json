@@ -172,7 +172,7 @@
   "min_group_size_for_rate": 30,
   "min_public_group_size": 30,
   "n_samples": 3066,
-  "notebook_source_sha256": "aa664ed0d1a0958925f2eecc20af2155681d0aad5caa69afbc55f5c8ca735cd6",
+  "notebook_source_sha256": "1649f575a995598ddeb71a08252bfa6ac4b987f1abdb2a3404131034b7976e1b",
   "numeric_associations": [
     {
       "n_valid": 3066,
