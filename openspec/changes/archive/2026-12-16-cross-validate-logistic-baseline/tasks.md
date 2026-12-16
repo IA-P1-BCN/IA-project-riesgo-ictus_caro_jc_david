@@ -54,7 +54,7 @@ Las tareas ejecutadas se marcan debajo; publicación, CI remoto y revisión son 
 - [x] 5.1 Ejecutar task check, validación OpenSpec estricta y escaneos de secretos del historial
   y del cambio actual; comprobar que el diff solo cubre #18 y actualizar el registro con los
   resultados observados, limitaciones y pasos siguientes.
-- [ ] 5.2 Preparar entrega con autorización específica de commit/push/PR y comentario visible,
+- [x] 5.2 Preparar entrega con autorización específica de commit/push/PR y comentario visible,
   solicitar revisión de Caro y verificar CI del SHA publicado; no confundir revisión, merge,
   cierre de issue y tarjeta. Si falta autorización, dejar explícitamente pendiente publicación.
 

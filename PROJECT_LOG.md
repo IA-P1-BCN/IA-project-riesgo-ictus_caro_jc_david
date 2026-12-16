@@ -165,7 +165,7 @@ Las guías contienen los procedimientos: no se duplican aquí.
   Estrategia vigente: `median`. PR #69 propone baseline común con balanced, 1000 iteraciones,
   semilla 42 y umbral declarado 0,5; está abierta en `0510de9a`, CI correcto, sin revisión.
   Se identifica como dependencia técnica aunque no figure entre los bloqueantes nativos.
-- Plan [cross-validate-logistic-baseline](openspec/changes/cross-validate-logistic-baseline/proposal.md):
+- Plan [cross-validate-logistic-baseline](openspec/changes/archive/2026-12-16-cross-validate-logistic-baseline/proposal.md):
   cinco rondas dentro de train, ajuste independiente de preprocesado/clasificador, cinco
   métricas comunes por ronda y media/desviación poblacional de recall/F1 para stroke=1.
   No se copia el baseline ni se evalúan validación externa/test; implementación tras confirmar
@@ -176,7 +176,7 @@ Las guías contienen los procedimientos: no se duplican aquí.
 - Project observado en In progress; el diagnóstico de automatización no puede leer la
   configuración personal esperada en main. No se afirma automatización completa ni se
   modifica el tablero, workflows o credenciales para resolverlo dentro de #18.
-- Verificación y límites en [design.md](openspec/changes/cross-validate-logistic-baseline/design.md#verification).
+- Verificación y límites en [design.md](openspec/changes/archive/2026-12-16-cross-validate-logistic-baseline/design.md#verification).
   `task check` completo correcto: **197 tests de la base**, macOS arm64, entorno local
   existente; OpenSpec estricto del nuevo cambio correcto. No son pruebas de una CV ya
   implementada. Sin código nuevo, entrenamiento real, commit, push o PR de esta entrega;
@@ -306,7 +306,7 @@ Las guías contienen los procedimientos: no se duplican aquí.
   previo a las correcciones; esto no verifica todavía el fallo de Windows ni la política nueva.
   El primer `task check` se detuvo en la propuesta aún vacía; tras completar sus artefactos,
   `openspec validate --all --strict --no-interactive` pasa para las dos propuestas.
-- Plan: [harden-eda-execution](openspec/changes/harden-eda-execution/proposal.md), con
+- Plan: [harden-eda-execution](openspec/changes/archive/2026-12-16-harden-eda-execution/proposal.md), con
   especificación, diseño y tareas pendientes. Todavía no se modifica el ejecutor ni el
   notebook, no se regeneran informes ni se llama a AGY. Sin commit, push ni cambios de PR.
 
@@ -381,7 +381,7 @@ Las guías contienen los procedimientos: no se duplican aquí.
 
 - Rama `feat/12-preprocessing-contract` actualizada mediante avance directo a `fd53959`,
   con #64/#65 ya integradas. Sin cambios en `main`, CSV, reserva o informes del EDA.
-- Plan: [define-preprocessing-contract](openspec/changes/define-preprocessing-contract/proposal.md).
+- Plan: [define-preprocessing-contract](openspec/changes/archive/2026-12-16-define-preprocessing-contract/proposal.md).
   Incluye especificación, diseño y tareas futuras de #13; no existe aún implementación.
 - Decisiones de David: catálogo explícito con representación de categorías válidas aunque
   no aparezcan en train, rechazo de valores ajenos y dos variantes de imputación de IMC.
@@ -398,7 +398,7 @@ Las guías contienen los procedimientos: no se duplican aquí.
   y, por separado, de los contenidos actuales de los siete archivos de la entrega (incluidos
   nuevos y sin commit), sin hallazgos. No garantiza ausencia absoluta de secretos.
 - Procedimiento numerado, efectos y fallos en
-  [design.md · Verification](openspec/changes/define-preprocessing-contract/design.md#verification).
+  [design.md · Verification](openspec/changes/archive/2026-12-16-define-preprocessing-contract/design.md#verification).
   Preparación sin búsqueda real de intervalos, entrenamiento de clasificadores, evaluación
   del test o llamadas a AGY. CI de esta entrega aún pendiente en el momento de escribirla.
 - Pendientes: revisión de Caro y co-revisión de Juan Carlos; implementar #13 en su rama

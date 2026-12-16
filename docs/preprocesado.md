@@ -4,7 +4,7 @@ Autor: David Lafuente (`davidlafuentem`), con asistencia de IA mediante OpenCode
 
 ## Fuentes y límites
 
-- Comportamiento: [contrato OpenSpec](../openspec/changes/define-preprocessing-contract/specs/patient-preprocessing/spec.md).
+- Comportamiento: [contrato OpenSpec](../openspec/specs/patient-preprocessing/spec.md).
 - Código y catálogo ejecutable único: [src/preprocess.py](../src/preprocess.py).
 - Evidencia experimental previa e hipótesis H-IMC-01: [EDA](eda.md).
 - Particiones: [guía de reserva compartida](particion.md); `src.split.load_split` valida

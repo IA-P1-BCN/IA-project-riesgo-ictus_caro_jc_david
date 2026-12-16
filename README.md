@@ -41,7 +41,7 @@ Cobertura de cada criterio de evaluación: [docs/evaluacion.md](docs/evaluacion.
 | acuerdos del equipo | [docs/agents/acuerdos.md](docs/agents/acuerdos.md) |
 | reservar y verificar las particiones | [docs/particion.md](docs/particion.md) |
 | explorar entrenamiento y reproducir resultados | [docs/eda.md](docs/eda.md) |
-| revisar el contrato propuesto de preprocesado (#12) | [propuesta OpenSpec](openspec/changes/define-preprocessing-contract/proposal.md) |
+| revisar el contrato de preprocesado (#12) | [spec OpenSpec](openspec/specs/patient-preprocessing/spec.md) |
 | preparar predictores con el preprocesado compartido | [docs/preprocesado.md](docs/preprocesado.md) |
 | evaluar variación del baseline dentro de train (#18) | [guía de validación cruzada](docs/validacion-cruzada.md) |
 | entrenar el baseline y leer sus métricas | [docs/baseline.md](docs/baseline.md) |
