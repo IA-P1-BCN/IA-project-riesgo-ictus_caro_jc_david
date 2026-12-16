@@ -60,8 +60,11 @@ fuera 34 de los 50 pacientes con riesgo.
 
 **Índice de Youden** (umbral 0.4269): recall 0.8800, precisión 0.1366, 44 de 50. No se
 descarta por mala, sino por redundante: **da exactamente el mismo umbral** que la regla del
-equipo con X = 0.13. Que un criterio clínico clásico, ajeno a nuestra regla, caiga en el
-mismo punto es la mejor corroboración disponible hoy, y así se registra.
+equipo con X = 0.13. Eso **no es una validación independiente**: las dos fórmulas se calculan
+sobre los mismos 1022 pacientes y las mismas probabilidades, así que su coincidencia es
+coherencia interna, no confirmación externa. Lo que sí descarta es que el umbral dependa de
+la forma concreta de la regla. La confirmación externa sería medir en otras particiones, que
+es #18. Matiz señalado por David al revisar la #76.
 
 ### X = 0.13 es provisional y no cierra el acuerdo
 
@@ -89,6 +92,19 @@ se respeta: el comando imprime la curva. Tres motivos además del contrato:
 3. Un comando que regenera la tabla vale más que una tabla pegada: la revisión de equipo del
    15/12 aprobó X = 0.13 sin que nadie reprodujera estos números.
 
+### El umbral se publica con los decimales que reproducen sus métricas
+
+Redondear a cuatro decimales rompe el resultado. Con `min_precision` 0.15 el valor publicado
+0.5987 da precisión 0.1476 e **incumple el mínimo que la propia salida anuncia**; con 0.13,
+0.4269 detecta 43 de 50 en lugar de 44. Por eso `choose_threshold` devuelve el umbral completo
+y además `published_threshold`, el valor más corto que conserva recall, precisión y F1, que es
+el que se imprime. Un test aplica el valor publicado y comprueba que reproduce lo anunciado.
+
+Los umbrales completos tampoco son idénticos entre máquinas: en la revisión de la #76 el valor
+de un macOS y el de este Windows difieren en el sexto decimal, aunque ambos detectan 44 de 50.
+Publicar el valor que reproduce las métricas en cada máquina es más honesto que fingir un
+número universal. Defecto detectado por David.
+
 ### El código vive en `src/threshold.py`, no dentro del baseline
 
 `src/baseline.py` ya lo consumen #16 (cerrada) y la propuesta de #18. Un módulo nuevo que lo
@@ -100,9 +116,10 @@ importa deja ese contrato quieto y hace visible en el diff qué pertenece a #17.
   un valor redondo a propósito, para no ajustar a ruido. La variación la mide #18, que hoy
   está cerrada sin implementación: mientras no exista, esta fragilidad se declara y no se
   disimula.
-- **278 falsas alarmas.** De cada 100 avisos, 13 corresponden a riesgo real. Es casi el
-  triple que avisar al azar (4.89 %), pero sigue siendo un cribado: el aviso significa
-  «revisar», nunca «diagnosticar».
+- **278 falsas alarmas.** De cada 100 avisos, 13 corresponden a pacientes con antecedentes
+  de ictus observados. Es casi el triple que avisar al azar (4.89 %), pero sigue siendo un
+  cribado: el aviso significa «revisar», nunca «diagnosticar». La columna `stroke` registra
+  lo ya ocurrido, no un riesgo futuro.
 - **Decisión educativa.** El umbral sale de un ejercicio de clase sobre un dataset público.
   No acredita validez clínica ni sustituye criterio médico.
 

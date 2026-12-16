@@ -18,7 +18,9 @@ from src.threshold import (
     PRECISION_GRID,
     choose_threshold,
     main,
+    precision_recall_points,
     precision_recall_table,
+    publishable_threshold,
     run_threshold,
 )
 
@@ -99,7 +101,11 @@ def test_devuelve_umbral_minimo_aplicado_y_las_cinco_metricas():
     y = [0, 0, 1, 1]
     p = [0.1, 0.4, 0.6, 0.9]
     result = choose_threshold(y, p, min_precision=0.5)
-    assert set(result) == set(METRICS) | {"min_precision", "n_positives"}
+    assert set(result) == set(METRICS) | {
+        "published_threshold",
+        "min_precision",
+        "n_positives",
+    }
     assert result["min_precision"] == 0.5
     assert result["n_positives"] == 2
 
@@ -277,3 +283,108 @@ def test_main_falla_sin_imprimir_metricas_si_el_minimo_es_inalcanzable(dataset, 
     )
     assert code == 1
     assert "roc_auc" not in capsys.readouterr().out
+
+
+# --- Revisión de David en la #76 -----------------------------------------------------
+
+
+def test_el_umbral_publicado_reproduce_sus_propias_metricas():
+    """Lo pidió David: aplicar el valor publicado debe dar lo que la tabla anuncia.
+
+    Redondear a ciegas pierde pacientes. Con probabilidades que caen justo por debajo de un
+    corte a cuatro decimales, 0.4269 deja fuera a quien el umbral completo incluía.
+    """
+    y = [0, 1, 0, 1, 0, 1]
+    p = [0.1, 0.42687126994, 0.2, 0.9, 0.3, 0.5]
+    chosen = choose_threshold(y, p, min_precision=0.4)
+    measured = compute_metrics(y, p, threshold=chosen["published_threshold"])
+    for metric in ("recall", "precision", "f1"):
+        assert measured[metric] == chosen[metric]
+
+
+def test_cada_fila_publicada_reproduce_sus_metricas():
+    y = [0, 0, 0, 1, 1, 0, 1, 0, 1, 0]
+    p = [0.05, 0.2, 0.30001, 0.300014, 0.70002, 0.75, 0.90003, 0.1, 0.42687127, 0.5]
+    for row in precision_recall_table(y, p, grid=(0.3, 0.4, 0.5)):
+        measured = compute_metrics(y, p, threshold=row["published_threshold"])
+        for metric in ("recall", "precision", "f1"):
+            assert measured[metric] == row[metric], row["min_precision"]
+
+
+def test_el_umbral_publicado_respeta_el_minimo_de_precision():
+    """El caso que David encontró: el valor publicado incumplía su propio mínimo."""
+    y = [0, 1, 0, 1, 0, 0, 1, 0]
+    p = [0.59866023, 0.598660231, 0.2, 0.9, 0.1, 0.3, 0.7, 0.4]
+    chosen = choose_threshold(y, p, min_precision=0.5)
+    measured = compute_metrics(y, p, threshold=chosen["published_threshold"])
+    assert measured["precision"] >= 0.5
+
+
+def test_publishable_threshold_usa_los_decimales_minimos():
+    y = [0, 1, 1]
+    p = [0.1, 0.8, 0.9]
+    assert publishable_threshold(0.8, y, p) == 0.8
+
+
+def test_etiquetas_fraccionarias_se_rechazan():
+    """np.asarray(y, dtype=int) convertía [0.2, 1.8] en [0, 1] sin avisar."""
+    with pytest.raises(ValueError, match="fraccionarios"):
+        choose_threshold([0.2, 1.8, 0.4, 1.6], [0.1, 0.9, 0.2, 0.8], min_precision=0.5)
+
+
+def test_etiquetas_fuera_de_cero_y_uno_se_rechazan():
+    with pytest.raises(ValueError, match="0 o 1"):
+        choose_threshold([0, 2, 1], [0.1, 0.9, 0.5], min_precision=0.1)
+
+
+def test_etiquetas_no_finitas_se_rechazan():
+    with pytest.raises(ValueError, match="no finitos"):
+        choose_threshold([0, float("nan"), 1], [0.1, 0.5, 0.9], min_precision=0.1)
+
+
+def test_etiquetas_booleanas_se_aceptan():
+    """True y False son 0 y 1 sin ambigüedad: se admiten, no se rechazan por tipo."""
+    result = choose_threshold([False, True, True], [0.1, 0.8, 0.9], min_precision=0.5)
+    assert result["n_positives"] == 2
+
+
+def test_la_curva_completa_tiene_un_punto_por_umbral():
+    """La tabla resume cinco mínimos; la curva es otra cosa y #17 pide la curva."""
+    y = [0, 0, 1, 0, 1, 1, 0, 1]
+    p = [0.05, 0.2, 0.35, 0.4, 0.6, 0.75, 0.8, 0.95]
+    points = precision_recall_points(y, p)
+    assert len(points) == len(set(p))
+    assert len(points) > len(precision_recall_table(y, p))
+
+
+def test_la_curva_completa_coincide_con_las_metricas_en_cada_punto():
+    y = [0, 0, 1, 0, 1, 1, 0, 1]
+    p = [0.05, 0.2, 0.35, 0.4, 0.6, 0.75, 0.8, 0.95]
+    for point in precision_recall_points(y, p):
+        measured = compute_metrics(y, p, threshold=point["threshold"])
+        assert measured["recall"] == pytest.approx(point["recall"])
+        assert measured["precision"] == pytest.approx(point["precision"])
+
+
+def test_la_curva_no_selecciona_ningun_umbral():
+    y = [0, 1, 0, 1]
+    p = [0.2, 0.55, 0.6, 0.75]
+    assert "min_precision" not in precision_recall_points(y, p)[0]
+
+
+def test_main_con_curve_imprime_la_curva_entera(dataset, capsys):
+    csv_path, manifest_path = dataset
+    argv = ["--csv", str(csv_path), "--manifest", str(manifest_path)]
+    assert main(argv + ["--curve"]) == 0
+    con_curva = capsys.readouterr().out
+    assert main(argv) == 0
+    sin_curva = capsys.readouterr().out
+    assert "curva precision-recall" in con_curva
+    assert len(con_curva.splitlines()) > len(sin_curva.splitlines()) + 50
+
+
+def test_main_imprime_el_umbral_completo(dataset, capsys):
+    """El umbral de la cabecera debe poder copiarse; el redondeo a cuatro no sirve."""
+    csv_path, manifest_path = dataset
+    main(["--csv", str(csv_path), "--manifest", str(manifest_path)])
+    assert "umbral completo:" in capsys.readouterr().out

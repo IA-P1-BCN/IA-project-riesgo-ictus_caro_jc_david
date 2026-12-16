@@ -22,6 +22,7 @@ from src.baseline import (
     CLASS_WEIGHT,
     DEFAULT_CSV,
     DEFAULT_MANIFEST,
+    METRICS,
     build_baseline,
     compute_metrics,
     fit_baseline,
@@ -44,6 +45,47 @@ def _validate_min_precision(min_precision: float) -> float:
     return value
 
 
+def _validate_labels(y) -> np.ndarray:
+    """Rechaza etiquetas que no sean 0 o 1 en lugar de truncarlas en silencio.
+
+    `np.asarray(y, dtype=int)` convertiria [0.2, 1.8] en [0, 1] y devolveria metricas con
+    apariencia valida. Detectado por David al revisar la #76.
+    """
+    array = np.asarray(y)
+    if array.dtype == bool:
+        return array.astype(int)
+    if not np.issubdtype(array.dtype, np.number):
+        raise ValueError("Las etiquetas deben ser 0 o 1, no texto ni objetos.")
+    if not np.all(np.isfinite(array)):
+        raise ValueError("Las etiquetas deben ser 0 o 1: hay valores no finitos.")
+    if not np.all(array == np.rint(array)):
+        raise ValueError("Las etiquetas deben ser 0 o 1, no valores fraccionarios.")
+    labels = array.astype(int)
+    if not np.all(np.isin(labels, (0, 1))):
+        raise ValueError("Las etiquetas deben ser 0 o 1.")
+    return labels
+
+
+def publishable_threshold(threshold: float, y, probabilities) -> float:
+    """Menos decimales que reproducen exactamente las metricas del umbral completo.
+
+    Un umbral redondeado a ciegas no sirve para copiarlo: con min_precision 0.15, publicar
+    0.5987 en lugar del valor completo baja la precision a 0.1476 e incumple ese mismo
+    minimo. Aqui se publica el valor mas corto que conserva recall, precision y F1.
+    """
+    labels = _validate_labels(y)
+    reference = compute_metrics(labels, probabilities, threshold=float(threshold))
+    exact = ("recall", "precision", "f1")
+    for decimals in range(4, 18):
+        candidate = round(float(threshold), decimals)
+        if not 0.0 <= candidate <= 1.0:
+            continue
+        measured = compute_metrics(labels, probabilities, threshold=candidate)
+        if all(measured[metric] == reference[metric] for metric in exact):
+            return candidate
+    return float(threshold)
+
+
 def choose_threshold(y, probabilities, min_precision: float = MIN_PRECISION) -> dict[str, float]:
     """Devuelve el umbral elegido, el mínimo aplicado y las cinco métricas en ese punto.
 
@@ -51,7 +93,7 @@ def choose_threshold(y, probabilities, min_precision: float = MIN_PRECISION) -> 
     sin él se tomaría el más bajo, que detecta lo mismo con peor precisión.
     """
     floor = _validate_min_precision(min_precision)
-    labels = np.asarray(y, dtype=int)
+    labels = _validate_labels(y)
     positives = int(labels.sum())
     if positives == 0:
         raise ValueError("No hay ningún positivo en el grupo: no se puede elegir un umbral.")
@@ -74,6 +116,7 @@ def choose_threshold(y, probabilities, min_precision: float = MIN_PRECISION) -> 
 
     return {
         **compute_metrics(labels, probabilities, threshold=threshold),
+        "published_threshold": publishable_threshold(threshold, labels, probabilities),
         "min_precision": floor,
         "n_positives": positives,
     }
@@ -92,6 +135,24 @@ def precision_recall_table(
         detected = round(chosen["recall"] * chosen["n_positives"])
         rows.append({**chosen, "detected": detected})
     return rows
+
+
+def precision_recall_points(y, probabilities) -> list[dict[str, float]]:
+    """La curva entera: un punto por umbral distinto, sin seleccionar ninguno.
+
+    `precision_recall_table` resume cinco minimos de precision y sirve para decidir, pero no
+    es la curva: en validacion hay mas de mil umbrales. Detectado por David al revisar la #76.
+    """
+    labels = _validate_labels(y)
+    precision, recall, thresholds = precision_recall_curve(labels, probabilities)
+    return [
+        {
+            "threshold": float(thresholds[index]),
+            "precision": float(precision[index]),
+            "recall": float(recall[index]),
+        }
+        for index in range(len(thresholds))
+    ]
 
 
 def run_threshold(
@@ -115,12 +176,20 @@ def run_threshold(
 
 
 def _print_table(rows: list[dict[str, float]]) -> None:
-    print(f"{'min_precision':>13} {'umbral':>8} {'recall':>8} {'precision':>10} {'detecta':>9}")
+    print(f"{'min_precision':>13} {'umbral':>12} {'recall':>8} {'precision':>10} {'detecta':>9}")
     for row in rows:
         print(
-            f"{row['min_precision']:>13.2f} {row['threshold']:>8.4f} {row['recall']:>8.4f} "
-            f"{row['precision']:>10.4f} {row['detected']:>4}/{row['n_positives']:<4}"
+            f"{row['min_precision']:>13.2f} {row['published_threshold']:>12} "
+            f"{row['recall']:>8.4f} {row['precision']:>10.4f} "
+            f"{row['detected']:>4}/{row['n_positives']:<4}"
         )
+
+
+def _print_curve(points: list[dict[str, float]]) -> None:
+    print(f"# curva precision-recall en validacion: {len(points)} umbrales")
+    print(f"{'umbral':>20} {'precision':>10} {'recall':>8}")
+    for point in points:
+        print(f"{point['threshold']:>20.17g} {point['precision']:>10.4f} {point['recall']:>8.4f}")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -129,6 +198,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
     parser.add_argument("--bmi-strategy", default=BMI_STRATEGY)
     parser.add_argument("--min-precision", type=float, default=MIN_PRECISION)
+    parser.add_argument(
+        "--curve", action="store_true", help="imprime la curva completa, un punto por umbral"
+    )
     args = parser.parse_args(argv)
 
     groups = load_groups(args.csv, args.manifest)
@@ -143,14 +215,19 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     print(
-        f"umbral {chosen['threshold']:.4f} con min_precision {chosen['min_precision']:.2f} "
-        f"sobre {len(features)} pacientes de validación"
+        f"umbral {chosen['published_threshold']} con min_precision "
+        f"{chosen['min_precision']:.2f} sobre {len(features)} pacientes de validación"
     )
-    for metric, value in chosen.items():
-        if metric not in ("min_precision", "n_positives"):
-            print(f"  {metric}: {value:.4f}")
+    print(f"  umbral completo: {chosen['threshold']:.17g}")
+    for metric in METRICS:
+        # El umbral no se redondea a cuatro decimales: ese valor no reproduce sus metricas.
+        formato = ".17g" if metric == "threshold" else ".4f"
+        print(f"  {metric}: {chosen[metric]:{formato}}")
     print()
     _print_table(precision_recall_table(labels, probabilities))
+    if args.curve:
+        print()
+        _print_curve(precision_recall_points(labels, probabilities))
     return 0
 
 

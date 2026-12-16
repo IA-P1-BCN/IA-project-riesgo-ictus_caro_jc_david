@@ -68,6 +68,7 @@ Estos números son de **validación**. El test no se ha mirado y se mira una sol
 ```bash
 task model:threshold          # regla vigente, min_precision 0.13
 task model:threshold MIN=0.14 # prueba otro mínimo
+uv run python -m src.threshold --curve  # la curva entera, 1022 umbrales
 ```
 
 La regla la acordó el equipo el 15/12: **máximo recall con precisión ≥ 0.13 y, entre empates,
@@ -75,18 +76,26 @@ mayor precisión**. El desempate no es un detalle: varios umbrales alcanzan el m
 máximo, y sin él se toma el más bajo, que detecta lo mismo con peor precisión. Con 0.13 la
 diferencia es 0.4269 (278 falsos positivos) frente a 0.3975 (294), con los mismos 44 detectados.
 
-| min_precision | umbral | recall | precision | detecta |
+| min_precision | umbral publicado | recall | precision | detecta |
 |---|---|---|---|---|
-| 0.10 | 0.2688 | 0.9200 | 0.1029 | 46/50 |
+| 0.10 | 0.26879 | 0.9200 | 0.1029 | 46/50 |
 | 0.12 | 0.3588 | 0.9000 | 0.1216 | 45/50 |
-| **0.13** | **0.4269** | **0.8800** | **0.1366** | **44/50** |
+| **0.13** | **0.42687** | **0.8800** | **0.1366** | **44/50** |
 | 0.14 | 0.4728 | 0.8400 | 0.1429 | 42/50 |
-| 0.15 | 0.5987 | 0.6400 | 0.1517 | 32/50 |
+| 0.15 | 0.59866 | 0.6400 | 0.1517 | 32/50 |
 
-Frente al 0.5 declarado, el umbral elegido detecta **44 de los 50 positivos en vez de 39**, a
+Los umbrales llevan **los decimales mínimos que reproducen sus propias métricas**. Redondear
+a cuatro los rompe: 0.4269 detecta 43 en vez de 44, y 0.5987 baja la precisión a 0.1476,
+incumpliendo el mínimo de 0.15 que esa misma fila anuncia. El valor completo también se
+imprime, y no coincide entre máquinas más allá del quinto decimal.
+
+Frente al 0.5 declarado, el umbral elegido detecta **44 de los 50 pacientes con antecedentes
+de ictus en vez de 39**, a
 cambio de 40 falsas alarmas más. El salto de 0.14 a 0.15 cuesta diez pacientes por un punto de
-precisión, así que 0.13 queda justo antes del precipicio. El índice de Youden, criterio ajeno
-a esta regla, da **el mismo 0.4269**: dos caminos independientes en el mismo punto.
+precisión, así que 0.13 queda justo antes del precipicio. El índice de Youden da **el mismo
+umbral**, lo que descarta que el resultado dependa de la forma concreta de la regla; no es una
+validación independiente, porque ambas fórmulas usan los mismos pacientes y las mismas
+probabilidades. La confirmación externa sería medir en otras particiones, y eso es #18.
 
 Descartado: **máximo F1** (umbral 0.8134) detecta 16 de 50. Gana 12 puntos de precisión
 hundiendo la métrica que `ml-rules.md` declara principal.
