@@ -1,0 +1,63 @@
+# Proposal
+
+Autor: Carolay Vasquez (`carovasq`), con asistencia de IA mediante Claude Code.
+
+## Why
+
+El preprocesado común ya tiene contrato (#12) e implementación integrada (#13), y el umbral
+del baseline ya se elige con una regla publicada (#17), pero nadie ha fijado qué entrega el
+modelado a la API: con qué se carga el modelo, dónde vive ese umbral elegido y qué devuelve
+una consulta. Sin ese contrato, #35/#36 tendrían que adivinarlo y #27 podría
+empaquetar algo que la API no puede consumir. El contrato debe cerrarse antes de elegir el
+modelo final (#24) para que la API no cambie cuando se elija.
+
+## What Changes
+
+- Definir un **paquete versionado** con modelo, preprocesado ajustado y configuración
+  (umbral, nombres de entrada, versiones y procedencia), sin registros de pacientes.
+- Hacer el paquete **agnóstico al tipo de modelo**: la API consume igual el baseline de
+  scikit-learn que la red de Keras, sin cambiar su código al decidirse el final.
+- Fijar las entradas de inferencia: los diez predictores del contrato, con `bmi` como único
+  ausente admitido. Las 22 columnas son internas; ningún consumidor las construye.
+- Acordar **una sola función de inferencia** compartida: carga una vez, transforma sin
+  reajustar y no elige modelo por su cuenta.
+- Fijar el umbral como parte inmutable de la versión del modelo, no un parámetro de la
+  petición, **aplicando el pre-acuerdo del equipo del 15/12**: el umbral elegido vive dentro
+  del paquete versionado. El paquete guarda el umbral *elegido* según `baseline-training`, no
+  el 0.5 por omisión, que ese contrato conserva para comparar entre modelos.
+- Exigir comprobación de compatibilidad al cargar y fallo explícito: nunca una predicción
+  inventada, nunca datos médicos en mensajes ni en logs.
+
+## Capabilities
+
+### New Capabilities
+
+- `model-package`: empaquetado versionado del modelo con su preprocesado y configuración,
+  y función común de inferencia con umbral fijo, advertencias y fallos seguros.
+
+### Modified Capabilities
+
+Ninguna. `patient-preprocessing` (#12) se consume tal cual: este cambio no altera predictores,
+catálogo, orden de salida ni estrategias de IMC, y no regenera la reserva de #14.
+
+## Impact
+
+- Implementación posterior en **#27** (`src/train.py` escribe el paquete) y en la función
+  común de inferencia en `src/`. Dependencias ya en el lockfile; TensorFlow solo si el
+  modelo final es la red.
+- Consumidores: API (#35/#36/#37) y evaluación en test (#32) de David; despliegue (#42/#43)
+  y Docker (#38/#39) propios. La API programa contra la firma acordada aquí, sin esperar
+  al modelo final.
+- Acuerdos que cierra en `docs/agents/acuerdos.md`: «Artefacto del modelo» (formato y dónde
+  vive el umbral). La segunda mitad ya está pre-acordada desde el 15/12 y anotada por #17;
+  esta propuesta la convierte en contrato y marca la casilla. «Esquema de la API» queda para
+  #35, que es su contrato.
+- Relación con #17: aquella eligió el umbral del baseline sobre validación y publicó la regla
+  en `baseline-training`; esta fija **dónde se guarda** el umbral que se elija, sea el del
+  baseline o el de la red. El valor provisional de hoy puede cambiar en #31 sin tocar este
+  contrato.
+- Fuera de alcance: el **valor** del umbral y la regla de selección (#31), los experimentos
+  y su registro en MLflow (#28-#30), la comparación de imputaciones de IMC, la evaluación en
+  test, las rutas y el esquema JSON de la API, la base de datos y el despliegue.
+- Fijar el contrato no acredita rendimiento del modelo ni validez clínica, y no autoriza a
+  mirar el test. #19 no se cierra con estos documentos: faltan implementación y archivado.

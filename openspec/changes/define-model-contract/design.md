@@ -1,0 +1,124 @@
+# Design
+
+Autor: Carolay Vasquez (`carovasq`), con asistencia de IA mediante Claude Code.
+
+## Context
+
+Ver motivación en [proposal.md](proposal.md) y comportamiento en
+[la especificación](specs/model-package/spec.md). Base inspeccionada: `fdc0853`, con el
+contrato de preprocesado y `src/preprocess.py` ya integrados (#66, #67):
+`build_preprocessor(bmi_strategy)` devuelve un estimador clonable con `fit`, `transform`,
+`get_feature_names_out()` y 22 columnas `float32`. `docs/preprocesado.md` deja explícitamente
+el empaquetado, los hashes y MLflow para #27.
+
+Desde entonces han entrado el baseline (#69), la elección del umbral (#76) y su archivado
+(#77), así que `openspec/specs/baseline-training/` ya publica cómo se elige un umbral y que
+0.5 sigue siendo el valor por omisión. Este contrato se escribe encima de eso: el paquete
+guarda el umbral **elegido**, no el predeterminado.
+
+Este contrato recoge la propuesta de coordinación de David del 15/12 sobre preprocesado
+compartido, entrega conjunta, carga única, respuesta y fallos seguros. Los puntos de su
+mensaje que ya eran contrato de #12 no se renegocian aquí. Es propuesta para revisión de
+David (quien la consume) y co-revisión de Juan Carlos.
+
+Una mitad sí llega pre-acordada: el 15/12 el equipo decidió que **el umbral elegido vive
+dentro del paquete versionado**, y #17 lo dejó anotado en `acuerdos.md` sin marcar la casilla
+a la espera de esta propuesta. El formato del paquete, en cambio, se decide aquí y no está
+pre-acordado.
+
+## Goals / Non-Goals
+
+**Goals:** que la API pueda programarse ya, antes de conocer el modelo final; que el umbral
+viaje con el modelo; que una incompatibilidad se detecte al arrancar y no ante un paciente.
+
+**Non-Goals:** elegir el modelo final, fijar el valor del umbral o la X de la regla (#31),
+comparar imputaciones de IMC, definir rutas y JSON de la API (#35), tocar la reserva (#14)
+o mirar el test (#32).
+
+## Decisions
+
+### 1. Carpeta por versión con tres piezas, y MLflow como registro
+
+`models/<version>/` contiene `config.json` (versión, fecha, tipo, umbral, nombres de columnas,
+estrategia de IMC, semilla, versión del manifiesto, versiones de librerías y métricas de
+validación), `preprocessor.pkl` y `model.pkl` o `model.keras` según el tipo. `models/` no se
+versiona en Git y el paquete se registra además como artefacto de la ejecución de MLflow (#27),
+que es la evidencia; los ficheros son lo que consume la API.
+
+Alternativas descartadas: `mlflow.pyfunc` en producción (arrastra MLflow y sus dependencias a
+la imagen de despliegue, donde la memoria ya es un riesgo); un único pickle con todo (Keras no
+se serializa de forma fiable con pickle); solo `.keras` (no puede contener el baseline).
+
+### 2. El paquete no revela el tipo de modelo a quien lo consume
+
+`config.json` declara `kind` y la función común despacha internamente: `predict_proba` para
+scikit-learn, `predict` para Keras, normalizando ambas a la probabilidad de `stroke=1`.
+Así #36 se implementa antes de cerrar #24, y si TensorFlow no cabe en la memoria del plan
+gratuito se puede desplegar el baseline sin reescribir la API. La red es la entrega del
+nivel esencial; esto no la sustituye, solo evita que el despliegue dependa de esa incógnita.
+
+### 3. Interfaz mínima en `src/model_package.py`
+
+`load_package(ruta)` restaura y comprueba el paquete; `predict(paquete, X)` devuelve por fila
+clase, probabilidad y advertencias. La ruta llega por variable de entorno (`MODEL_PACKAGE_DIR`
+en `.env.example`), nunca por la petición, y no se busca «el último modelo»: un pickle ejecuta
+código al restaurarse, como ya advierte `docs/preprocesado.md`, y elegir solo se hace al
+entrenar. Lógica en Python con tests (regla 7); la API importa esta función, no reimplementa
+la transformación.
+
+Las advertencias del preprocesado son `UserWarning` emitidos en `transform`, así que
+`predict` las captura con `warnings.catch_warnings(record=True)` y `simplefilter("always")`,
+y las devuelve como texto. Su mensaje ya nombra solo la columna, sin el valor recibido.
+
+### 4. El umbral vive en la configuración, no en la petición
+
+Clase positiva con `probabilidad >= umbral`. El valor del baseline ya se eligió con
+validación en #17, con la regla «máximo recall con precisión ≥ X» acordada por el equipo el
+15/12, y su valor definitivo lo fija #31; se registra en MLflow (`threshold` es una de las
+métricas fijas de `ml-rules.md`). Aquí solo se fija dónde vive y que es inmutable: un formulario que deje moverlo convierte cada consulta en
+otra decisión clínica sin registro. La respuesta informa del umbral aplicado para que una
+captura de pantalla sea reproducible.
+
+### 5. La compatibilidad se comprueba con nombres, no con el número de columnas
+
+Al cargar se comparan los nombres de `config.json` con `get_feature_names_out()` del
+preprocesado restaurado y con el número de entradas que espera el modelo; además se comparan
+las versiones de scikit-learn, NumPy y, si procede, TensorFlow. Dos catálogos distintos pueden
+dar 22 columnas igualmente, y pickle no garantiza compatibilidad entre versiones: por eso el
+fallo es en la carga. El manifiesto de partición queda registrado para poder demostrar que el
+preprocesado se ajustó solo con train.
+
+## Risks / Trade-offs
+
+- **TensorFlow en el plan gratuito**: el acuerdo de despliegue vencía el 14/12 y sigue sin
+  marcar. El paquete agnóstico limita el daño, pero la comprobación de memoria sigue siendo
+  necesaria antes de prometer una red desplegada; la decisión se anota en el README.
+- **Pickle entre versiones**: mitigado registrando versiones y comprobándolas, con el lockfile
+  fijando el entorno; no se promete compatibilidad hacia atrás ni se cargan artefactos ajenos.
+- **Umbral elegido con pocos positivos**: validación con ~5 % de positivos da umbrales
+  inestables. Se registra la ejecución que lo fijó y no se retoca mirando el test.
+- **Una sola carga al arrancar**: cambiar de versión exige reiniciar el servicio. Es el
+  comportamiento buscado; recargar en caliente mezclaría versiones en una misma sesión.
+- **Advertencias en la respuesta**: informan de cobertura, no de riesgo clínico. El texto no
+  debe presentarse al paciente como diagnóstico.
+
+## Migration Plan
+
+1. Entregar #20 como contrato en su rama y PR propias, sin tocar `src/`.
+2. Implementar en #27 el escritor del paquete y la función común, con tests sintéticos;
+   David puede programar #36 contra la firma con un paquete de prueba generado por esos tests.
+3. Marcar el acuerdo «Artefacto del modelo» en `docs/agents/acuerdos.md` en la misma PR.
+4. Al elegir el modelo final (#24) se escribe una versión nueva; la API no cambia.
+5. Para revertir, se vuelve a apuntar `MODEL_PACKAGE_DIR` a la versión anterior; no se
+   sobrescriben paquetes publicados.
+
+## Verification
+
+1. `task spec:validate` y `npx -y @fission-ai/openspec@2.3.0 validate define-model-contract
+   --strict --no-interactive`: sin errores ni avisos.
+2. `task check`: puerta de calidad completa, incluidos docs y secretos.
+3. Revisión documental: que el contrato no fije el valor del umbral, no invada el esquema de
+   la API y no dé por implementado #27.
+
+Lo observado se anota en `PROJECT_LOG.md`. CI del commit publicado y revisión humana son
+hechos distintos y no se presuponen.

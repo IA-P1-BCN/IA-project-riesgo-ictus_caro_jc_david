@@ -1,0 +1,136 @@
+# Spec Delta
+
+## Purpose
+
+Entregar el modelo ya entrenado junto a su preprocesado y su configuración, de forma que
+cualquier consumidor obtenga la misma predicción con el mismo umbral, o un error explícito,
+sin reajustar nada ni exponer datos de pacientes.
+
+Autor: Carolay Vasquez (`carovasq`), con asistencia de IA mediante Claude Code.
+
+## ADDED Requirements
+
+### Requirement: Paquete versionado con modelo, preprocesado y configuración
+
+El sistema SHALL entregar el modelo como un paquete identificado por una versión, que
+contiene el modelo entrenado, el objeto de preprocesado ya ajustado y una configuración con
+umbral, tipo de modelo, nombres de las columnas de entrada del modelo, estrategia de IMC,
+semilla, versión del manifiesto de partición y versiones de las librerías usadas al entrenar.
+SHALL excluir registros de pacientes del paquete. SHALL conservar las versiones anteriores
+sin sobrescribirlas.
+
+#### Scenario: Paquete completo y sin pacientes
+- **WHEN** se escribe un paquete tras un entrenamiento
+- **THEN** contiene modelo, preprocesado ajustado y configuración con umbral y procedencia,
+  y no contiene filas, identificadores ni valores de pacientes
+
+#### Scenario: Entrenamiento posterior
+- **WHEN** se entrena otra vez con distinta configuración
+- **THEN** se escribe una versión nueva y la anterior permanece legible, sin mezclar
+  preprocesado de una versión con el modelo de otra
+
+### Requirement: Paquete independiente del tipo de modelo
+
+El sistema SHALL representar con la misma estructura un modelo de scikit-learn y uno de
+Keras, declarando su tipo en la configuración. Los consumidores SHALL cargar y consultar el
+paquete sin conocer ese tipo ni importar la librería del otro.
+
+#### Scenario: Cambio de modelo final sin tocar la API
+- **WHEN** la versión entregada pasa de la regresión logística a la red densa, o al revés
+- **THEN** la carga y la consulta siguen la misma interfaz y el consumidor no cambia su código
+
+### Requirement: Entradas de inferencia iguales al contrato de predictores
+
+El sistema SHALL aceptar los diez predictores de `patient-preprocessing` con sus nombres del
+dataset. SHALL ignorar `id` y rechazar `stroke`. `bmi` SHALL ser el único predictor que admite
+ausencia, expresada como nulo. Los consumidores SHALL NOT construir ni enviar las 22 columnas
+preparadas: el paquete las produce con su propio preprocesado.
+
+#### Scenario: IMC desconocido declarado como ausencia
+- **WHEN** llega un paciente sin IMC y el valor se envía como nulo
+- **THEN** se imputa el IMC aprendido en entrenamiento, `bmi_missing` vale 1 y la respuesta
+  advierte de que el IMC es estimado
+
+#### Scenario: Cero no significa ausencia
+- **WHEN** llega `bmi` con valor 0
+- **THEN** se rechaza por la regla de IMC positivo, sin tratarlo como dato ausente
+
+### Requirement: Función de inferencia común, cargada una sola vez
+
+El sistema SHALL ofrecer una función para cargar un paquete y otra para consultarlo, usadas
+por API, evaluación y notebooks. La carga SHALL ocurrir una vez al arrancar el proceso y
+SHALL NOT repetirse por petición. La ruta del paquete SHALL proceder de la configuración del
+entorno; SHALL NOT proceder de una petición ni elegirse automáticamente entre los paquetes
+disponibles. La consulta SHALL transformar con el preprocesado ajustado y SHALL NOT reajustarlo.
+
+#### Scenario: Varias consultas con un paquete cargado
+- **WHEN** se consultan dos lotes seguidos con el mismo paquete cargado
+- **THEN** no se vuelve a leer del disco, las estadísticas del preprocesado no cambian y la
+  misma entrada produce la misma salida
+
+#### Scenario: Origen del paquete no negociable
+- **WHEN** una petición indica otra ruta o versión de paquete
+- **THEN** se ignora esa indicación y se responde con el paquete cargado al arrancar
+
+### Requirement: Umbral propio de la versión e inmutable en inferencia
+
+El sistema SHALL guardar en la configuración del paquete el umbral elegido con validación y
+SHALL asignar la clase positiva cuando la probabilidad de `stroke=1` alcanza ese umbral.
+SHALL NOT aceptar un umbral enviado en la consulta ni editable desde un formulario.
+El umbral SHALL NOT elegirse ni ajustarse con el test.
+
+#### Scenario: Umbral aplicado desde el paquete
+- **WHEN** la probabilidad estimada es igual al umbral de la versión
+- **THEN** la clase devuelta es positiva y el umbral aplicado se informa junto a la respuesta
+
+#### Scenario: Umbral propuesto por el cliente
+- **WHEN** la consulta incluye su propio umbral
+- **THEN** no se aplica y la respuesta mantiene el umbral de la versión cargada
+
+### Requirement: Compatibilidad comprobada al cargar el paquete
+
+El sistema SHALL comprobar al cargar que los nombres de columnas declarados en la
+configuración coinciden con los que produce el preprocesado restaurado y con los que espera
+el modelo, y que las versiones de librerías registradas coinciden con las del entorno.
+SHALL fallar en la carga, no en la primera consulta, cuando algo no coincida, indicando la
+discrepancia. Contar 22 columnas SHALL NOT bastar como comprobación.
+
+#### Scenario: Preprocesado de otra versión del contrato
+- **WHEN** el preprocesado restaurado produce nombres distintos de los declarados
+- **THEN** la carga falla nombrando la discrepancia y el proceso queda sin modelo disponible,
+  sin atender consultas con un paquete a medio validar
+
+#### Scenario: Entorno con otras versiones de librerías
+- **WHEN** las versiones del entorno no coinciden con las registradas al entrenar
+- **THEN** la carga falla indicándolo, sin dar por buena la restauración
+
+### Requirement: Salida con clase, probabilidad y advertencias
+
+El sistema SHALL devolver por paciente la clase, la probabilidad de `stroke=1` y las
+advertencias emitidas por el preprocesado. SHALL comprobar que esa probabilidad es finita y
+está entre 0 y 1. Las advertencias, los mensajes de error y los registros de ejecución
+SHALL NOT incluir valores de predictores ni identificadores de pacientes.
+
+#### Scenario: Categoría válida sin ejemplos en entrenamiento
+- **WHEN** un paciente trae una categoría permitida que no se observó al ajustar
+- **THEN** la respuesta incluye la advertencia de esa columna, sin rendimiento acreditado para
+  ese caso, y la advertencia nombra la columna sin el valor recibido
+
+#### Scenario: Consulta registrada sin datos de salud
+- **WHEN** se atiende una consulta correcta y se registra su ejecución
+- **THEN** el registro permite saber qué versión respondió, sin predictores ni identificadores
+
+### Requirement: Fallo seguro en lugar de predicción inventada
+
+Ante un paquete ausente o que no superó su comprobación, una entrada inválida o una
+probabilidad fuera del rango esperado, el sistema SHALL responder con un error que identifique
+la causa. SHALL NOT devolver una clase por defecto, otro modelo de respaldo ni una probabilidad
+estimada por otro medio.
+
+#### Scenario: Salida no interpretable como probabilidad
+- **WHEN** el modelo devuelve un valor no finito o fuera de 0 a 1
+- **THEN** se responde con error y no se deriva ninguna clase de ese valor
+
+#### Scenario: Sin modelo compatible
+- **WHEN** no hay paquete cargado o su comprobación falló
+- **THEN** las consultas responden que el servicio no está listo, sin predecir

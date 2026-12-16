@@ -1,0 +1,60 @@
+# Tasks
+
+Autor: Carolay Vasquez (`carovasq`), con asistencia de IA mediante Claude Code.
+
+Plan de implementación de **#27**, no trabajo ya ejecutado al preparar #20. Cada tarea cabe
+en un tramo de hasta dos horas; si se pasa, se divide antes de ampliar el alcance. Tests
+sintéticos primero: fallo esperado, código, verde. Ningún test usa el CSV real ni el test.
+
+## 1. Escritura del paquete
+
+- [ ] 1.1 Escribir `config.json` con versión, fecha, tipo, umbral, nombres de columnas,
+  estrategia de IMC, semilla, versión del manifiesto y versiones de librerías. Probar que
+  los nombres salen de `get_feature_names_out()` y no de una lista copiada, que no hay
+  valores de pacientes y que una versión nueva no sobrescribe la anterior.
+- [ ] 1.2 Guardar preprocesado y modelo según el tipo (`preprocessor.pkl` y `model.pkl` o
+  `model.keras`). Probar ida y vuelta de ambos tipos con un modelo sintético diminuto y que
+  el estado restaurado transforma igual que el original.
+
+## 2. Carga y comprobación
+
+- [ ] 2.1 Implementar `load_package(ruta)` con la comprobación de nombres contra el
+  preprocesado restaurado y contra las entradas que espera el modelo. Probar: paquete
+  correcto, nombres distintos con las mismas 22 columnas, pieza ausente y `config.json`
+  incompleto. El error nombra la discrepancia y no deja un paquete a medio validar.
+- [ ] 2.2 Comprobar versiones de librerías registradas frente al entorno y leer la ruta de
+  `MODEL_PACKAGE_DIR`. Probar que una ruta recibida como argumento de consulta no se usa,
+  que no se busca el paquete más reciente y añadir la variable a `.env.example`.
+
+## 3. Consulta
+
+- [ ] 3.1 Implementar `predict(paquete, X)`: transformar sin reajustar, obtener la
+  probabilidad de `stroke=1` para ambos tipos y aplicar el umbral del paquete. Probar el
+  límite exacto `probabilidad == umbral`, que dos consultas seguidas no leen del disco y que
+  el preprocesado no cambia entre consultas.
+- [ ] 3.2 Capturar y devolver las advertencias del preprocesado; propagar como error las
+  entradas inválidas y rechazar una probabilidad no finita o fuera de 0 a 1. Probar categoría
+  válida no observada, `bmi` nulo frente a `bmi` igual a 0, `stroke` presente, valor fuera
+  del catálogo y salida inválida simulada. Ningún mensaje ni log incluye valores de pacientes.
+
+## 4. Integración
+
+- [ ] 4.1 Registrar el paquete como artefacto de la ejecución de MLflow en `src/train.py`,
+  junto a parámetros, semilla y las cinco métricas fijas de `ml-rules.md`. Probar con un
+  almacén temporal que el artefacto queda asociado a la ejecución y que no se suben datos de
+  entrada. Añadir `models/` a `.gitignore` si no está.
+- [ ] 4.2 Documentar en `docs/` el paquete y la función común (piezas, variable de entorno,
+  qué devuelve, qué falla), enlazar desde README y marcar «Artefacto del modelo» en
+  `docs/agents/acuerdos.md`. Verificar con `task docs:check` y `task check`.
+
+## Workflow follow-up
+
+- #20 se entrega como contrato en su rama y PR propias. Revisa David (quien lo consume) y
+  co-revisa Juan Carlos sin bloquear; documentación completa no es aprobación ni implementación.
+- Acordar con David la firma antes de que empiece #36, para que la API no espere al modelo final.
+- El umbral del baseline ya tiene un valor provisional desde #17, elegido en validación con
+  la regla del equipo; el definitivo llega de #31 y los experimentos de #28-#30. Esta
+  implementación no los adelanta ni autoriza a mirar el test.
+- Commit, push, PR, solicitudes de revisión y cierre de issues requieren autorización expresa.
+- Tras el merge, archivar con `task spec:archive ID=define-model-contract` en una PR pequeña.
+  #20 no se cierra hasta que la propuesta esté archivada.
