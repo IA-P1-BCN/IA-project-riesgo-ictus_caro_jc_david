@@ -179,7 +179,7 @@ def _print_table(rows: list[dict[str, float]]) -> None:
     print(f"{'min_precision':>13} {'umbral':>12} {'recall':>8} {'precision':>10} {'detecta':>9}")
     for row in rows:
         print(
-            f"{row['min_precision']:>13.2f} {row['published_threshold']:>12} "
+            f"{row['min_precision']:>13.10g} {row['published_threshold']:>12} "
             f"{row['recall']:>8.4f} {row['precision']:>10.4f} "
             f"{row['detected']:>4}/{row['n_positives']:<4}"
         )
@@ -216,7 +216,7 @@ def main(argv: list[str] | None = None) -> int:
 
     print(
         f"umbral {chosen['published_threshold']} con min_precision "
-        f"{chosen['min_precision']:.2f} sobre {len(features)} pacientes de validación"
+        f"{chosen['min_precision']:.10g} sobre {len(features)} pacientes de validación"
     )
     print(f"  umbral completo: {chosen['threshold']:.17g}")
     for metric in METRICS:

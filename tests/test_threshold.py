@@ -388,3 +388,24 @@ def test_main_imprime_el_umbral_completo(dataset, capsys):
     csv_path, manifest_path = dataset
     main(["--csv", str(csv_path), "--manifest", str(manifest_path)])
     assert "umbral completo:" in capsys.readouterr().out
+
+
+def test_main_anuncia_el_minimo_sin_perder_decimales(dataset, capsys):
+    """Con --min-precision 0.135 se aplicaba 0.135 pero se anunciaba 0.14.
+
+    La salida parecia incumplir su propia condicion: precision obtenida 0.1366 frente a un
+    minimo anunciado de 0.14. Detectado por David al revisar la #76.
+    """
+    csv_path, manifest_path = dataset
+    main(["--csv", str(csv_path), "--manifest", str(manifest_path), "--min-precision", "0.135"])
+    salida = capsys.readouterr().out
+    assert "0.135" in salida
+    assert "min_precision 0.14 " not in salida
+
+
+def test_el_minimo_anunciado_no_supera_al_aplicado(dataset, capsys):
+    """Ningun minimo impreso puede ser mayor que el que de verdad se aplico."""
+    csv_path, manifest_path = dataset
+    for value in ("0.135", "0.1234", "0.2"):
+        main(["--csv", str(csv_path), "--manifest", str(manifest_path), "--min-precision", value])
+        assert value in capsys.readouterr().out, value

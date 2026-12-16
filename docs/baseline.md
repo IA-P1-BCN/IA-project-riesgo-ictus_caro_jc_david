@@ -95,7 +95,9 @@ cambio de 40 falsas alarmas más. El salto de 0.14 a 0.15 cuesta diez pacientes 
 precisión, así que 0.13 queda justo antes del precipicio. El índice de Youden da **el mismo
 umbral**, lo que descarta que el resultado dependa de la forma concreta de la regla; no es una
 validación independiente, porque ambas fórmulas usan los mismos pacientes y las mismas
-probabilidades. La confirmación externa sería medir en otras particiones, y eso es #18.
+probabilidades. La validación cruzada de #18 tampoco lo confirmaría desde fuera: mide la
+variación interna del propio grupo de entrenamiento. Confirmación externa solo la daría el
+grupo `test`, que se mira una sola vez y en #32.
 
 Descartado: **máximo F1** (umbral 0.8134) detecta 16 de 50. Gana 12 puntos de precisión
 hundiendo la métrica que `ml-rules.md` declara principal.

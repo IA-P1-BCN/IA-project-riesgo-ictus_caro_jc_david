@@ -63,8 +63,10 @@ descarta por mala, sino por redundante: **da exactamente el mismo umbral** que l
 equipo con X = 0.13. Eso **no es una validación independiente**: las dos fórmulas se calculan
 sobre los mismos 1022 pacientes y las mismas probabilidades, así que su coincidencia es
 coherencia interna, no confirmación externa. Lo que sí descarta es que el umbral dependa de
-la forma concreta de la regla. La confirmación externa sería medir en otras particiones, que
-es #18. Matiz señalado por David al revisar la #76.
+la forma concreta de la regla. La validación cruzada de #18 **tampoco es confirmación
+externa**: mide la variación interna del mismo grupo de entrenamiento, no el comportamiento
+sobre datos ajenos. Confirmación externa solo la daría el grupo `test`, que se mira una vez
+y en #32. Matices señalados por David al revisar la #76.
 
 ### X = 0.13 es provisional y no cierra el acuerdo
 
@@ -113,9 +115,9 @@ importa deja ese contrato quieto y hace visible en el diff qué pertenece a #17.
 ## Risks / Trade-offs
 
 - **Una sola partición.** 50 positivos: un paciente mueve el recall dos puntos. X = 0.13 es
-  un valor redondo a propósito, para no ajustar a ruido. La variación la mide #18, que hoy
-  está cerrada sin implementación: mientras no exista, esta fragilidad se declara y no se
-  disimula.
+  un valor redondo a propósito, para no ajustar a ruido. La variación interna la mediría #18,
+  que hoy está cerrada sin implementación; aun con ella, seguiría siendo variación dentro del
+  mismo entrenamiento. Mientras no exista, esta fragilidad se declara y no se disimula.
 - **278 falsas alarmas.** De cada 100 avisos, 13 corresponden a pacientes con antecedentes
   de ictus observados. Es casi el triple que avisar al azar (4.89 %), pero sigue siendo un
   cribado: el aviso significa «revisar», nunca «diagnosticar». La columna `stroke` registra
