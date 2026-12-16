@@ -607,3 +607,62 @@ def test_source_fingerprints_ignore_line_endings(
         "la huella del lockfile cambió solo por los finales de línea: el control de "
         "procedencia pedirá regenerar reports/ sin que ninguna fuente haya cambiado"
     )
+
+
+def test_report_attests_the_notebook_actually_executed(
+    executed_eda, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """La huella acredita el notebook ejecutado, no una ruta fija del repositorio (#86).
+
+    `notebook_source_sha256` es la garantía de procedencia del informe: es lo que
+    permite afirmar, semanas después, con qué código se generaron los agregados
+    publicados. Si puede señalar a un fichero distinto del que corrió, no acredita nada.
+
+    La copia se modifica en una celda de texto, no de código: entra en la huella, que
+    cubre todas las celdas, y no altera lo que se ejecuta. Así la prueba aísla la
+    procedencia de cualquier cambio de comportamiento.
+    """
+    original_root, _, _, _ = executed_eda
+    for relative in ("AGENTS.md", "uv.lock", "data/stroke.csv", "data/splits/manifest.json"):
+        dest = tmp_path / relative
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(original_root / relative, dest)
+    notebook = json.loads(NOTEBOOK.read_text(encoding="utf-8"))
+    markdown = next(c for c in notebook["cells"] if c["cell_type"] == "markdown")
+    markdown["source"].append("\n\nNota añadida solo para esta prueba de procedencia.\n")
+    copy = tmp_path / "copia-modificada.ipynb"
+    copy.write_text(json.dumps(notebook, ensure_ascii=False), encoding="utf-8")
+    sources = [
+        {"cell_type": cell["cell_type"], "source": "".join(cell["source"])}
+        for cell in notebook["cells"]
+    ]
+    expected = hashlib.sha256(
+        json.dumps(sources, ensure_ascii=False, sort_keys=True).encode()
+    ).hexdigest()
+    repository_digest = json.loads(
+        (original_root / "reports/eda_summary.json").read_text(encoding="utf-8")
+    )["notebook_source_sha256"]
+    assert expected != repository_digest, "la copia debe diferir, o la prueba no comprueba nada"
+    monkeypatch.setenv("EDA_ROOT", str(tmp_path))
+    with contextlib.redirect_stdout(io.StringIO()):
+        run_notebook(copy)
+    report = json.loads((tmp_path / "reports/eda_summary.json").read_text(encoding="utf-8"))
+    assert report["notebook_source_sha256"] == expected, (
+        "el informe declara la huella de otro notebook: atribuye sus agregados a un "
+        "fichero que no los produjo"
+    )
+
+
+def test_summary_cell_falls_back_to_the_repository_notebook() -> None:
+    """Sin la variable inyectada, la celda recurre al notebook del repositorio (#86).
+
+    Es el camino de Jupyter, que `docs/eda.md` documenta: las celdas se ejecutan en
+    orden sin el ejecutor compartido, así que nadie inyecta nada y la celda debe
+    seguir funcionando en lugar de fallar por una clave ausente.
+    """
+    cells = json.loads(NOTEBOOK.read_text(encoding="utf-8"))["cells"]
+    lines = [line for cell in cells for line in cell["source"] if "__notebook_path__" in line]
+    assert len(lines) == 1, "se espera una sola lectura de la variable inyectada"
+    namespace: dict[str, object] = {"Path": Path, "ROOT": ROOT}
+    exec(lines[0].strip(), namespace)
+    assert namespace["notebook_path"] == ROOT / "notebooks/01_eda.ipynb"

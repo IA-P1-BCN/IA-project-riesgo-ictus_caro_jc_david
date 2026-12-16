@@ -253,3 +253,29 @@ Queda un riesgo residual, común a cualquier precisión fija: un valor que cayer
 frontera de redondeo podría todavía diferir entre plataformas. No se ha observado, y cubrirlo
 exigiría renunciar a versionar `reports/` o a publicar `figures_sha256`, que son las otras dos
 salidas que #73 consideró.
+
+## Qué acredita la huella del notebook (#86)
+
+`notebook_source_sha256` acredita **el notebook que el ejecutor interpretó en esa ejecución**,
+no una ruta fija. `src/eda.py` publica en el espacio de nombres `__notebook_path__`, la ruta
+resuelta del fichero que está ejecutando, y la celda del resumen hashea ese fichero:
+
+```python
+notebook_path = Path(globals().get("__notebook_path__", ROOT / "notebooks/01_eda.ipynb"))
+```
+
+Antes leía la ruta del repositorio pase lo que pase, así que `run_notebook(Path("otro.ipynb"))`
+publicaba un informe que declaraba la huella del notebook intacto mientras los números venían
+de otro fichero. Una huella que puede señalar a un fichero distinto del ejecutado no acredita
+nada, y es justo lo que permite afirmar semanas después con qué código se obtuvieron los
+agregados publicados.
+
+Al ejecutar las celdas a mano en Jupyter nadie inyecta esa variable, así que la celda recurre
+a la ruta del repositorio, que es la correcta en ese caso. Quien renombre `__notebook_path__`
+debe cambiar las dos partes: es un contrato entre el ejecutor y el notebook, documentado en el
+docstring de `run_notebook`.
+
+La huella se calcula sobre las celdas ya interpretadas —  tipo y fuente de cada una, también
+las de texto— y no sobre los bytes del `.ipynb`, así que no depende de sus finales de línea.
+Las de `src/eda.py` y `uv.lock` tampoco, desde #85. Esto cierra un error, no un ataque: una
+celda que reescriba la variable inyectada puede seguir mintiendo.
