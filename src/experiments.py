@@ -6,7 +6,7 @@ fijas en validación. No contiene pacientes ni rutas locales.
 
 Por eso la escritura mezcla en vez de sobrescribir: cada persona exporta únicamente las
 ejecuciones de su propio almacén, y sobrescribir borraría las de los demás sin avisar (#30).
-Una ejecución con el mismo nombre se actualiza; las que no están en el almacén local se
+Una ejecución con el mismo `run_id` se actualiza; las que no están en el almacén local se
 conservan tal cual.
 """
 
@@ -33,6 +33,8 @@ PARAMS = (
     "best_epoch",
 )
 COLUMNS = ("run_name", "run_id", "author", "model", *PARAMS, *METRICS, "package_version")
+# Columnas añadidas en #30: las filas publicadas antes no las traen.
+ADDED = ("run_id", "imbalance", "class_weight")
 
 
 def collect_runs(experiment: str = EXPERIMENT) -> list[dict]:
@@ -68,24 +70,32 @@ def published_rows(path: Path = DEFAULT_OUTPUT) -> list[dict]:
         return list(csv.DictReader(file))
 
 
-def _key(row: dict) -> str:
-    """La identidad de una ejecución es su run_id; el nombre no, porque MLflow lo repite."""
-    return row.get("run_id") or f"nombre:{row['run_name']}"
+def _same_published_data(old: dict, new: dict) -> bool:
+    """¿La fila nueva repite todo lo que publicó la antigua?
+
+    Las columnas de #30 no existían entonces y no se comparan. `package_version` termina en
+    el principio del run_id, así que dos ejecuciones con paquete nunca se confunden.
+    """
+    return all(
+        str(old.get(name) or "") == str(new.get(name, "")) for name in COLUMNS if name not in ADDED
+    )
 
 
 def merge_rows(published: list[dict], fresh: list[dict]) -> list[dict]:
-    """Las recién exportadas mandan sobre la misma ejecución; las demás se conservan.
+    """Actualiza las ejecuciones reexportadas y conserva todas las demás.
 
-    Mezclar por nombre perdía ejecuciones: MLflow permite dos distintas con el mismo
-    `run_name` y quedaba una sola fila (lo encontró David al revisar la #99). La clave es
-    `run_id`. Las filas publicadas antes de que existiera esa columna se identifican por
-    nombre, y si su ejecución vuelve a exportarse la fila se actualiza en vez de duplicarse.
+    La identidad es `run_id`: MLflow permite repetir `run_name`. Las filas publicadas antes de
+    existir esa columna solo se sustituyen si la nueva repite todos sus datos; compartir el
+    nombre no basta, y ante la duda se conservan las dos (revisión de David en la #99).
     """
-    merged = {_key(row): row for row in published}
+    fresh_ids = {row["run_id"] for row in fresh}
+    kept = [row for row in published if not row.get("run_id") or row["run_id"] not in fresh_ids]
     for row in fresh:
-        merged.pop(f"nombre:{row['run_name']}", None)
-        merged[_key(row)] = row
-    return sorted(merged.values(), key=lambda row: (row["run_name"], row.get("run_id", "")))
+        for old in kept:
+            if not old.get("run_id") and _same_published_data(old, row):
+                kept.remove(old)
+                break
+    return sorted([*kept, *fresh], key=lambda row: (row["run_name"], row.get("run_id") or ""))
 
 
 def write_csv(rows: list[dict], path: Path = DEFAULT_OUTPUT) -> Path:
@@ -110,8 +120,11 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Error: {error}", file=sys.stderr)
         return 1
     path = write_csv(rows, args.output)
-    total = len(published_rows(path))
-    print(f"{len(rows)} ejecuciones de este equipo; {total} en {path}")
+    published = published_rows(path)
+    print(f"{len(rows)} ejecuciones de este equipo; {len(published)} en {path}")
+    pending = sum(not row["run_id"] for row in published)
+    if pending:
+        print(f"{pending} filas antiguas sin run_id: identidad pendiente, se conservan.")
     for row in rows:
         metrics = " ".join(f"{name}={float(row[name]):.4f}" for name in METRICS if row[name] != "")
         print(f"- {row['run_name']} ({row['model']}, {row['author']}): {metrics}")

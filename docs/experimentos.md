@@ -109,17 +109,18 @@ criterio de parada, no del sobremuestreo. Queda anotado como límite, no como co
 umbral solo; en la red es la mejor medida. `red-class-weight` reproduce `red-base` en las cinco
 métricas, lo que confirma que hacer la estrategia explícita no cambió el comportamiento anterior.
 
-En el baseline esas dos ejecuciones coinciden en recall, precisión, F1 y AUC pero publican el
-umbral con distinto número de decimales (0.42687 y 0.4268687). Las métricas dependen del orden de
-las probabilidades y no se mueven; el valor del umbral sí se mueve unos ULP entre plataformas, y
-`publishable_threshold` necesita entonces más o menos decimales para reproducirlas. Mismo
-fenómeno que #73, ahora en el umbral del paquete. No cambia a quién detecta el modelo.
+`logreg-class-weight` y `logreg-median` son la misma configuración y coinciden en recall,
+precisión, F1 y AUC, pero publican umbrales distintos: 0.42687 y 0.4268687. El valor sin redondear
+en Windows es 0.4268713, unas 2,6e-6 por encima del publicado desde el otro equipo: los dos ajustes
+no son idénticos, aunque ordenan igual a los pacientes. La causa no está medida. No cambia a quién
+detecta el modelo en validación.
 
 ## Evidencia compartida y su límite
 
 `mlflow.db` es local. Cada persona exporta solo sus ejecuciones, de modo que `task mlflow:export`
 **mezcla** con lo que ya hay en `reports/experimentos.csv` en vez de sobrescribirlo: una ejecución
-con el mismo nombre se actualiza y las de otras máquinas se conservan. Antes sobrescribía, y
+con el mismo `run_id` se actualiza y las de otras máquinas se conservan. Las 37 filas anteriores a
+esa columna solo se sustituyen si la nueva repite todos sus datos; si no, quedan las dos. Antes sobrescribía, y
 exportar desde un equipo borraba las 37 filas de los demás sin avisar (detectado al hacer #30).
 El acuerdo de evidencia sigue sin cerrar en [acuerdos](agents/acuerdos.md).
 

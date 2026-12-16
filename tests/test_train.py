@@ -237,3 +237,30 @@ def test_la_evidencia_identifica_la_ejecucion(store, logreg_run):
     assert "run_id" in COLUMNS
     rows = {row["run_name"]: row for row in collect_runs()}
     assert rows["logreg-base"]["run_id"] == logreg_run["run_id"]
+
+
+def test_una_fila_antigua_se_conserva_si_la_nueva_solo_comparte_el_nombre():
+    """Compartir nombre no prueba que sea la misma ejecución (segunda revisión de David)."""
+    from src.experiments import merge_rows
+
+    antigua = {"run_name": "red-base", "author": "jcxk", "package_version": "red-base-c518359d"}
+    otra = {
+        "run_name": "red-base",
+        "run_id": "ddd",
+        "author": "otra",
+        "package_version": "red-base-ddd",
+    }
+    merged = merge_rows([antigua], [otra])
+    assert len(merged) == 2
+    assert antigua in merged
+    assert len(merge_rows(merged, [otra])) == 2
+
+
+def test_dos_filas_antiguas_con_el_mismo_nombre_se_conservan():
+    from src.experiments import merge_rows
+
+    antiguas = [
+        {"run_name": "red-base", "recall": "0.8"},
+        {"run_name": "red-base", "recall": "0.9"},
+    ]
+    assert len(merge_rows(antiguas, [])) == 2

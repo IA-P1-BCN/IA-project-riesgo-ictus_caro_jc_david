@@ -16,6 +16,7 @@ Plan de #30 y #31. Tests con pacientes sintéticos y MLflow temporal; ninguno le
 - [x] 2.1 Seis ejecuciones reales (tres estrategias x dos modelos) y `task mlflow:export`.
 - [x] 2.2 Lectura de los resultados en `docs/experimentos.md`.
 - [x] 2.3 Comprobación en Windows nativo (regla 9).
+- [x] 2.4 Exportación sin pérdida de evidencia: mezcla por `run_id` y filas antiguas conservadas.
 
 ## 3. Regla de selección (#31)
 

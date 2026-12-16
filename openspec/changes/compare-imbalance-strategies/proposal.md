@@ -31,8 +31,8 @@ final, antes de mirar el test. Sin la comparación, la regla se escribiría sin 
 
 ### Modified Capabilities
 
-Ninguna. `experiment-tracking` sigue igual: la estrategia es un parámetro más de la ejecución y
-las cinco métricas no cambian.
+- `experiment-tracking`: la exportación mezcla por `run_id` con lo ya publicado en vez de
+  sobrescribirlo, e incluye la estrategia de desbalance. Las cinco métricas no cambian.
 
 ## Impact
 
