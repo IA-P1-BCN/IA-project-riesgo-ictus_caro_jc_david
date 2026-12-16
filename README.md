@@ -29,8 +29,8 @@ recall de la clase positiva: no detectar un ictus cuesta más que una falsa alar
 
 **Elegido `red-optuna`**: red densa de 32 unidades, Dropout 0.5, L2 7.3e-5, desbalance tratado con
 `class_weight`. La mejor de 43 ejecuciones. En validación detecta **45 de 50** ictus con precisión
-0.1520: marca 296 pacientes de 1.022 y 251 están sanos. La elección no depende del 0.13, porque
-cualquier mínimo entre 0.10 y 0.15 da el mismo umbral (0.5137) y el mismo modelo. Evidencia en
+0.1520: marca 296 pacientes de 1.022 y 251 están sanos. Con este modelo el umbral elegido es el
+mismo (0.5137) para todo mínimo entre 0.10 y 0.15, así que el 0.13 no lo mueve. Evidencia en
 [docs/experimentos.md](docs/experimentos.md). El test se mira una sola vez, en #32.
 
 ## Estado

@@ -189,3 +189,51 @@ def test_reexportar_actualiza_la_fila_en_vez_de_duplicarla(store, logreg_run, tm
     write_csv(collect_runs(), path)
     write_csv(collect_runs(), path)
     assert _nombres(path).count("logreg-base") == 1
+
+
+def test_dos_ejecuciones_distintas_con_el_mismo_nombre_se_conservan():
+    """MLflow permite repetir run_name; mezclar por nombre perdia una (revision de David)."""
+    from src.experiments import merge_rows
+
+    primera = {"run_name": "red-base", "run_id": "aaa", "recall": "0.8"}
+    segunda = {"run_name": "red-base", "run_id": "bbb", "recall": "0.9"}
+    assert len(merge_rows([], [primera, segunda])) == 2
+    assert len(merge_rows([primera], [segunda])) == 2
+
+
+def test_reexportar_la_misma_ejecucion_la_actualiza_sin_duplicarla():
+    from src.experiments import merge_rows
+
+    antes = {"run_name": "red-base", "run_id": "aaa", "recall": "0.8"}
+    despues = {"run_name": "red-base", "run_id": "aaa", "recall": "0.9"}
+    merged = merge_rows([antes], [despues])
+    assert len(merged) == 1
+    assert merged[0]["recall"] == "0.9"
+
+
+def test_una_fila_publicada_sin_run_id_se_conserva():
+    """Las 37 filas anteriores a #30 no traen run_id y son evidencia igual."""
+    from src.experiments import merge_rows
+
+    antigua = {"run_name": "logreg-median", "run_id": "", "recall": "0.88"}
+    nueva = {"run_name": "red-base", "run_id": "aaa", "recall": "0.9"}
+    nombres = [row["run_name"] for row in merge_rows([antigua], [nueva])]
+    assert nombres == ["logreg-median", "red-base"]
+
+
+def test_una_fila_antigua_no_se_duplica_al_reexportar_su_ejecucion():
+    from src.experiments import merge_rows
+
+    antigua = {"run_name": "logreg-median", "run_id": "", "recall": "0.88"}
+    misma = {"run_name": "logreg-median", "run_id": "ccc", "recall": "0.88"}
+    merged = merge_rows([antigua], [misma])
+    assert len(merged) == 1
+    assert merged[0]["run_id"] == "ccc"
+
+
+def test_la_evidencia_identifica_la_ejecucion(store, logreg_run):
+    from src.experiments import COLUMNS, collect_runs
+
+    assert "run_id" in COLUMNS
+    rows = {row["run_name"]: row for row in collect_runs()}
+    assert rows["logreg-base"]["run_id"] == logreg_run["run_id"]

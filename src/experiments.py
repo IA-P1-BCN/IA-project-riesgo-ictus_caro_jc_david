@@ -32,7 +32,7 @@ PARAMS = (
     "learning_rate",
     "best_epoch",
 )
-COLUMNS = ("run_name", "author", "model", *PARAMS, *METRICS, "package_version")
+COLUMNS = ("run_name", "run_id", "author", "model", *PARAMS, *METRICS, "package_version")
 
 
 def collect_runs(experiment: str = EXPERIMENT) -> list[dict]:
@@ -49,6 +49,7 @@ def collect_runs(experiment: str = EXPERIMENT) -> list[dict]:
     for run in runs:
         row = {
             "run_name": run.info.run_name,
+            "run_id": run.info.run_id,
             "author": run.data.tags.get("author", ""),
             "model": run.data.tags.get("model", ""),
             "package_version": run.data.tags.get("package_version", ""),
@@ -67,11 +68,24 @@ def published_rows(path: Path = DEFAULT_OUTPUT) -> list[dict]:
         return list(csv.DictReader(file))
 
 
+def _key(row: dict) -> str:
+    """La identidad de una ejecución es su run_id; el nombre no, porque MLflow lo repite."""
+    return row.get("run_id") or f"nombre:{row['run_name']}"
+
+
 def merge_rows(published: list[dict], fresh: list[dict]) -> list[dict]:
-    """Las recién exportadas mandan sobre las publicadas con el mismo nombre."""
-    merged = {row["run_name"]: row for row in published}
-    merged.update({row["run_name"]: row for row in fresh})
-    return sorted(merged.values(), key=lambda row: row["run_name"])
+    """Las recién exportadas mandan sobre la misma ejecución; las demás se conservan.
+
+    Mezclar por nombre perdía ejecuciones: MLflow permite dos distintas con el mismo
+    `run_name` y quedaba una sola fila (lo encontró David al revisar la #99). La clave es
+    `run_id`. Las filas publicadas antes de que existiera esa columna se identifican por
+    nombre, y si su ejecución vuelve a exportarse la fila se actualiza en vez de duplicarse.
+    """
+    merged = {_key(row): row for row in published}
+    for row in fresh:
+        merged.pop(f"nombre:{row['run_name']}", None)
+        merged[_key(row)] = row
+    return sorted(merged.values(), key=lambda row: (row["run_name"], row.get("run_id", "")))
 
 
 def write_csv(rows: list[dict], path: Path = DEFAULT_OUTPUT) -> Path:

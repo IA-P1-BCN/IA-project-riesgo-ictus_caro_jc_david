@@ -44,10 +44,15 @@ el modelo elegido, en validación:
 | 0.18 | 0.6904 | 0.5400 | 0.1812 | 27/50 | 122 |
 | 0.20 | 0.7559 | 0.3800 | 0.2184 | 19/50 | 68 |
 
-**Se confirma 0.13.** No porque sea especial, sino porque la decisión es insensible a él: todo el
-tramo de 0.10 a 0.15 lleva al mismo umbral y al mismo modelo. El mínimo solo empieza a morder en
-0.16, donde comprar 1,2 puntos de precisión cuesta 11 pacientes sin detectar. Confirmar el valor
-ya acordado mantiene además comparables las 43 ejecuciones ya publicadas.
+**Se confirma 0.13.** No porque sea especial, sino porque no mueve el punto de operación del
+modelo elegido: todo el tramo de 0.10 a 0.15 lleva al mismo umbral, 0.5137. El mínimo solo empieza
+a morder en 0.16, donde comprar 1,2 puntos de precisión cuesta 11 pacientes sin detectar.
+Confirmar el valor ya acordado mantiene además comparables las 43 ejecuciones ya publicadas.
+
+**Hasta dónde llega esa medida.** La tabla es de `red-optuna`, así que acredita la estabilidad de
+*su* umbral, no que siga ganando a las demás candidatas en todo el intervalo: para eso haría falta
+la curva de cada una, que no está medida (lo señaló David al revisar la #99). En 0.13, el mínimo
+acordado, gana con 45 de 50 y la mayor precisión del grupo que llega a ese recall.
 
 **Modelo final: `red-optuna`.** Aplicando la regla a las 43 ejecuciones gana con 45 de 50 y la
 mayor precisión del grupo que llega a ese recall (0.1520 frente a 0.1475 de `red-base`). Se
