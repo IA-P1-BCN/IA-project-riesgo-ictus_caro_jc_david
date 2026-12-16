@@ -191,3 +191,38 @@ Esta distinción no equivale a un control físico de acceso al test.
 3. La simulación local no certifica una ejecución nativa de Windows ni identidad visual
    universal de SVG entre sistemas. La verificación nativa sigue pendiente hasta recibir
    evidencia de esa máquina; la codificación explícita no modifica la configuración del sistema.
+
+## Finales de línea reproducibles (#73)
+
+Los cuatro SVG y el resumen JSON se escriben en UTF-8 con LF explícito (`newline="\n"`).
+Sin ese parámetro, Windows convierte los saltos de línea a CRLF al escribir: cambian los
+bytes y sus hashes aunque el gráfico sea el mismo. Se conservan `reports/` versionado y
+`figures_sha256` calculado sobre los bytes reales; no se ocultan diferencias normalizando
+el hash. No cambian los cálculos, las figuras ni la supresión de grupos pequeños.
+
+Verificación de la corrección:
+
+1. **Versión y requisitos:** usar `fix/73-eda-line-endings` (o su commit publicado), con
+   el entorno del README y el mismo CSV/manifiesto compartido. `git status --short --branch`
+   solo consulta el estado. Para comprobar limpieza, partir de `reports/` sin cambios;
+   no descartar modificaciones propias.
+2. **Regresión sintética:** `uv run pytest -q tests/test_eda_notebook.py -k crlf`.
+   Esperado: dos casos correctos. Simula la conversión de texto a CRLF mediante I/O real,
+   comprueba primero que la simulación funciona y después compara SVG/JSON byte a byte
+   con una ejecución normal. Solo escribe temporales y cachés locales; no envía datos.
+3. **Windows nativo (Caro):** ejecutar `task eda:run` dos veces. Reemplaza únicamente
+   los agregados de `reports/`, no CSV/manifiesto ni notebook; no publica ni entrena modelos.
+   Después ejecutar `git diff --exit-code -- reports/` y
+   `git status --short -- reports/` (solo lectura). Esperado: salida vacía y éxito del diff.
+   Ejecutar también `task check`; debe pasar. Esto no autoriza aprobar ni integrar la PR.
+4. **Si falla:** conservar el diff y comunicar versiones de Python, sistema y dependencias,
+   y qué archivo cambia. No regenerar el manifiesto ni aceptar hashes nuevos para ocultar
+   la discrepancia. Las fuentes tipográficas y otras diferencias entre plataformas requieren
+   investigación propia: esta corrección resuelve la conversión de saltos de línea.
+
+Evidencia local del 16/12/2026 (macOS arm64): ambos casos fallaron por CRLF antes del cambio
+y pasaron después. Dos ejecuciones aisladas con el CSV verificado, seleccionando solo train
+para los agregados, produjeron resultados idénticos: los cuatro SVG conservaron sus bytes y
+el JSON cambió únicamente en `notebook_source_sha256`, por la edición del código fuente.
+CSV y manifiesto originales permanecieron intactos. Windows nativo y CI del nuevo commit
+siguen pendientes; la simulación no los sustituye.
