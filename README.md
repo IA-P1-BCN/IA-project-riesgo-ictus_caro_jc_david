@@ -19,6 +19,7 @@ task data:split    # valida la reserva compartida; ver docs/particion.md
 task eda:run       # EDA con ejecutor Python compartido; ver docs/eda.md
 task model:baseline # baseline de regresión logística; ver docs/baseline.md
 task model:threshold # elige el umbral en validación (#17)
+task model:network # red densa Keras; model:compare la compara con el baseline
 task               # lista todos los comandos
 task check         # puerta de calidad antes de una PR
 ```
@@ -29,7 +30,7 @@ Seguimiento en el [tablero](https://github.com/orgs/IA-P1-BCN/projects/80).
 Cobertura de cada criterio de evaluación: [docs/evaluacion.md](docs/evaluacion.md).
 
 - [ ] H1 · Repo, tablero, EDA y baseline (11/12)
-- [ ] H2 · Red neuronal Keras (14/12)
+- [x] H2 · Red neuronal Keras (14/12)
 - [ ] H3 · Experimentos MLflow (15/12)
 - [ ] H4 · API o app en local (16/12)
 - [ ] H5 · README, informe y demo (entrega: 17/12, 23:00)
@@ -44,7 +45,7 @@ Cobertura de cada criterio de evaluación: [docs/evaluacion.md](docs/evaluacion.
 | revisar el contrato de preprocesado (#12) | [spec OpenSpec](openspec/specs/patient-preprocessing/spec.md) |
 | preparar predictores con el preprocesado compartido | [docs/preprocesado.md](docs/preprocesado.md) |
 | evaluar variación del baseline dentro de train (#18) | [guía de validación cruzada](docs/validacion-cruzada.md) |
-| entrenar el baseline y leer sus métricas | [docs/baseline.md](docs/baseline.md) |
+| entrenar baseline o red y leer sus métricas | [baseline](docs/baseline.md) · [red densa](docs/red.md) |
 | contribuir (ramas, commits, PR) | [docs/agents/workflow.md](docs/agents/workflow.md) |
 | issues, hitos y tablero | [docs/agents/issue-tracker.md](docs/agents/issue-tracker.md) |
 | etiquetas y triaje | [docs/agents/triage.md](docs/agents/triage.md) |
