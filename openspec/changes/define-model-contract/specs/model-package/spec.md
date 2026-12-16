@@ -248,8 +248,10 @@ preprocesado, que no lo emite.
 
 La consulta SHALL aceptar los predictores como una tabla de filas y SHALL devolver una
 respuesta por fila, en el mismo orden que la entrada y con la misma cantidad. SHALL NOT
-reordenar, agrupar ni omitir filas. Si el modelo devuelve un número de probabilidades distinto
-del de pacientes, el sistema SHALL responder con error y SHALL NOT emparejarlas por posición.
+reordenar, agrupar ni omitir filas. La respuesta SHALL llevar, una sola vez por consulta, la
+versión del paquete y el umbral aplicado. Si el modelo devuelve un número de probabilidades
+distinto del de pacientes, el sistema SHALL responder con error y SHALL NOT emparejarlas por
+posición.
 
 #### Scenario: Correspondencia entre pacientes y respuestas
 - **WHEN** se consulta un lote de varias filas

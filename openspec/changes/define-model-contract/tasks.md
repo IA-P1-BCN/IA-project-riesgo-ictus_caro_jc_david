@@ -24,9 +24,12 @@ sintéticos primero: fallo esperado, código, verde. Ningún test usa el CSV rea
 ## 2. Carga y comprobación
 
 - [ ] 2.1 Implementar `load_package(ruta)` con la comprobación de nombres contra el
-  preprocesado restaurado, del número contra `n_features_in_` del modelo, y de la estrategia de
+  preprocesado restaurado, del número contra el ancho que el modelo declara —`n_features_in_` en
+  scikit-learn, `input_shape[-1]` en Keras, y la diferencia dentro del cargador—, y de la
+  estrategia de
   IMC declarada contra **`bmi_strategy_`** —el estado ajustado, no el parámetro—. Probar:
-  paquete correcto, nombres distintos con las mismas 22 columnas, estrategia declarada que no es
+  paquete correcto con cada tipo de modelo, nombres distintos con las mismas 22 columnas,
+  estrategia declarada que no es
   la ajustada, parámetro mutado después del ajuste, pieza ausente y `config.json` incompleto.
   El error nombra la discrepancia y no deja un
   paquete a medio validar.
@@ -49,8 +52,9 @@ sintéticos primero: fallo esperado, código, verde. Ningún test usa el CSV rea
   `probabilidad == umbral`, que dos consultas seguidas no leen del disco, que el preprocesado
   no cambia entre consultas y que la probabilidad servida coincide con la que devuelve la vía
   de evaluación para el mismo modelo y la misma entrada. Probar la forma del resultado: una
-  respuesta por fila, en el orden de entrada, y error si el modelo devuelve un número de
-  probabilidades distinto del de filas.
+  respuesta por fila, en el orden de entrada, que la versión y el umbral viajan una sola vez por
+  consulta y no por fila, y error si el modelo devuelve un número de probabilidades distinto del
+  de filas.
 - [ ] 3.2 Separar las dos clases de aviso: los de `transform`, por columna y por llamada,
   acompañan a la respuesta del lote; el de IMC estimado lo deriva la función común de la columna
   que marca la ausencia, paciente a paciente, porque el preprocesado no lo emite. Probar un lote

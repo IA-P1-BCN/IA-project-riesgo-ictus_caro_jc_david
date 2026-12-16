@@ -91,6 +91,37 @@ los diez campos del dataset y nunca las 22 columnas**; la función común las pr
 preprocesado del paquete y se las pasa al modelo. Así el esquema HTTP de #35 no queda atado al
 preprocesado, y un cambio de catálogo no obliga a tocar la API.
 
+La firma, con tipos, y la estructura que devuelve, para que #36 sepa dónde leer cada cosa:
+
+```python
+def load_package(ruta: Path) -> ModelPackage: ...
+def predict(paquete: ModelPackage, X: pd.DataFrame) -> dict: ...
+```
+
+```python
+{
+    "version": "2026-12-17-logreg",  # qué versión respondió
+    "model_kind": "sklearn",  # informativo; no cambia cómo se consulta
+    "threshold": 0.42687,  # el aplicado, no el enviado
+    "threshold_provenance": {"group": "validation", "rule": "máximo recall con precisión >= 0.13"},
+    "warnings": ["gender: categorías permitidas no observadas en entrenamiento"],
+    "predictions": [  # una por fila, en el orden de X
+        {"row": 0, "class": 1, "probability": 0.5123, "warnings": []},
+        {
+            "row": 1,
+            "class": 0,
+            "probability": 0.0412,
+            "warnings": ["IMC estimado con la mediana de entrenamiento"],
+        },
+    ],
+}
+```
+
+`warnings` de arriba son los del lote —los que `transform` emite por columna y por llamada— y
+los de cada predicción son los del paciente. `version` y `threshold` viajan una sola vez por
+consulta, no repetidos en cada fila. Nada de esto fija el JSON HTTP de #35: es el contrato entre
+módulos, y #35 decide qué parte expone y con qué nombres.
+
 Sobre los avisos, hay dos clases y no se pueden tratar igual. Los que emite `transform` son por
 columna y por llamada, así que acompañan a la respuesta del lote; no pueden atribuirse a un
 paciente concreto. El aviso de IMC estimado, en cambio, sí es por paciente, y **no lo emite el
@@ -122,13 +153,19 @@ sin que nadie la haya tomado.
 ### 6. La compatibilidad se comprueba con nombres, no con el número de columnas
 
 Al cargar se comparan los nombres de `config.json` con `get_feature_names_out()` del
-preprocesado restaurado, y su número con `n_features_in_` del modelo; además se comparan las
-versiones de scikit-learn, NumPy y, si procede, TensorFlow.
+preprocesado restaurado, y su número con el que el modelo declara esperar; además se comparan
+las versiones de scikit-learn, NumPy y, si procede, TensorFlow.
 
 Del modelo **solo** se puede comprobar la cantidad, y conviene decirlo en vez de prometer más:
-el preprocesado entrega una matriz sin nombres, así que el clasificador ajustado expone
+el preprocesado entrega una matriz sin nombres, así que el clasificador de scikit-learn expone
 `n_features_in_ = 22` pero no `feature_names_in_`. Por eso la autoridad del esquema es
 `config.json`, verificada contra el preprocesado; el modelo solo confirma que el ancho encaja.
+
+Cómo se lee ese ancho **depende de la librería y esa diferencia vive dentro del cargador**, no
+en quien consulta: scikit-learn lo expone en `n_features_in_`, que un modelo de Keras no tiene;
+allí el ancho se lee de la forma de entrada (`input_shape[-1]`, comprobado en Keras 3.16 sobre
+un modelo ajustado). Despachar por `kind` en ese punto es lo que permite que el resto del
+contrato siga sin saber de qué tipo es el modelo.
 
 La estrategia de IMC se contrasta con `bmi_strategy_`, el estado que dejó el ajuste, no con el
 parámetro `bmi_strategy`: ese parámetro puede cambiarse después de ajustar sin que el ajuste
