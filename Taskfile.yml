@@ -125,6 +125,17 @@ tasks:
     cmds:
       - uv run python -m src.network --curves reports/figures/network_loss.svg
 
+  model:compare:
+    desc: Tabla baseline frente a red densa con las cinco métricas en validación
+    summary: |
+      Requiere el CSV verificado y el manifiesto de #14. Entrena los dos modelos con el
+      mismo grupo de entrenamiento y los mide con la misma función sobre validación, con el
+      umbral 0.5 y con el que cada uno obtiene por la regla de #17 (precisión >= 0.13).
+      Imprime una tabla Markdown. No lee el grupo de test ni escribe archivos.
+      Conclusión y límites en docs/red.md.
+    cmds:
+      - uv run python -m src.compare
+
   model:cv:
     desc: Evalúa el baseline con cinco rondas estratificadas dentro de train
     summary: |
