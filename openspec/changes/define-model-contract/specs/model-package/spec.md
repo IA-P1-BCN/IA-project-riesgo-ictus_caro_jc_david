@@ -12,23 +12,37 @@ Autor: Carolay Vasquez (`carovasq`), con asistencia de IA mediante Claude Code.
 
 ### Requirement: Paquete versionado con modelo, preprocesado y configuración
 
-El sistema SHALL entregar el modelo como un paquete identificado por una versión, que
-contiene el modelo entrenado, el objeto de preprocesado ya ajustado y una configuración con
-umbral **y su procedencia** (grupo con el que se eligió y regla aplicada), tipo de modelo,
-nombres de las columnas de entrada del modelo, estrategia de IMC, semilla, versión del
-manifiesto de partición y versiones de las librerías usadas al entrenar.
-SHALL excluir registros de pacientes del paquete. SHALL conservar las versiones anteriores
-sin sobrescribirlas.
+El sistema SHALL entregar el modelo como un paquete identificado por una versión, con el
+modelo entrenado, el objeto de preprocesado ya ajustado y una configuración. SHALL excluir
+registros de pacientes del paquete. SHALL conservar las versiones anteriores sin
+sobrescribirlas.
 
 #### Scenario: Paquete completo y sin pacientes
 - **WHEN** se escribe un paquete tras un entrenamiento
-- **THEN** contiene modelo, preprocesado ajustado y configuración con umbral y procedencia,
-  y no contiene filas, identificadores ni valores de pacientes
+- **THEN** contiene modelo, preprocesado ajustado y configuración, y no contiene filas,
+  identificadores ni valores de pacientes
 
 #### Scenario: Entrenamiento posterior
 - **WHEN** se entrena otra vez con distinta configuración
 - **THEN** se escribe una versión nueva y la anterior permanece legible, sin mezclar
   preprocesado de una versión con el modelo de otra
+
+### Requirement: Configuración que declara la procedencia de la versión
+
+La configuración SHALL declarar versión, fecha, tipo de modelo, umbral y su procedencia, las
+métricas que esa procedencia obtuvo, nombres de las columnas de entrada del modelo, estrategia
+de IMC, semilla, versión del manifiesto de partición y versiones de las librerías usadas al
+entrenar. Las métricas SHALL ser las cinco fijas que publica `baseline-training` y SHALL NOT
+proceder del grupo de test.
+
+#### Scenario: Versión auditable después
+- **WHEN** se inspecciona la configuración de un paquete escrito hace semanas
+- **THEN** puede saberse con qué datos, semilla y umbral se obtuvo, y qué métricas alcanzó,
+  sin abrir el modelo ni volver a entrenar
+
+#### Scenario: Métricas de un grupo reservado
+- **WHEN** las métricas declaradas proceden del grupo de test
+- **THEN** el paquete se rechaza: el test se mira una sola vez y no acredita versiones
 
 ### Requirement: Paquete independiente del tipo de modelo
 
@@ -61,16 +75,23 @@ preparadas: el paquete las produce con su propio preprocesado.
 El sistema SHALL ofrecer una función para cargar un paquete y otra para consultarlo, usadas
 por API, evaluación y notebooks. La carga SHALL ocurrir una vez al arrancar el proceso y
 SHALL NOT repetirse por petición. La ruta del paquete SHALL proceder de la configuración del
-entorno; SHALL NOT proceder de una petición ni elegirse automáticamente entre los paquetes
-disponibles. La consulta SHALL transformar con el preprocesado ajustado y SHALL NOT reajustarlo.
-La probabilidad de `stroke=1` SHALL obtenerse con la función común que publica
-`baseline-training`; el paquete SHALL NOT despachar por su cuenta entre `predict_proba` y
-`predict` ni normalizar la salida con código propio.
+entorno; SHALL NOT proceder de una petición ni elegirse automáticamente entre los disponibles.
 
 #### Scenario: Varias consultas con un paquete cargado
 - **WHEN** se consultan dos lotes seguidos con el mismo paquete cargado
 - **THEN** no se vuelve a leer del disco, las estadísticas del preprocesado no cambian y la
   misma entrada produce la misma salida
+
+#### Scenario: Origen del paquete no negociable
+- **WHEN** una petición indica otra ruta o versión de paquete
+- **THEN** se ignora esa indicación y se responde con el paquete cargado al arrancar
+
+### Requirement: Probabilidad obtenida con la función común ya publicada
+
+La consulta SHALL transformar con el preprocesado ajustado y SHALL NOT reajustarlo. La
+probabilidad de `stroke=1` SHALL obtenerse con la función común que publica
+`baseline-training`; el paquete SHALL NOT despachar por su cuenta entre `predict_proba` y
+`predict` ni normalizar la salida con código propio.
 
 #### Scenario: La probabilidad servida es la misma que se midió
 - **WHEN** se consulta un paciente con el modelo del paquete y se obtiene su probabilidad por
@@ -78,17 +99,12 @@ La probabilidad de `stroke=1` SHALL obtenerse con la función común que publica
 - **THEN** ambas coinciden, de modo que el umbral se aplique sobre la misma magnitud con la
   que se eligió
 
-#### Scenario: Origen del paquete no negociable
-- **WHEN** una petición indica otra ruta o versión de paquete
-- **THEN** se ignora esa indicación y se responde con el paquete cargado al arrancar
-
 ### Requirement: Umbral propio de la versión e inmutable en inferencia
 
-El sistema SHALL guardar en la configuración del paquete el umbral que esa versión aplica,
-junto a su procedencia, y SHALL asignar la clase positiva cuando la probabilidad de `stroke=1`
-alcanza ese umbral. El umbral SHALL proceder de validación o estar declarado por omisión, y su
-procedencia SHALL decir cuál de las dos. SHALL NOT aceptar un umbral enviado en la consulta ni
-editable desde un formulario. El umbral SHALL NOT elegirse ni ajustarse con el test.
+El sistema SHALL guardar en la configuración el umbral que esa versión aplica y SHALL asignar
+la clase positiva cuando la probabilidad de `stroke=1` alcanza ese umbral. SHALL NOT aceptar
+un umbral enviado en la consulta ni editable desde un formulario. El umbral SHALL NOT elegirse
+ni ajustarse con el test.
 
 #### Scenario: Umbral aplicado desde el paquete
 - **WHEN** la probabilidad estimada es igual al umbral de la versión
@@ -100,11 +116,10 @@ editable desde un formulario. El umbral SHALL NOT elegirse ni ajustarse con el t
 
 ### Requirement: Compatibilidad comprobada al cargar el paquete
 
-El sistema SHALL comprobar al cargar que los nombres de columnas declarados en la
-configuración coinciden con los que produce el preprocesado restaurado y con los que espera
-el modelo, y que las versiones de librerías registradas coinciden **exactamente** con las del
-entorno. SHALL fallar en la carga, no en la primera consulta, cuando algo no coincida,
-indicando la discrepancia. Contar 22 columnas SHALL NOT bastar como comprobación.
+El sistema SHALL comprobar al cargar que los nombres de columnas declarados coinciden con los
+que produce el preprocesado restaurado y con los que espera el modelo, y que las versiones de
+librerías registradas coinciden exactamente con las del entorno. SHALL fallar en la carga, no
+en la primera consulta. Contar 22 columnas SHALL NOT bastar como comprobación.
 
 #### Scenario: Preprocesado de otra versión del contrato
 - **WHEN** el preprocesado restaurado produce nombres distintos de los declarados
@@ -119,14 +134,10 @@ indicando la discrepancia. Contar 22 columnas SHALL NOT bastar como comprobació
 
 ### Requirement: Umbral comprobado al cargar, no al primer paciente
 
-El sistema SHALL comprobar al cargar que la configuración declara un umbral finito entre 0 y
-1 y que registra su procedencia. Declarar el umbral por omisión, sin mirar datos, SHALL ser
-una procedencia válida: empaquetar un modelo sin ajustar el umbral sigue siendo legítimo para
-comparar. SHALL fallar en la carga cuando la procedencia falte, cuando el umbral no sea
-interpretable como probabilidad o cuando declare haberse elegido con el grupo de test.
-SHALL NOT sustituir un umbral ausente o inválido por el valor por omisión del entrenamiento:
-servir con 0.5 cuando se esperaba un umbral ajustado es una predicción distinta de la
-acordada, no un valor de respaldo.
+El sistema SHALL comprobar al cargar que la configuración declara un umbral finito entre 0 y 1
+y que registra su procedencia. Declarar el umbral por omisión, sin mirar datos, SHALL ser una
+procedencia válida. SHALL fallar en la carga cuando la procedencia falte, cuando el umbral no
+sea interpretable como probabilidad o cuando declare haberse elegido con el grupo de test.
 
 #### Scenario: Umbral ausente o fuera de rango
 - **WHEN** la configuración no trae umbral, o trae un valor no finito o fuera de 0 a 1
@@ -140,6 +151,21 @@ acordada, no un valor de respaldo.
 #### Scenario: Umbral elegido con el grupo reservado
 - **WHEN** la configuración declara que el umbral se eligió mirando el grupo `test`
 - **THEN** la carga falla y el paquete se rechaza, aunque el valor esté en rango
+
+#### Scenario: Umbral declarado por omisión
+- **WHEN** la configuración trae 0.5 y declara que es el valor por omisión, sin elegirlo
+- **THEN** el paquete carga: empaquetar un modelo sin ajustar el umbral es legítimo si el
+  paquete dice que no se ajustó
+
+### Requirement: Un umbral inválido nunca se sustituye por el predeterminado
+
+El sistema SHALL NOT sustituir un umbral ausente o inválido por el valor por omisión del
+entrenamiento. Servir con 0.5 cuando se esperaba un umbral ajustado es una predicción distinta
+de la acordada, no un valor de respaldo.
+
+#### Scenario: Configuración sin umbral en un paquete por lo demás válido
+- **WHEN** falta el umbral pero el resto del paquete supera sus comprobaciones
+- **THEN** la carga falla igualmente y no se atiende ninguna consulta con 0.5
 
 ### Requirement: Salida con clase, probabilidad y advertencias
 

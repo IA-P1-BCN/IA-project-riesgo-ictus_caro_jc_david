@@ -9,8 +9,9 @@ sintéticos primero: fallo esperado, código, verde. Ningún test usa el CSV rea
 ## 1. Escritura del paquete
 
 - [ ] 1.1 Escribir `config.json` con versión, fecha, tipo, umbral **y su procedencia**
-  (grupo y regla, o «declarado por omisión»), nombres de columnas, estrategia de IMC, semilla,
-  versión del manifiesto y versiones de librerías. Probar que los nombres salen de
+  (grupo y regla, o «declarado por omisión»), **las cinco métricas que esa procedencia obtuvo**,
+  nombres de columnas, estrategia de IMC, semilla, versión del manifiesto y versiones de
+  librerías. Probar que las métricas no salen del grupo de test, que los nombres salen de
   `get_feature_names_out()` y no de una lista copiada, que no hay valores de pacientes, que la
   procedencia queda escrita y que una versión nueva no sobrescribe la anterior.
 - [ ] 1.2 Guardar preprocesado y modelo según el tipo (`preprocessor.pkl` y `model.pkl` o

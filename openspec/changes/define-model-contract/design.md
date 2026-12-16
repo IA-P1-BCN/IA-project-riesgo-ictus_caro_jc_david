@@ -138,7 +138,8 @@ suya y cambia este párrafo y su escenario.
 1. Entregar #20 como contrato en su rama y PR propias, sin tocar `src/`.
 2. Implementar en #27 el escritor del paquete y la función común, con tests sintéticos;
    David puede programar #36 contra la firma con un paquete de prueba generado por esos tests.
-3. Marcar el acuerdo «Artefacto del modelo» en `docs/agents/acuerdos.md` en la misma PR.
+3. Marcar el acuerdo «Artefacto del modelo» en `docs/agents/acuerdos.md` **en la PR de #27**,
+   no en la de esta propuesta: acordar un formato no es tener un artefacto.
 4. Al elegir el modelo final (#24) se escribe una versión nueva; la API no cambia.
 5. Para revertir, se vuelve a apuntar `MODEL_PACKAGE_DIR` a la versión anterior; no se
    sobrescriben paquetes publicados.
