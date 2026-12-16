@@ -74,7 +74,14 @@ Ninguna. Se consumen tal cual dos capacidades y no se altera ninguna:
   en `baseline-training`; esta fija **dónde se guarda** el umbral que se elija, sea el del
   baseline o el de la red. El valor provisional de hoy puede cambiar en #31 sin tocar este
   contrato.
-- Fuera de alcance: el **valor** del umbral y la regla de selección (#31), los experimentos
+- Criterios de aceptación de #20, dónde quedan cubiertos: **entradas** en «Entradas de
+  inferencia iguales al contrato de predictores»; **salida** en «Salida con clase, probabilidad
+  y advertencias»; **cómo se elige el umbral** en `baseline-training`, que #17 ya archivó con
+  la regla «máximo recall con precisión ≥ X, desempate por mayor precisión, solo el grupo
+  `validation`», y que aquí se refuerza exigiendo que el paquete declare la procedencia del
+  umbral y que la carga rechace el elegido mirando el test. Esta propuesta no reabre esa regla:
+  la hace obligatoria de documentar en cada versión entregada.
+- Fuera de alcance: el **valor** del umbral y la revisión de la regla (#31), los experimentos
   y su registro en MLflow (#28-#30), la comparación de imputaciones de IMC, la evaluación en
   test, las rutas y el esquema JSON de la API, la base de datos y el despliegue.
 - Fijar el contrato no acredita rendimiento del modelo ni validez clínica, y no autoriza a
