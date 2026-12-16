@@ -38,10 +38,17 @@ carga con `load_package` y consulta con `predict` (`src/model_package.py`); la r
 |---|---|---|---|---|---|---|
 | logreg-median | baseline, IMC por mediana | 0.8800 | 0.1366 | 0.2366 | 0.8418 | 0.4268687 |
 | logreg-age-tree | IMC por tramos de edad | 0.8800 | 0.1384 | 0.2391 | 0.8418 | 0.4303 |
+| red-base | 32-16, Dropout 0.3, L2 1e-3 | 0.9000 | 0.1475 | 0.2535 | 0.8376 | 0.5181 |
+| red-dropout05 | Dropout 0.5 | 0.9000 | 0.1385 | 0.2400 | 0.8356 | 0.505 |
+| red-64-32 | capas 64-32 | 0.8400 | 0.1300 | 0.2252 | 0.8311 | 0.49585 |
 
 **Baseline (#28).** Imputar el IMC por edad no cambia el recall (44 de 50) y gana un
 poco de precisión (0.137 → 0.138, 4 falsos positivos menos): la mediana sigue
 bastando, como ya concluyó #16.
+
+**Red (#29).** La configuración de #21 es la mejor de las tres. Más Dropout no detecta a
+nadie más y pierde precisión; una red mayor sobreajusta antes (mejor época 11 frente a 21) y
+detecta 3 pacientes menos. Con 50 positivos, un paciente mueve el recall dos puntos.
 
 Elegir el modelo final es de #31, con la regla escrita en el README **antes** de mirar el
 test (#32). Desbalance (sobremuestreo frente a umbral) es #30.
