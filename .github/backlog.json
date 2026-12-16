@@ -378,7 +378,7 @@
       ],
       "nivel": "medio",
       "assignees": [
-        "J"
+        "D"
       ],
       "blocked_by": [
         "4.2",
@@ -398,7 +398,7 @@
       ],
       "nivel": "esencial",
       "assignees": [
-        "C"
+        "J"
       ],
       "title": "Red neuronal densa comparada con el baseline",
       "body": "**Como** equipo **quiero** una red densa con Keras **para** compararla con el baseline.\n\n## Criterios de aceptación\n\n1. Propuesta OpenSpec del contrato del modelo validada.\n2. Red con Dropout y EarlyStopping; curvas de pérdida sin overfitting sin explicar.\n3. Tabla baseline vs red en validación."
@@ -439,7 +439,7 @@
       ],
       "nivel": "esencial",
       "assignees": [
-        "C"
+        "J"
       ],
       "blocked_by": [
         "6.1",
@@ -462,7 +462,7 @@
       ],
       "nivel": "esencial",
       "assignees": [
-        "C"
+        "J"
       ],
       "blocked_by": [
         "6.2"
@@ -483,7 +483,7 @@
       ],
       "nivel": "esencial",
       "assignees": [
-        "C"
+        "J"
       ],
       "blocked_by": [
         "5.2",
@@ -503,7 +503,7 @@
       ],
       "nivel": "esencial",
       "assignees": [
-        "C"
+        "J"
       ],
       "title": "Experimentos registrados y modelo final elegido",
       "body": "**Como** equipo **quiero** registrar los experimentos en MLflow **para** elegir el modelo final con una regla y no a ojo.\n\n## Criterios de aceptación\n\n1. `task mlflow:ui` → al menos cinco ejecuciones con las mismas métricas.\n2. La regla de selección está en el README antes de mirar el test.\n3. El test se evalúa una sola vez."
@@ -560,7 +560,7 @@
       ],
       "nivel": "esencial",
       "assignees": [
-        "C"
+        "J"
       ],
       "blocked_by": [
         "6.2",
@@ -582,7 +582,7 @@
       ],
       "nivel": "esencial",
       "assignees": [
-        "C"
+        "J"
       ],
       "blocked_by": [
         "7.1"
@@ -603,7 +603,7 @@
       ],
       "nivel": "esencial",
       "assignees": [
-        "C"
+        "J"
       ],
       "blocked_by": [
         "7.1"
