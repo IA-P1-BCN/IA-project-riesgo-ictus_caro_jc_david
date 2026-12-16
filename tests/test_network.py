@@ -24,6 +24,7 @@ from src.network import (
 )
 from src.split import create_split
 from tests.test_baseline import synthetic_patients, write_csv
+from tests.test_eda_notebook import _simulate_windows_text_writes
 
 SMALL = NetworkConfig(hidden_units=(16,), learning_rate=0.05, epochs=200, patience=3, batch_size=32)
 
@@ -56,6 +57,9 @@ def fitted(dataset):
         {"learning_rate": 0.0},
         {"epochs": 0},
         {"class_weight": "auto"},
+        {"dropout": float("nan")},
+        {"l2": float("nan")},
+        {"learning_rate": float("nan")},
     ],
 )
 def test_configuracion_invalida_se_rechaza(change):
@@ -67,6 +71,19 @@ def test_pesos_de_clase_iguales_a_balanced_de_scikit_learn():
     y = np.array([0] * 95 + [1] * 5)
     expected = compute_class_weight("balanced", classes=np.array([0, 1]), y=y)
     assert balanced_class_weight(y) == pytest.approx({0: expected[0], 1: expected[1]})
+
+
+@pytest.mark.parametrize("labels", [[0.2, 1.8, 0.4, 1.2], [0, 1, 2], [0, 1, -1], ["0", "1"]])
+def test_pesos_de_clase_rechazan_etiquetas_que_no_son_0_o_1(labels):
+    with pytest.raises(ValueError, match="0 o 1"):
+        balanced_class_weight(labels)
+
+
+def test_el_ajuste_rechaza_etiquetas_de_validacion_invalidas(fitted):
+    groups, _ = fitted
+    X_validation, y_validation = groups["validation"]
+    with pytest.raises(ValueError, match="0 o 1"):
+        fit_network(*groups["train"], X_validation, y_validation + 0.5, config=SMALL)
 
 
 def test_pesos_de_clase_exigen_ambas_clases():
@@ -143,7 +160,9 @@ def test_alterar_el_grupo_de_test_no_cambia_las_metricas(dataset, tmp_path):
 # --- Curvas de pérdida (#22) ------------------------------------------------------------
 
 
-def test_curvas_en_svg_reproducible_y_con_lf(fitted, tmp_path):
+def test_curvas_en_svg_reproducible_y_con_lf(fitted, tmp_path, monkeypatch):
+    # Simula el modo texto de Windows: sin newline="\n" saldría CRLF también en CI Linux.
+    _simulate_windows_text_writes(monkeypatch, tmp_path)
     _, pipeline = fitted
     first = plot_loss_curves(pipeline.history, tmp_path / "a.svg").read_bytes()
     second = plot_loss_curves(pipeline.history, tmp_path / "b.svg").read_bytes()

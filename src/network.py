@@ -3,10 +3,11 @@
 Comparte con el baseline el preprocesado (#13), los grupos (#14) y la función de métricas
 (`compute_metrics`), así que sus números son comparables. El grupo de test no interviene,
 no registra en MLflow (#27) y no guarda el paquete del modelo (#20).
-Contrato en openspec/specs/network-training/.
+Contrato propuesto en openspec/changes/train-dense-network/ (se archiva tras el merge).
 """
 
 import argparse
+import math
 import os
 import sys
 from dataclasses import asdict, dataclass
@@ -18,6 +19,7 @@ import pandas as pd
 from src.baseline import METRICS, THRESHOLD, evaluate, load_groups
 from src.preprocess import build_preprocessor
 from src.split import DEFAULT_CSV, DEFAULT_MANIFEST, SEED
+from src.threshold import _validate_labels
 
 os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")  # Sin avisos de arranque de TensorFlow.
 
@@ -48,6 +50,9 @@ class NetworkConfig:
             for units in self.hidden_units
         ):
             raise ValueError("hidden_units: una o más capas con al menos una neurona.")
+        for name in ("dropout", "l2", "learning_rate"):
+            if not math.isfinite(getattr(self, name)):
+                raise ValueError(f"{name}: debe ser un número finito.")
         if not 0.0 <= self.dropout < 1.0:
             raise ValueError("dropout: entre 0 (incluido) y 1 (excluido).")
         if self.l2 < 0.0:
@@ -72,7 +77,7 @@ def set_seeds(seed: int = SEED) -> None:
 
 def balanced_class_weight(y) -> dict[int, float]:
     """Mismo criterio que class_weight="balanced" de scikit-learn: n / (2 · n_clase)."""
-    labels = np.asarray(y, dtype=int)
+    labels = _validate_labels(y)
     counts = np.bincount(labels, minlength=2)
     if set(np.unique(labels)) != {0, 1}:
         raise ValueError("class_weight necesita ambas clases de stroke en entrenamiento.")
@@ -137,8 +142,9 @@ def fit_network(
     minoritaria. Al parar se restauran los pesos de la mejor época de validación.
     """
     set_seeds(SEED)
-    y_train = np.asarray(y_train, dtype=int)
-    y_validation = np.asarray(y_validation, dtype=int)
+    # Sin truncar etiquetas: [0.2, 1.8] no puede convertirse en [0, 1] en silencio (#76).
+    y_train = _validate_labels(y_train)
+    y_validation = _validate_labels(y_validation)
     preprocessor = build_preprocessor(bmi_strategy=config.bmi_strategy).fit(X_train)
     train_features = preprocessor.transform(X_train)
     validation_features = preprocessor.transform(X_validation)

@@ -2,7 +2,7 @@
 
 Autor: Juan Carlos Escamilla (`jcxk`), con asistencia de IA mediante Claude Code.
 Historia #19: red (#21), curvas de pérdida (#22) y comparativa con el baseline (#23).
-Contrato en [openspec/specs/network-training/](../openspec/specs/network-training/spec.md).
+Contrato propuesto en [openspec/changes/train-dense-network/](../openspec/changes/train-dense-network/proposal.md); se archiva tras el merge.
 
 ## Uso
 
