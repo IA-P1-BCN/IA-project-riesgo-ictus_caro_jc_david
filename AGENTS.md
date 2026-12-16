@@ -41,6 +41,10 @@ Proyecto: clasificar pacientes con antecedentes de ictus (Keras, scikit-learn, M
 8. **Tramos verticales.** Una cadena de tareas dependientes es de una sola persona, de principio
    a fin; los relevos entre personas son los mínimos y explícitos. Revisa quien consume el trabajo.
    Al planificar o triar, asigna una tarea a quien hace sus bloqueantes (`task backlog:show`).
+9. **Funciona igual en Windows, macOS y Linux.** El CI solo corre en Linux. En `src/` y `api/`:
+   nada fuera de cp1252 (la consola de Windows no lo imprime; `>=`, no `≥`), ficheros con
+   `encoding="utf-8"` y, al escribir, `newline="\n"`; rutas con `pathlib`; scripts con `bash`.
+   `tests/test_portabilidad.py` lo comprueba; lo que toque consola o E/S se prueba en Windows.
 
 Este fichero no pasa de 60 líneas (`task docs:check`). Lo que no sea crítico va a `docs/`.
 
