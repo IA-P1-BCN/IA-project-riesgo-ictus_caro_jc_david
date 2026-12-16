@@ -22,15 +22,17 @@ artefacto lo fija #20 y lo escribe #27.
 | Hace | No hace |
 |---|---|
 | ajusta preprocesado y clasificador solo con el grupo `train` | usar el grupo `test` para ajustar o medir |
-| mide las cinco métricas de [ml-rules.md](agents/ml-rules.md) en validación | ajustar el umbral (#17) |
+| mide las cinco métricas de [ml-rules.md](agents/ml-rules.md) en validación | fijar el umbral elegido como valor por omisión |
 | mide igual un modelo de scikit-learn y uno de Keras | interpretar una salida de dos unidades |
 | trata el desbalance con `class_weight="balanced"` | sobremuestrear (#30) |
 | falla si el ajuste no converge | registrar en MLflow (#27) |
 | falla si el CSV no corresponde al manifiesto | guardar el modelo (#20) |
 
-El umbral queda **declarado en 0.5**, no elegido: es una de las cinco métricas y por eso
-aparece en cada salida. En el límite exacto `probabilidad == umbral` se predice positivo,
-porque aquí el falso negativo es el error caro.
+El umbral **por omisión sigue siendo 0.5** y así se mantiene: es una de las cinco métricas
+y aparece en cada salida. Elegir un umbral mejor es `task model:threshold` (#17), que lo
+devuelve sin cambiar este valor, para que la validación cruzada de #18 siga comparando contra
+la misma referencia. En el límite exacto `probabilidad == umbral` se predice positivo, porque
+aquí el falso negativo es el error caro.
 
 ## Resultados medidos (15/12/2026)
 
@@ -60,6 +62,39 @@ esa tabla, que es la confirmación que #68 pedía: mismo CSV verificado, mismo m
 compartido y semilla 42.
 
 Estos números son de **validación**. El test no se ha mirado y se mira una sola vez, en #32.
+
+## Umbral elegido (#17, 16/12/2026)
+
+```bash
+task model:threshold          # regla vigente, min_precision 0.13
+task model:threshold MIN=0.14 # prueba otro mínimo
+```
+
+La regla la acordó el equipo el 15/12: **máximo recall con precisión ≥ 0.13 y, entre empates,
+mayor precisión**. El desempate no es un detalle: varios umbrales alcanzan el mismo recall
+máximo, y sin él se toma el más bajo, que detecta lo mismo con peor precisión. Con 0.13 la
+diferencia es 0.4269 (278 falsos positivos) frente a 0.3975 (294), con los mismos 44 detectados.
+
+| min_precision | umbral | recall | precision | detecta |
+|---|---|---|---|---|
+| 0.10 | 0.2688 | 0.9200 | 0.1029 | 46/50 |
+| 0.12 | 0.3588 | 0.9000 | 0.1216 | 45/50 |
+| **0.13** | **0.4269** | **0.8800** | **0.1366** | **44/50** |
+| 0.14 | 0.4728 | 0.8400 | 0.1429 | 42/50 |
+| 0.15 | 0.5987 | 0.6400 | 0.1517 | 32/50 |
+
+Frente al 0.5 declarado, el umbral elegido detecta **44 de los 50 positivos en vez de 39**, a
+cambio de 40 falsas alarmas más. El salto de 0.14 a 0.15 cuesta diez pacientes por un punto de
+precisión, así que 0.13 queda justo antes del precipicio. El índice de Youden, criterio ajeno
+a esta regla, da **el mismo 0.4269**: dos caminos independientes en el mismo punto.
+
+Descartado: **máximo F1** (umbral 0.8134) detecta 16 de 50. Gana 12 puntos de precisión
+hundiendo la métrica que `ml-rules.md` declara principal.
+
+**0.13 es provisional y no acredita nada clínico.** Sale de una sola partición con 50
+positivos, donde un paciente mueve el recall dos puntos; la variación entre particiones la
+mide #18. El valor definitivo y la regla en el README son #31, y dónde se guarda el umbral
+es #20. La tabla se reproduce con el comando: no hace falta fiarse de esta captura.
 
 ## Para quien construye encima
 

@@ -18,6 +18,7 @@ task data:describe # resumen del dataset en ~20 líneas
 task data:split    # valida la reserva compartida; ver docs/particion.md
 task eda:run       # EDA con ejecutor Python compartido; ver docs/eda.md
 task model:baseline # baseline de regresión logística; ver docs/baseline.md
+task model:threshold # elige el umbral en validación (#17)
 task               # lista todos los comandos
 task check         # puerta de calidad antes de una PR
 ```

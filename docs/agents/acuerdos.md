@@ -11,14 +11,14 @@ se actualiza aquí en una PR. Hasta que un ☐ esté marcado, no se empieza lo q
       **`median`** para #16/#18 y el paquete usado por la API, revisado tras la tabla de #16. [Motivo y límites](../preprocesado.md#estrategia-elegida-para-el-modelado).
 - [ ] **Partición:** propuesta 60/20/20 estratificada, semilla 42; manifiesto compartido, CSV excluido.
       Otra versión avisa, no rechaza. Falta Juan Carlos. [Guía](../particion.md).
-- [ ] **Artefacto del modelo:** formato (modelo MLflow o `.keras` + preprocesado) y dónde vive el umbral → 
+- [ ] **Artefacto del modelo:** formato (modelo MLflow o `.keras` + preprocesado) y dónde vive el umbral → el umbral, dentro del paquete versionado (pre-acuerdo 15/12, aplicado en #17); formato pendiente, lo cierra #20
 - [ ] **Esquema de la API (8.1):** nombres de campos = columnas del dataset → 
 
 ## Métricas y selección (antes de mirar el test)
 
 - [ ] **Publicación EDA:** propuesta de 30 pacientes, sin agrupar y sin extremos de edad.
       Pendiente de acuerdo del equipo. [Criterio y coste](../eda.md).
-- [ ] **Regla de selección:** p. ej. «máximo recall con precisión ≥ X»; X = 
+- [ ] **Regla de selección:** p. ej. «máximo recall con precisión ≥ X»; X = provisional 0.13 en #17 (validación, decisión educativa sin validez clínica); el definitivo lo fija #31
 - [ ] **MLflow:** nombres de ejecución y etiquetas `author` y `model`; métricas fijas de ml-rules.md
 - [ ] **Evidencia de los ≥5 experimentos:** servidor compartido (p. ej. DagsHub), una sola
       persona ejecuta todo, o capturas en el informe → 

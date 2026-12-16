@@ -96,6 +96,21 @@ tasks:
     cmds:
       - uv run python -m src.baseline --bmi-strategy {{shellQuote (.BMI | default "median")}}
 
+  model:threshold:
+    desc: Elige el umbral del baseline en validación e imprime la curva precisión-recall
+    summary: |
+      Requiere el CSV verificado y el manifiesto de #14. Entrena el baseline de #16 con el
+      grupo de entrenamiento y elige el umbral usando solo validación, con la regla acordada
+      por el equipo el 15/12: máximo recall con precisión >= MIN, y entre empates mayor
+      precisión. Imprime el umbral elegido, sus cinco métricas y la tabla completa para que
+      cualquiera reproduzca los números en lugar de fiarse de una captura.
+      MIN=0.14 prueba otro mínimo de precisión; el provisional es 0.13, pendiente de #31.
+      No lee el grupo de test para elegir, no escribe archivos, no registra en MLflow y no
+      cambia el umbral por omisión del baseline, que sigue en 0.5.
+      Regla, alternativas descartadas y resultados medidos en docs/baseline.md.
+    cmds:
+      - uv run python -m src.threshold --min-precision {{shellQuote (.MIN | default "0.13")}}
+
   check:
     desc: Puerta de calidad antes de una PR (lint, tests, secretos, docs, specs)
     summary: |
