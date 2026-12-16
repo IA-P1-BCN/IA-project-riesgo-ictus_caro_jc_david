@@ -4,6 +4,53 @@ Autor: David Lafuente (`davidlafuentem`), con asistencia de IA mediante OpenCode
 Registro breve de decisiones y evidencia; el estado del trabajo vive en las issues y el tablero.
 Las guías contienen los procedimientos: no se duplican aquí.
 
+## 16/12/2026 · Preparación de publicación de la implementación #18
+
+- David autoriza commit, push y PR hacia main con revisión de Caro y comentario de cambios.
+  Alcance: ocho archivos propios de #18; no se incluyen el borrador de #35 ni otras entregas.
+  Base remota comprobada mediante fetch: `fdc0853`, sin cambios adicionales.
+- Verificación previa: `task check` completo correcto con 304 tests, OpenSpec estricto válido
+  y Gitleaks del historial/archivos actuales sin hallazgos. El código coincide con el hash
+  de la evidencia de la guía. CI del commit que se publique pendiente al escribir.
+- La tarea de publicación se mantiene pendiente en esta instantánea hasta comprobar el
+  SHA remoto, solicitud de revisión y CI. La aprobación, merge y cierre de #18 siguen
+  siendo hechos distintos, no autorizados por la publicación.
+
+## 16/12/2026 · Implementación local de validación cruzada (#18)
+
+- David solicita continuar y terminar la implementación. Tras fetch se crea
+  `feat/18-implement-baseline-cv` desde `origin/main` en `fdc0853`, con #76/#77 integradas,
+  preservando la rama del plan y el borrador de #35. No hay otras PR abiertas observadas.
+- Implementado `src/cross_validation.py`: exactamente el train de load_groups, cinco
+  rondas estratificadas, Pipeline nuevo por ronda y funciones comunes de ajuste/evaluación.
+  Mediana/escalas solo con cuatro grupos; umbral declarado sin selección, referencia 0,5;
+  cinco métricas por ronda y media/desviación poblacional de recall/F1, salida JSON ASCII.
+- Pruebas sintéticas en `tests/test_cross_validation.py`, reutilizando el generador del
+  baseline: paridad exacta de carga, cobertura y separación de grupos, medianas/escalas
+  observadas por ronda, no interferencia de reservas, umbral y cálculos independientes,
+  falta de convergencia real alcanzada, error de métrica en tercera ronda y privacidad.
+  CLI por subprocess, rutas con espacios, umbral cero, no mutaciones y argumentos shell
+  no interpretados. No se usan pacientes reales en tests ni se importan MLflow/TensorFlow.
+- TDD observado: fallo por módulo ausente antes del primer código; nueve fallos adicionales
+  antes del bucle de cinco rondas; cuatro fallos de CLI/comando antes de implementarlos.
+  Después pasan 41 tests nuevos. Se corrigen importaciones y formato señalados por Ruff,
+  sin relajar controles de comportamiento.
+- Dos ejecuciones reales idénticas, solo con train del CSV verificado; hashes, fechas e
+  inodos de CSV/manifiesto intactos. Resultados y procedencia se conservan únicamente en
+  [la guía](docs/validacion-cruzada.md#evidencia-local-ejecutada--16122026), con configuración,
+  revisión base y hashes de fuentes sin commit. No se persisten pacientes, modelos o MLflow.
+- Entorno local macOS arm64, usuario no root; mismo lockfile y herramientas verificados
+  antes de implementar. Linux/Windows nativos y CI del código nuevo pendientes. El estado
+  remoto es issue abierta/tarjeta Done: no se toma por evidencia de entrega ni se modifica.
+- Verificación final local: `task check` completo correcto, **304 tests (41 nuevos)**;
+  OpenSpec estricto correcto para el spec publicado y los cuatro cambios activos;
+  `git diff --check` limpio. Gitleaks del historial y, por separado, de los ocho archivos
+  actuales de la entrega (incluidos nuevos sin commit), sin hallazgos; no garantiza ausencia
+  absoluta de secretos. Hash de cross_validation coincide con la evidencia ejecutada.
+- Sin commit, push, PR, cambio remoto, archivado o cierre de issue autorizados por esta
+  solicitud de implementación. Publicación/CI remoto/revisión de Caro pendientes: tarea 5.2
+  no se marca terminada. Los resultados locales no se presentan como CI de este código.
+
 ## 15/12/2026 · Ajustes del plan #18 tras la revisión de Caro en #74
 
 - David autoriza reparar el plan a partir del comentario de Caro sobre `9e85491`:
