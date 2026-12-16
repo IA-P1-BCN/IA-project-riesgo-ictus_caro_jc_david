@@ -3,7 +3,7 @@
 Autor: Juan Carlos Escamilla (`jcxk`), con asistencia de IA mediante Claude Code.
 Historia #24: registro (#27), experimentos del baseline (#28) y de la red (#29).
 Contrato del paquete en [openspec/specs/model-package/](../openspec/specs/model-package/spec.md);
-el del registro, propuesto en `openspec/changes/track-experiments-mlflow/`.
+el del registro, en [openspec/specs/experiment-tracking/](../openspec/specs/experiment-tracking/spec.md).
 
 ## Uso
 
