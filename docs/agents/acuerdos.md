@@ -47,8 +47,8 @@ se actualiza aquí en una PR. Hasta que un ☐ esté marcado, no se empieza lo q
       Quien es admin puede saltarse aprobación y CI **solo desde una PR** (casilla «bypass»), y
       queda registrado: para urgencias, no como costumbre. El push directo está bloqueado para todos.
 - [x] **Tramos verticales (regla 8 de AGENTS.md):** David, datos (EDA → contrato → preprocesado → partición), y luego
-      test, API e informe. Carolay, modelado (baseline → red → `train.py` → experimentos → regla),
-      y luego despliegue. Solo 3 relevos C↔D: partición → modelos, regla → test, API → despliegue
+      test, API e informe. Carolay, modelado (baseline → red → `train.py` → experimentos → regla), y luego
+      despliegue; además las tareas de Windows de cualquier tramo (decidido 16/12). Solo 3 relevos C↔D: partición → modelos, regla → test, API → despliegue
 - [ ] **Revisa quien consume:** cada issue dice «Revisa: @…»
 - [ ] **PRs apiladas dentro de tu tramo:** sigues sobre tu rama sin esperar el merge; se revisan en orden
 - [ ] **Los 3 relevos se revisan en ≤ 2 h;** el resto, sin bloquear a nadie
