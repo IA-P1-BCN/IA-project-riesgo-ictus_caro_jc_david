@@ -22,6 +22,49 @@ NOTEBOOK = ROOT / "notebooks" / "01_eda.ipynb"
 PEARSON_DECIMALS = 4
 
 
+def _simulate_windows_text_writes(monkeypatch: pytest.MonkeyPatch, root: Path) -> None:
+    """Traduce a CRLF lo que se escriba en modo texto sin fijar `newline`, como Windows.
+
+    Cubre `Path.write_text`, `builtins.open` e `io.open`, no solo el primero: si alguien
+    cambiara `save_figure` a `fig.savefig(path)` o a `path.open("w")`, el defecto de #73
+    volvería y una simulación limitada a `write_text` lo dejaría pasar en CI Linux (#85).
+
+    Se acota a `root` para no tocar lo que escriben pytest, uv o la caché de fuentes fuera
+    del árbol de la prueba. La traducción la hace TextIO, no un reemplazo del contenido:
+    así la prueba falla por la misma causa que la plataforma real.
+    """
+    write_text = Path.write_text
+    real_open = io.open
+
+    def windows_write(self, data, encoding=None, errors=None, newline=None):
+        return write_text(
+            self,
+            data,
+            encoding=encoding,
+            errors=errors,
+            newline="\r\n" if newline is None and _is_inside(self, root) else newline,
+        )
+
+    def windows_open(
+        file, mode="r", buffering=-1, encoding=None, errors=None, newline=None, *args, **kwargs
+    ):
+        writing_text = "b" not in mode and any(flag in mode for flag in "wxa+")
+        if writing_text and newline is None and _is_inside(file, root):
+            newline = "\r\n"
+        return real_open(file, mode, buffering, encoding, errors, newline, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "write_text", windows_write)
+    monkeypatch.setattr("builtins.open", windows_open)
+    monkeypatch.setattr("io.open", windows_open)
+
+
+def _is_inside(candidate, root: Path) -> bool:
+    try:
+        return Path(candidate).resolve().is_relative_to(root.resolve())
+    except (OSError, TypeError, ValueError):
+        return False
+
+
 @pytest.fixture(scope="module")
 def executed_eda(tmp_path_factory: pytest.TempPathFactory):
     root = tmp_path_factory.mktemp("synthetic-eda")
@@ -194,24 +237,18 @@ def test_eda_exports_identical_bytes_with_crlf_defaults(
         dest = tmp_path / relative
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(original_root / relative, dest)
-    write_text = Path.write_text
-
-    def windows_write(self, data, encoding=None, errors=None, newline=None):
-        # TextIO performs the actual translation, not a mock replacement of the SVG.
-        return write_text(
-            self,
-            data,
-            encoding=encoding,
-            errors=errors,
-            newline="\r\n" if newline is None else newline,
-        )
-
-    monkeypatch.setattr(Path, "write_text", windows_write)
+    _simulate_windows_text_writes(monkeypatch, tmp_path)
     probe = tmp_path / "newline-probe.txt"
     probe.write_text("first\nsecond\n", encoding="utf-8")
     assert probe.read_bytes() == b"first\r\nsecond\r\n"
     probe.write_text("first\nsecond\n", encoding="utf-8", newline="\n")
     assert probe.read_bytes() == b"first\nsecond\n"
+    with open(probe, "w", encoding="utf-8") as handle:
+        handle.write("first\nsecond\n")
+    assert probe.read_bytes() == b"first\r\nsecond\r\n", (
+        "la simulación no cubre open(): un escritor que no use write_text "
+        "reintroduciría el defecto sin que esta prueba lo viera"
+    )
     monkeypatch.setenv("EDA_ROOT", str(tmp_path))
     monkeypatch.setenv("MPLCONFIGDIR", str(tmp_path / "matplotlib-cache"))
     with contextlib.redirect_stdout(io.StringIO()):
@@ -226,10 +263,9 @@ def test_eda_exports_identical_bytes_with_crlf_defaults(
         raw = (tmp_path / relative).read_bytes()
         assert b"\r" not in raw, f"CRLF in {relative}"
         assert raw == (original_root / relative).read_bytes()
-    for name, digest in report["figures_sha256"].items():
-        assert (
-            digest == hashlib.sha256((tmp_path / "reports/figures" / name).read_bytes()).hexdigest()
-        )
+    for produced in (tmp_path / "reports").rglob("*"):
+        if produced.is_file():
+            assert b"\r" not in produced.read_bytes(), f"CRLF in {produced.relative_to(tmp_path)}"
 
 
 def test_saved_notebook_has_no_individual_outputs() -> None:
