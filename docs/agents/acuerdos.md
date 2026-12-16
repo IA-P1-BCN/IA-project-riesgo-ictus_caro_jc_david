@@ -34,9 +34,9 @@ se actualiza aquí en una PR. Hasta que un ☐ esté marcado, no se empieza lo q
 ## Organización
 
 - [ ] **Sincronización diaria:** 10 min o asíncrona en el tablero; máximo 2 tareas en curso por persona
-- [ ] **agy:** pendiente de acuerdo de equipo. David mantiene sus llamadas pausadas porque
-      no hay ahorro neto demostrado; no desactiva AGY para los demás. Juan Carlos coordina
-      el ajuste del script. [Evidencia histórica](https://github.com/IA-P1-BCN/IA-project-riesgo-ictus_caro_jc_david/blob/1a434ae/docs/agy-token-log.md).
+- [ ] **agy:** pendiente de acuerdo de equipo. David y Carolay mantienen sus llamadas pausadas
+      (sin ahorro neto demostrado; Carolay no delega su implementación) y no la desactivan para
+      los demás. Juan Carlos coordina el ajuste del script. [Evidencia histórica](https://github.com/IA-P1-BCN/IA-project-riesgo-ictus_caro_jc_david/blob/1a434ae/docs/agy-token-log.md).
 - [ ] **Despliegue:** cuenta de quién, variables de entorno, y si TensorFlow cabe en la memoria
       del plan gratuito (comprobarlo antes del 14/12) → 
 - [ ] **Hecho =** PR mergeada + criterios de aceptación tachados + tarjeta en Done + estado del README
@@ -53,7 +53,7 @@ se actualiza aquí en una PR. Hasta que un ☐ esté marcado, no se empieza lo q
 - [ ] **PRs apiladas dentro de tu tramo:** sigues sobre tu rama sin esperar el merge; se revisan en orden
 - [ ] **Los 3 relevos se revisan en ≤ 2 h;** el resto, sin bloquear a nadie
 - [ ] **7.5 + 7.6 en pareja:** regla y evaluación en test en la misma sesión
-- [ ] **`task agent:review` antes de pedir revisión humana**; una PR escrita con agy la aprueba otra persona
+- [ ] **`task agent:review` antes de pedir revisión humana**, salvo con las llamadas pausadas; una PR escrita con agy la aprueba otra persona
 - [ ] **`docs/evaluacion.md`:** lo actualiza la persona responsable del hito al cerrarlo, no cada PR
 - [x] **Decisiones con Juan Carlos:** co-revisa sin bloquear los contratos de preprocesado (4.1) y
       del modelo (6.1) y la regla de selección (7.5); si no responde en 2 h, la PR sigue. Va al
