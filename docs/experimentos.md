@@ -68,5 +68,61 @@ capas anchas (64-32) quedan peor, como ya mostró `red-64-32`.
 Cautela: elegir entre 30 configuraciones con solo 50 positivos de validación da una cifra
 optimista. La ganancia es de precisión, pequeña; el test (#32) dirá si se mantiene.
 
+## Estrategias de desbalance (#30)
+
+Las reglas de modelado admiten tres formas de tratar el 5 % de positivos, y hasta aquí todas las
+ejecuciones usaban la primera sin medir las otras. `task model:train IMBALANCE=…` las hace
+explícitas y excluyentes: `class_weight` pesa las clases, `oversample` duplica filas de la
+minoría **solo en train** (3.066 filas pasan a 5.834, validación intacta) y `threshold` no corrige
+nada durante el ajuste y deja todo el trabajo al umbral. Combinar las dos primeras corregiría dos
+veces el mismo sesgo, así que con `oversample` y `threshold` el clasificador se ajusta sin pesos.
+
+| Ejecución | Estrategia | recall | precision | roc_auc | threshold | Detecta |
+|---|---|---|---|---|---|---|
+| logreg-class-weight | `class_weight` | 0.8800 | 0.1366 | 0.8418 | 0.42687 | 44/50 |
+| logreg-oversample | `oversample` | 0.8800 | 0.1371 | 0.8421 | 0.417597 | 44/50 |
+| logreg-threshold | `threshold` | 0.8200 | 0.1380 | 0.8464 | 0.04588 | 41/50 |
+| **red-class-weight** | `class_weight` | **0.9000** | **0.1475** | 0.8376 | 0.5181 | **45/50** |
+| red-oversample | `oversample` | 0.7800 | 0.1393 | 0.8225 | 0.35269 | 39/50 |
+| red-threshold | `threshold` | 0.9000 | 0.1364 | 0.8397 | 0.0404 | 45/50 |
+
+**Pesar y duplicar son la misma cosa en el baseline.** 44 de 50 con las dos, y 0.1366 frente a
+0.1371 de precisión. Es lo esperado: `class_weight="balanced"` multiplica la pérdida de la
+minoría por la ratio mayoría/minoría (19,58), y duplicar sus filas hasta igualar aplica esa misma
+proporción de forma discreta. Duplicar no aporta nada que pesar no haga ya, y añade 2.768 filas.
+
+**Sin corregir durante el ajuste, el umbral baja a 0.046 y 0.040.** El modelo comprime las
+probabilidades cerca de cero y el umbral tiene que ir a buscarlas. Aun así detecta 41 de 50
+(baseline) y 45 de 50 (red): el umbral solo ya hace la mayor parte del trabajo.
+
+**El AUC no decide.** `threshold` tiene el mejor roc_auc en los dos modelos (0.8464 y 0.8397) y no
+es la mejor opción en el punto elegido. El AUC puntúa el orden completo; la decisión usa un punto
+de ese orden. Por eso la regla es recall con precisión mínima, y no AUC.
+
+**La red con `oversample` es la peor (39/50), pero la comparación no es limpia.** `fit_network`
+aplica los pesos de clase también a la pérdida de validación, así que con `class_weight` el
+EarlyStopping vigila un `val_loss` donde la minoría cuenta 19,58 veces más, y con las otras dos
+vigila uno sin pesar, dominado por los 972 negativos de validación. Parte de la diferencia es del
+criterio de parada, no del sobremuestreo. Queda anotado como límite, no como conclusión.
+
+**Decisión: se mantiene `class_weight`.** En el baseline empata con el sobremuestreo y gana al
+umbral solo; en la red es la mejor medida. `red-class-weight` reproduce `red-base` en las cinco
+métricas, lo que confirma que hacer la estrategia explícita no cambió el comportamiento anterior.
+
+`logreg-class-weight` y `logreg-median` son la misma configuración y coinciden en recall,
+precisión, F1 y AUC, pero publican umbrales distintos: 0.42687 y 0.4268687. El valor sin redondear
+en Windows es 0.4268713, unas 2,6e-6 por encima del publicado desde el otro equipo: los dos ajustes
+no son idénticos, aunque ordenan igual a los pacientes. La causa no está medida. No cambia a quién
+detecta el modelo en validación.
+
+## Evidencia compartida y su límite
+
+`mlflow.db` es local. Cada persona exporta solo sus ejecuciones, de modo que `task mlflow:export`
+**mezcla** con lo que ya hay en `reports/experimentos.csv` en vez de sobrescribirlo: una ejecución
+con el mismo `run_id` se actualiza y las de otras máquinas se conservan. Las 37 filas anteriores a
+esa columna solo se sustituyen si la nueva repite todos sus datos; si no, quedan las dos. Antes sobrescribía, y
+exportar desde un equipo borraba las 37 filas de los demás sin avisar (detectado al hacer #30).
+El acuerdo de evidencia sigue sin cerrar en [acuerdos](agents/acuerdos.md).
+
 Elegir el modelo final es de #31, con la regla escrita en el README **antes** de mirar el
-test (#32). Desbalance (sobremuestreo frente a umbral) es #30.
+test (#32).

@@ -18,12 +18,18 @@ import mlflow
 
 from src.baseline import (
     BMI_STRATEGY,
-    CLASS_WEIGHT,
     METRICS,
     build_baseline,
     fit_baseline,
     load_groups,
     positive_probabilities,
+)
+from src.imbalance import (
+    DEFAULT_STRATEGY,
+    STRATEGIES,
+    class_weight_for,
+    oversample,
+    validate_strategy,
 )
 from src.model_package import MODELS_DIR, partition_identity, write_package
 from src.split import DEFAULT_CSV, DEFAULT_MANIFEST, SEED, load_split
@@ -46,24 +52,44 @@ def default_author() -> str:
     return os.environ.get("ICTUS_AUTHOR") or login or getpass.getuser()
 
 
-def _fit(model: str, groups: dict, bmi_strategy: str, network_params: dict):
-    """Devuelve (modelo para el paquete, preprocesado ajustado, objeto para evaluar, params)."""
+def _fit(model: str, groups: dict, bmi_strategy: str, network_params: dict, imbalance: str):
+    """Devuelve (modelo para el paquete, preprocesado ajustado, objeto para evaluar, params).
+
+    La estrategia de desbalance decide dos cosas a la vez y solo una de ellas actua: los pesos de
+    clase (`class_weight`) o las filas duplicadas de la minoria (`oversample`). Con `threshold` no
+    se corrige nada durante el ajuste. El sobremuestreo se aplica al grupo de entrenamiento ya
+    partido, nunca a validacion.
+    """
+    class_weight = class_weight_for(imbalance)
+    train_group = groups["train"]
+    if imbalance == "oversample":
+        train_group = oversample(*train_group)
+
     if model == "logreg":
-        pipeline = fit_baseline(build_baseline(bmi_strategy=bmi_strategy), *groups["train"])
+        pipeline = fit_baseline(
+            build_baseline(bmi_strategy=bmi_strategy, class_weight=class_weight), *train_group
+        )
         classifier = pipeline.named_steps["clasificador"]
-        params = {"class_weight": CLASS_WEIGHT, "max_iter": classifier.max_iter}
+        params = {
+            "class_weight": class_weight,
+            "max_iter": classifier.max_iter,
+            "n_fit_rows": len(train_group[0]),
+        }
         return classifier, pipeline.named_steps["preprocesado"], pipeline, "sklearn", params
 
     from src.network import DEFAULT_CONFIG, fit_network  # TensorFlow solo si hace falta.
 
-    config = replace(DEFAULT_CONFIG, bmi_strategy=bmi_strategy, **network_params)
-    pipeline = fit_network(*groups["train"], *groups["validation"], config=config)
+    config = replace(
+        DEFAULT_CONFIG, bmi_strategy=bmi_strategy, class_weight=class_weight, **network_params
+    )
+    pipeline = fit_network(*train_group, *groups["validation"], config=config)
     params = {
         **{key: value for key, value in asdict(config).items() if key != "bmi_strategy"},
         "epochs_trained": pipeline.epochs_trained,
         "best_epoch": pipeline.best_epoch,
     }
     params["hidden_units"] = "-".join(str(units) for units in config.hidden_units)
+    params["n_fit_rows"] = len(train_group[0])
     return pipeline.model, pipeline.preprocessor, pipeline, "keras", params
 
 
@@ -73,6 +99,7 @@ def train(
     *,
     bmi_strategy: str = BMI_STRATEGY,
     network_params: dict | None = None,
+    imbalance: str = DEFAULT_STRATEGY,
     min_precision: float = MIN_PRECISION,
     csv_path: Path = DEFAULT_CSV,
     manifest_path: Path = DEFAULT_MANIFEST,
@@ -82,10 +109,11 @@ def train(
     """Una ejecución de MLflow completa. Devuelve métricas, parámetros, run_id y paquete."""
     if model not in MODEL_TAGS:
         raise ValueError(f"model: {sorted(MODEL_TAGS)}.")
+    validate_strategy(imbalance)
     manifest = load_split(csv_path, manifest_path)
     groups = load_groups(csv_path, manifest_path)
     package_model, preprocessor, evaluable, kind, params = _fit(
-        model, groups, bmi_strategy, network_params or {}
+        model, groups, bmi_strategy, network_params or {}, imbalance
     )
     features, labels = groups["validation"]
     probabilities = positive_probabilities(evaluable, features)
@@ -97,6 +125,7 @@ def train(
     all_params = {
         "model": model,
         "bmi_strategy": bmi_strategy,
+        "imbalance": imbalance,
         "seed": SEED,
         "min_precision": min_precision,
         "threshold_rule": rule,
@@ -150,6 +179,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--dropout", type=float, help="Solo red")
     parser.add_argument("--l2", type=float, help="Solo red")
     parser.add_argument("--learning-rate", type=float, help="Solo red")
+    parser.add_argument("--imbalance", choices=STRATEGIES, default=DEFAULT_STRATEGY)
     parser.add_argument("--min-precision", type=float, default=MIN_PRECISION)
     parser.add_argument("--csv", type=Path, default=DEFAULT_CSV)
     parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
@@ -163,6 +193,7 @@ def main(argv: list[str] | None = None) -> int:
             args.run_name,
             bmi_strategy=args.bmi_strategy,
             network_params=network_params,
+            imbalance=args.imbalance,
             min_precision=args.min_precision,
             csv_path=args.csv,
             manifest_path=args.manifest,
