@@ -118,8 +118,9 @@ ni ajustarse con el test.
 ### Requirement: Compatibilidad comprobada al cargar el paquete
 
 El sistema SHALL comprobar al cargar que los nombres de columnas declarados coinciden con los
-que produce el preprocesado restaurado y con los que espera el modelo, y que las versiones de
-librerías registradas coinciden exactamente con las del entorno. SHALL fallar en la carga, no
+que produce el preprocesado restaurado y con los que espera el modelo, que la estrategia de IMC
+declarada es la del preprocesado restaurado, y que las versiones de librerías registradas
+coinciden exactamente con las del entorno. SHALL fallar en la carga, no
 en la primera consulta, indicando la discrepancia. Contar 22 columnas SHALL NOT bastar como
 comprobación.
 
@@ -127,6 +128,12 @@ comprobación.
 - **WHEN** el preprocesado restaurado produce nombres distintos de los declarados
 - **THEN** la carga falla nombrando la discrepancia y el proceso queda sin modelo disponible,
   sin atender consultas con un paquete a medio validar
+
+#### Scenario: Estrategia de IMC declarada que no es la ajustada
+- **WHEN** la configuración declara una estrategia de IMC y el preprocesado restaurado se
+  ajustó con otra
+- **THEN** la carga falla: con `bmi` como único ausente admitido, imputar con un estadístico
+  distinto del declarado cambia en silencio la predicción de cada paciente sin IMC
 
 #### Scenario: Entorno con otras versiones de librerías
 - **WHEN** cualquier versión registrada al entrenar difiere de la del entorno, aunque sea en

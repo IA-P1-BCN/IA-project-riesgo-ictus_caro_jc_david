@@ -22,9 +22,10 @@ sintéticos primero: fallo esperado, código, verde. Ningún test usa el CSV rea
 ## 2. Carga y comprobación
 
 - [ ] 2.1 Implementar `load_package(ruta)` con la comprobación de nombres contra el
-  preprocesado restaurado y contra las entradas que espera el modelo. Probar: paquete
-  correcto, nombres distintos con las mismas 22 columnas, pieza ausente y `config.json`
-  incompleto. El error nombra la discrepancia y no deja un paquete a medio validar.
+  preprocesado restaurado y contra las entradas que espera el modelo, y de la estrategia de IMC
+  declarada contra `bmi_strategy` del preprocesado restaurado. Probar: paquete correcto,
+  nombres distintos con las mismas 22 columnas, estrategia declarada que no es la ajustada,
+  pieza ausente y `config.json` incompleto. El error nombra la discrepancia y no deja un paquete a medio validar.
 - [ ] 2.1bis Comprobar el umbral al cargar: finito, entre 0 y 1, y con procedencia
   declarada, sea «validación» con su grupo y su regla o «declarado por omisión». Probar los
   cinco rechazos —umbral ausente, no finito, fuera de 0 a 1, sin procedencia y con procedencia
