@@ -529,3 +529,45 @@ def test_summary_rounds_pearson_r_across_platforms(executed_eda) -> None:
             f"{entry['variable']}: {value!r} conserva más de {PEARSON_DECIMALS} decimales, "
             "así que dos plataformas pueden escribir bytes distintos para el mismo cálculo"
         )
+
+
+def test_source_fingerprints_ignore_line_endings(
+    executed_eda, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Las huellas de las fuentes no cambian porque un fichero llegue con CRLF (#85).
+
+    `notebook_source_sha256` ya era insensible: se calcula sobre las celdas ya
+    interpretadas. `executor_source_sha256` y `uv_lock_sha256` se calculaban sobre
+    bytes, así que un árbol donde `src/eda.py` o `uv.lock` llegaran con CRLF —  un
+    clon con `core.autocrlf=true`, una exportación que no aplica `.gitattributes`, un
+    editor de Windows que reescribe saltos— fallaba con «Regenera reports/: cambió el
+    ejecutor» sin que hubiera cambiado ninguna fuente, y el mensaje mandaba a
+    regenerar el informe en vez de a arreglar los finales de línea.
+
+    La spec `training-eda` ya exige que la huella de las fuentes sea independiente de
+    la codificación del sistema; esto extiende el mismo criterio a los saltos de línea.
+
+    Solo se simula `uv.lock`: `executor_source_sha256` hashea el módulo importado, no
+    una copia, así que no se puede reescribir sin tocar el fichero del repositorio. La
+    corrección aplica el mismo tratamiento a los dos.
+    """
+    original_root, _, _, _ = executed_eda
+    for relative in ("AGENTS.md", "notebooks/01_eda.ipynb", "data/stroke.csv"):
+        dest = tmp_path / relative
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(original_root / relative, dest)
+    (tmp_path / "data/splits").mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(
+        original_root / "data/splits/manifest.json", tmp_path / "data/splits/manifest.json"
+    )
+    lockfile_text = (original_root / "uv.lock").read_text(encoding="utf-8")
+    expected = hashlib.sha256(lockfile_text.encode("utf-8")).hexdigest()
+    (tmp_path / "uv.lock").write_bytes(lockfile_text.replace("\n", "\r\n").encode("utf-8"))
+    monkeypatch.setenv("EDA_ROOT", str(tmp_path))
+    with contextlib.redirect_stdout(io.StringIO()):
+        run_notebook(tmp_path / "notebooks/01_eda.ipynb")
+    report = json.loads((tmp_path / "reports/eda_summary.json").read_text(encoding="utf-8"))
+    assert report["uv_lock_sha256"] == expected, (
+        "la huella del lockfile cambió solo por los finales de línea: el control de "
+        "procedencia pedirá regenerar reports/ sin que ninguna fuente haya cambiado"
+    )
