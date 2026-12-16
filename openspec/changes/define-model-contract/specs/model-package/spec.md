@@ -31,8 +31,8 @@ sobrescribirlas.
 
 La configuración SHALL declarar versión, fecha, tipo de modelo, umbral y su procedencia, las
 métricas que esa procedencia obtuvo, nombres de las columnas de entrada del modelo, estrategia
-de IMC, semilla, versión del manifiesto de partición y versiones de las librerías usadas al
-entrenar. Las métricas SHALL ser las cinco fijas que publica `baseline-training` y SHALL NOT
+de IMC, semilla, versión del manifiesto de partición, versiones de las librerías y **el commit
+del código que escribió el paquete**. Las métricas SHALL ser las cinco fijas que publica `baseline-training` y SHALL NOT
 proceder del grupo de test.
 
 #### Scenario: Versión auditable después
@@ -119,7 +119,8 @@ ni ajustarse con el test.
 El sistema SHALL comprobar al cargar que los nombres de columnas declarados coinciden con los
 que produce el preprocesado restaurado y con los que espera el modelo, y que las versiones de
 librerías registradas coinciden exactamente con las del entorno. SHALL fallar en la carga, no
-en la primera consulta. Contar 22 columnas SHALL NOT bastar como comprobación.
+en la primera consulta, indicando la discrepancia. Contar 22 columnas SHALL NOT bastar como
+comprobación.
 
 #### Scenario: Preprocesado de otra versión del contrato
 - **WHEN** el preprocesado restaurado produce nombres distintos de los declarados
@@ -131,6 +132,18 @@ en la primera consulta. Contar 22 columnas SHALL NOT bastar como comprobación.
   el último número
 - **THEN** la carga falla indicándolo, sin dar por buena la restauración, y la salida nombra
   el remedio: volver a escribir el paquete con el entorno actual
+
+### Requirement: Commit del código avisado al cargar, no exigido
+
+Si el commit registrado en la configuración no es el del código en ejecución, el sistema SHALL
+avisarlo nombrando ambos, y SHALL NOT impedir la carga por ello. La comprobación es más débil
+a propósito que la de librerías: `src/` cambia a diario y exigir igualdad dejaría ilegible todo
+paquete al commit siguiente.
+
+#### Scenario: Paquete escrito por otro commit del proyecto
+- **WHEN** el paquete se escribió con otro commit, y librerías y nombres de columnas coinciden
+- **THEN** la carga avisa nombrando ambos commits y continúa: un cambio en `src/` que conserve
+  los nombres no se detecta de otro modo, y quien audite necesita saberlo
 
 ### Requirement: Umbral comprobado al cargar, no al primer paciente
 

@@ -83,8 +83,8 @@ y las devuelve como texto. Su mensaje ya nombra solo la columna, sin el valor re
 Clase positiva con `probabilidad >= umbral`. El valor del baseline ya se eligió con
 validación en #17, con la regla «máximo recall con precisión ≥ X» acordada por el equipo el
 15/12, y su valor definitivo lo fija #31; se registra en MLflow (`threshold` es una de las
-métricas fijas de `ml-rules.md`). Aquí solo se fija dónde vive y que es inmutable: un formulario que deje moverlo convierte cada consulta en
-otra decisión clínica sin registro. La respuesta informa del umbral aplicado para que una
+métricas fijas de `ml-rules.md`). Aquí solo se fija dónde vive y que es inmutable: un formulario
+que deje moverlo convierte cada consulta en otra decisión clínica sin registro. La respuesta informa del umbral aplicado para que una
 captura de pantalla sea reproducible.
 
 ### 5. El umbral se comprueba al cargar, no al primer paciente
@@ -92,9 +92,10 @@ captura de pantalla sea reproducible.
 Si el umbral es lo que este contrato pone dentro del paquete, es también lo que hay que
 verificar al sacarlo. Sin esta comprobación, un paquete con el umbral ausente, fuera de rango
 o con el 0.5 sin ajustar cargaría sin protestar y la API serviría pacientes con un punto de
-corte distinto del acordado. Por eso la carga exige además **la procedencia**: con qué grupo y
-con qué regla se eligió. Un umbral sin criterio no se puede auditar, y `baseline-training`
-admite tanto el 0.5 declarado como uno elegido: solo la procedencia los distingue.
+corte distinto del acordado. Por eso la carga exige además **la procedencia**: el grupo y la
+regla con que se eligió, o bien que se declaró por omisión. Un umbral sin criterio no se puede
+auditar, y `baseline-training` admite tanto el 0.5 declarado como uno elegido: solo la
+procedencia los distingue, así que lo que se rechaza no es el 0.5, es el silencio.
 
 Y por eso un umbral inválido **no se sustituye** por el predeterminado del entrenamiento:
 responder con 0.5 cuando se esperaba uno ajustado no es un respaldo, es otra decisión clínica
@@ -106,7 +107,15 @@ Al cargar se comparan los nombres de `config.json` con `get_feature_names_out()`
 preprocesado restaurado y con el número de entradas que espera el modelo; además se comparan
 las versiones de scikit-learn, NumPy y, si procede, TensorFlow. Dos catálogos distintos pueden
 dar 22 columnas igualmente, y pickle no garantiza compatibilidad entre versiones: por eso el
-fallo es en la carga. El manifiesto de partición queda registrado para poder demostrar que el
+fallo es en la carga.
+
+El paquete serializa `PatientPreprocessor`, una clase de `src/preprocess.py`: al restaurarla se
+recuperan sus datos pero se ejecuta el **código actual**. Un cambio en esa clase que conserve
+los nombres de columnas no lo detecta ninguna de las comprobaciones anteriores, así que la
+configuración registra también el commit que escribió el paquete. Ese contraste es deliberado:
+las librerías, que cambian cada meses, se exigen iguales; el código propio, que cambia a
+diario, solo se avisa. Exigirlo igual dejaría ilegible cada paquete al commit siguiente. Queda
+dicho que la garantía es más débil ahí, en vez de dar por cubierto lo que no lo está. El manifiesto de partición queda registrado para poder demostrar que el
 preprocesado se ajustó solo con train.
 
 ### 7. Las versiones se comparan exactas, y el remedio es regenerar

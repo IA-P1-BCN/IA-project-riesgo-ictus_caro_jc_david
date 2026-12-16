@@ -10,8 +10,8 @@ sintéticos primero: fallo esperado, código, verde. Ningún test usa el CSV rea
 
 - [ ] 1.1 Escribir `config.json` con versión, fecha, tipo, umbral **y su procedencia**
   (grupo y regla, o «declarado por omisión»), **las cinco métricas que esa procedencia obtuvo**,
-  nombres de columnas, estrategia de IMC, semilla, versión del manifiesto y versiones de
-  librerías. Probar que las métricas no salen del grupo de test, que los nombres salen de
+  nombres de columnas, estrategia de IMC, semilla, versión del manifiesto, versiones de
+  librerías y **el commit que lo escribió**. Probar que las métricas no salen del grupo de test, que los nombres salen de
   `get_feature_names_out()` y no de una lista copiada, que no hay valores de pacientes, que la
   procedencia queda escrita y que una versión nueva no sobrescribe la anterior.
 - [ ] 1.2 Guardar preprocesado y modelo según el tipo (`preprocessor.pkl` y `model.pkl` o
@@ -30,7 +30,8 @@ sintéticos primero: fallo esperado, código, verde. Ningún test usa el CSV rea
   `test`— y que un umbral ausente **no** se sustituye por el 0.5 del entrenamiento: la carga
   falla en vez de servir con otro punto de corte. Probar también que un paquete con el 0.5
   declarado por omisión **sí** carga: el contrato lo admite si lo dice.
-- [ ] 2.2 Comprobar versiones de librerías registradas frente al entorno y leer la ruta de
+- [ ] 2.2 Comprobar versiones de librerías registradas frente al entorno, avisar —sin fallar—
+  cuando el commit registrado no sea el del código en ejecución, y leer la ruta de
   `MODEL_PACKAGE_DIR`. Probar que una ruta recibida como argumento de consulta no se usa,
   que no se busca el paquete más reciente y añadir la variable a `.env.example`.
 
