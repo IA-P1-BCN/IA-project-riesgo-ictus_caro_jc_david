@@ -78,6 +78,24 @@ Las advertencias del preprocesado son `UserWarning` emitidos en `transform`, as�
 `predict` las captura con `warnings.catch_warnings(record=True)` y `simplefilter("always")`,
 y las devuelve como texto. Su mensaje ya nombra solo la columna, sin el valor recibido.
 
+### 3bis. Forma del resultado, y quién construye las 22 columnas
+
+`predict(paquete, X)` recibe `X` como tabla de filas con los diez predictores y devuelve una
+respuesta por fila, en el mismo orden y en la misma cantidad, sin claves para emparejar: la
+posición es el contrato. Si el modelo devolviese un número de probabilidades distinto del de
+filas, se responde con error en lugar de emparejar por posición algo que podría estar
+desplazado.
+
+El reparto que esto implica, y que conviene confirmar antes de implementar: **la API entrega
+los diez campos del dataset y nunca las 22 columnas**; la función común las produce con el
+preprocesado del paquete y se las pasa al modelo. Así el esquema HTTP de #35 no queda atado al
+preprocesado, y un cambio de catálogo no obliga a tocar la API.
+
+Sobre los avisos, hay dos clases y no se pueden tratar igual. Los que emite `transform` son por
+columna y por llamada, así que acompañan a la respuesta del lote; no pueden atribuirse a un
+paciente concreto. El aviso de IMC estimado, en cambio, sí es por paciente, y **no lo emite el
+preprocesado**: lo deriva la función común de la columna que marca la ausencia.
+
 ### 4. El umbral vive en la configuración, no en la petición
 
 Clase positiva con `probabilidad >= umbral`. El valor del baseline ya se eligió con
@@ -104,8 +122,19 @@ sin que nadie la haya tomado.
 ### 6. La compatibilidad se comprueba con nombres, no con el número de columnas
 
 Al cargar se comparan los nombres de `config.json` con `get_feature_names_out()` del
-preprocesado restaurado y con el número de entradas que espera el modelo; además se comparan
-las versiones de scikit-learn, NumPy y, si procede, TensorFlow. Dos catálogos distintos pueden
+preprocesado restaurado, y su número con `n_features_in_` del modelo; además se comparan las
+versiones de scikit-learn, NumPy y, si procede, TensorFlow.
+
+Del modelo **solo** se puede comprobar la cantidad, y conviene decirlo en vez de prometer más:
+el preprocesado entrega una matriz sin nombres, así que el clasificador ajustado expone
+`n_features_in_ = 22` pero no `feature_names_in_`. Por eso la autoridad del esquema es
+`config.json`, verificada contra el preprocesado; el modelo solo confirma que el ancho encaja.
+
+La estrategia de IMC se contrasta con `bmi_strategy_`, el estado que dejó el ajuste, no con el
+parámetro `bmi_strategy`: ese parámetro puede cambiarse después de ajustar sin que el ajuste
+cambie, de modo que compararlo daría por bueno un paquete que imputa de otra forma.
+
+Dos catálogos distintos pueden
 dar 22 columnas igualmente, y pickle no garantiza compatibilidad entre versiones: por eso el
 fallo es en la carga.
 
@@ -117,10 +146,12 @@ las librerías, que cambian cada meses, se exigen iguales; el código propio, qu
 diario, solo se avisa. Exigirlo igual dejaría ilegible cada paquete al commit siguiente. Queda
 dicho que la garantía es más débil ahí, en vez de dar por cubierto lo que no lo está.
 
-Del manifiesto de partición se registra su **identidad** —el hash del CSV y su configuración—,
-no su `schema_version`: ese número identifica el formato del fichero, así que dos particiones
-generadas con semillas distintas serían ambas «versión 1» e indistinguibles. Con la identidad
-sí puede demostrarse que el preprocesado se ajustó con el train de esa partición y no de otra.
+Del manifiesto de partición se registra su **identidad**: el hash del CSV, el **hash de sus
+índices** y su configuración. No basta con `schema_version`, que identifica el formato del
+fichero, ni con el hash del CSV más la configuración: la validación del manifiesto comprueba
+tamaños, rango, estratificación y que cada fila se use una vez, pero no que los índices deriven
+de la semilla, así que dos repartos distintos del mismo CSV con la misma configuración son
+ambos válidos. Solo el hash de los índices distingue qué pacientes entrenaron.
 
 ### 7. Las versiones se comparan exactas, y el remedio es regenerar
 

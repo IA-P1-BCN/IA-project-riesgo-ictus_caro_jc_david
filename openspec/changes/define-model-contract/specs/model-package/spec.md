@@ -31,15 +31,21 @@ sobrescribirlas.
 
 La configuración SHALL declarar versión, fecha, tipo de modelo, umbral y su procedencia, las
 métricas que esa procedencia obtuvo, nombres de las columnas de entrada del modelo, estrategia
-de IMC, semilla, **la identidad del manifiesto de partición** (hash del CSV y su
-configuración, no la versión de esquema), versiones de las librerías y el commit que lo
-escribió. Las métricas SHALL ser las cinco fijas que publica `baseline-training` y SHALL NOT
+de IMC, semilla, **la identidad del manifiesto de partición** (hash del CSV, hash de
+sus índices y su configuración), versiones de las librerías y el commit que lo escribió.
+Las métricas SHALL ser las cinco fijas que publica `baseline-training` y SHALL NOT
 proceder del grupo de test.
 
 #### Scenario: Versión auditable después
 - **WHEN** se inspecciona la configuración de un paquete escrito hace semanas
 - **THEN** puede saberse con qué datos, con qué partición exacta, semilla y umbral se obtuvo,
   y qué métricas alcanzó, sin abrir el modelo ni volver a entrenar
+
+#### Scenario: Otra partición con la misma configuración
+- **WHEN** dos manifiestos declaran el mismo CSV y la misma configuración pero reparten
+  distintos pacientes en `train`, cosa que la validación del manifiesto admite
+- **THEN** sus hashes de índices difieren y los paquetes no se confunden entre sí: el hash del
+  CSV y la configuración por sí solos SHALL NOT darse por identidad de la partición
 
 #### Scenario: Métricas de un grupo reservado
 - **WHEN** las métricas declaradas proceden del grupo de test
@@ -117,25 +123,44 @@ elegirse ni ajustarse con el test.
 - **THEN** no se aplica, la respuesta informa del umbral de la versión cargada y quien
   consulta puede ver que el suyo no se usó, en vez de creer que se respetó
 
-### Requirement: Compatibilidad comprobada al cargar el paquete
+### Requirement: Esquema comprobado contra el preprocesado restaurado
 
-El sistema SHALL comprobar al cargar que los nombres de columnas declarados coinciden con los
-que produce el preprocesado restaurado y con los que espera el modelo, que la estrategia de IMC
-declarada es la del preprocesado restaurado, y que las versiones de librerías registradas
-coinciden exactamente con las del entorno. SHALL fallar en la carga, no
-en la primera consulta, indicando la discrepancia. Contar 22 columnas SHALL NOT bastar como
-comprobación.
+El sistema SHALL comprobar al cargar que los nombres declarados en la configuración son los que
+produce el preprocesado restaurado, y que su número es el que el modelo espera. La configuración
+SHALL ser la autoridad del esquema: un modelo ajustado sobre una matriz sin nombres solo permite
+verificar la cantidad, y el contrato SHALL NOT prometer de él una comprobación por nombre.
+SHALL fallar en la carga, no en la primera consulta, indicando la discrepancia.
 
 #### Scenario: Preprocesado de otra versión del contrato
 - **WHEN** el preprocesado restaurado produce nombres distintos de los declarados
 - **THEN** la carga falla nombrando la discrepancia y el proceso queda sin modelo disponible,
   sin atender consultas con un paquete a medio validar
 
-#### Scenario: Estrategia de IMC declarada que no es la ajustada
-- **WHEN** la configuración declara una estrategia de IMC y el preprocesado restaurado se
-  ajustó con otra
+#### Scenario: El modelo solo sabe contar
+- **WHEN** el modelo restaurado declara el número de entradas pero no sus nombres
+- **THEN** se comprueba ese número contra los nombres declarados, y contar 22 columnas
+  SHALL NOT bastar por sí solo: dos catálogos distintos también suman 22
+
+### Requirement: Estrategia de IMC comprobada contra el estado ajustado
+
+El sistema SHALL comprobar al cargar que la estrategia de IMC declarada es la que el
+preprocesado restaurado **usó al ajustarse**, leída de su estado ajustado y no del parámetro de
+construcción, que puede cambiarse después de ajustar sin que el ajuste cambie.
+
+#### Scenario: Estrategia declarada que no es la ajustada
+- **WHEN** la configuración declara una estrategia y el preprocesado se ajustó con otra
 - **THEN** la carga falla: con `bmi` como único ausente admitido, imputar con un estadístico
   distinto del declarado cambia en silencio la predicción de cada paciente sin IMC
+
+#### Scenario: Parámetro de construcción alterado tras el ajuste
+- **WHEN** el parámetro de construcción dice una estrategia y el estado ajustado dice otra
+- **THEN** manda el estado ajustado: comprobar el parámetro daría por bueno un paquete que
+  imputa de otra forma
+
+### Requirement: Versiones de librerías exigidas iguales al cargar
+
+El sistema SHALL comprobar que las versiones de librerías registradas coinciden exactamente con
+las del entorno, y SHALL fallar en la carga cuando cualquiera difiera.
 
 #### Scenario: Entorno con otras versiones de librerías
 - **WHEN** cualquier versión registrada al entrenar difiere de la del entorno, aunque sea en
@@ -193,18 +218,47 @@ de la acordada, no un valor de respaldo.
 ### Requirement: Salida con clase, probabilidad y advertencias
 
 El sistema SHALL devolver por paciente la clase, la probabilidad de `stroke=1` y las
-advertencias emitidas por el preprocesado. SHALL comprobar que esa probabilidad es finita y
-está entre 0 y 1. Las advertencias, los mensajes de error y los registros de ejecución
-SHALL NOT incluir valores de predictores ni identificadores de pacientes.
-
-#### Scenario: Categoría válida sin ejemplos en entrenamiento
-- **WHEN** un paciente trae una categoría permitida que no se observó al ajustar
-- **THEN** la respuesta incluye la advertencia de esa columna, sin rendimiento acreditado para
-  ese caso, y la advertencia nombra la columna sin el valor recibido
+advertencias que le correspondan. SHALL comprobar que esa probabilidad es finita y está entre 0
+y 1. Las advertencias, los mensajes de error y los registros de ejecución SHALL NOT incluir
+valores de predictores ni identificadores de pacientes.
 
 #### Scenario: Consulta registrada sin datos de salud
 - **WHEN** se atiende una consulta correcta y se registra su ejecución
 - **THEN** el registro permite saber qué versión respondió, sin predictores ni identificadores
+
+### Requirement: Dos clases de advertencia, con origen distinto
+
+El sistema SHALL distinguir las advertencias que el preprocesado emite por columna y por
+llamada, que SHALL acompañar a la respuesta completa, de los hechos que valen por paciente, que
+SHALL derivarse de la propia salida del preprocesado. El aviso de IMC estimado SHALL producirlo
+la función común a partir de la columna que marca la ausencia; SHALL NOT atribuirse al
+preprocesado, que no lo emite.
+
+#### Scenario: Categoría válida sin ejemplos en entrenamiento
+- **WHEN** un lote trae una categoría permitida que no se observó al ajustar
+- **THEN** la advertencia de esa columna acompaña a la respuesta del lote, nombrando la columna
+  sin el valor recibido, y SHALL NOT presentarse como propia de un paciente concreto
+
+#### Scenario: IMC estimado, paciente a paciente
+- **WHEN** en un lote solo algunos pacientes llegan sin IMC
+- **THEN** únicamente esos llevan el aviso de IMC estimado, derivado de la columna que lo marca,
+  y los demás no lo llevan
+
+### Requirement: Forma y orden del resultado de la consulta
+
+La consulta SHALL aceptar los predictores como una tabla de filas y SHALL devolver una
+respuesta por fila, en el mismo orden que la entrada y con la misma cantidad. SHALL NOT
+reordenar, agrupar ni omitir filas. Si el modelo devuelve un número de probabilidades distinto
+del de pacientes, el sistema SHALL responder con error y SHALL NOT emparejarlas por posición.
+
+#### Scenario: Correspondencia entre pacientes y respuestas
+- **WHEN** se consulta un lote de varias filas
+- **THEN** la respuesta número n corresponde a la fila número n de la entrada, y quien consulta
+  no necesita una clave para emparejarlas
+
+#### Scenario: El modelo devuelve menos probabilidades que pacientes
+- **WHEN** la cantidad de probabilidades no coincide con la de filas consultadas
+- **THEN** se responde con error, sin emparejar por posición lo que podría estar desplazado
 
 ### Requirement: Fallo seguro en lugar de predicción inventada
 

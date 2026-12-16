@@ -20,7 +20,12 @@ modelo final (#24) para que la API no cambie cuando se elija.
 - Hacer el paquete **agnóstico al tipo de modelo**: la API consume igual el baseline de
   scikit-learn que la red de Keras, sin cambiar su código al decidirse el final.
 - Fijar las entradas de inferencia: los diez predictores del contrato, con `bmi` como único
-  ausente admitido. Las 22 columnas son internas; ningún consumidor las construye.
+  ausente admitido. **Confirmar expresamente el reparto**: la API entrega esos diez campos y
+  nunca las 22 columnas; la función común las produce con el preprocesado del paquete. Así el
+  esquema HTTP de #35 no queda atado al catálogo, y cambiarlo no obliga a tocar la API.
+- Fijar la forma del resultado para que #36 programe contra ella: una respuesta por fila, en el
+  orden de entrada, y error si el modelo devuelve un número de probabilidades distinto del de
+  pacientes.
 - Acordar **una sola función de inferencia** compartida: carga una vez, transforma sin
   reajustar y no elige modelo por su cuenta.
 - Fijar el umbral como parte inmutable de la versión del modelo, no un parámetro de la

@@ -11,8 +11,10 @@ sintéticos primero: fallo esperado, código, verde. Ningún test usa el CSV rea
 - [ ] 1.1 Escribir `config.json` con versión, fecha, tipo, umbral **y su procedencia**
   (grupo y regla, o «declarado por omisión»), **las cinco métricas que esa procedencia obtuvo**,
   nombres de columnas, estrategia de IMC, semilla, **la identidad del manifiesto** (hash del
-  CSV y su configuración, no `schema_version`), versiones de librerías y el commit que lo
-  escribió. Probar que las métricas no salen del grupo de test, que los nombres salen de
+  CSV, hash de sus índices y su configuración), versiones de librerías y el commit que lo
+  escribió. Probar que dos manifiestos con el mismo CSV y la misma configuración pero distinto
+  reparto de `train` producen hashes de índices distintos. Probar que las métricas no salen
+  del grupo de test, que los nombres salen de
   `get_feature_names_out()` y no de una lista copiada, que no hay valores de pacientes, que la
   procedencia queda escrita y que una versión nueva no sobrescribe la anterior.
 - [ ] 1.2 Guardar preprocesado y modelo según el tipo (`preprocessor.pkl` y `model.pkl` o
@@ -22,10 +24,11 @@ sintéticos primero: fallo esperado, código, verde. Ningún test usa el CSV rea
 ## 2. Carga y comprobación
 
 - [ ] 2.1 Implementar `load_package(ruta)` con la comprobación de nombres contra el
-  preprocesado restaurado y contra las entradas que espera el modelo, y de la estrategia de IMC
-  declarada contra `bmi_strategy` del preprocesado restaurado. Probar: paquete correcto,
-  nombres distintos con las mismas 22 columnas, estrategia declarada que no es la ajustada,
-  pieza ausente y `config.json` incompleto. El error nombra la discrepancia y no deja un
+  preprocesado restaurado, del número contra `n_features_in_` del modelo, y de la estrategia de
+  IMC declarada contra **`bmi_strategy_`** —el estado ajustado, no el parámetro—. Probar:
+  paquete correcto, nombres distintos con las mismas 22 columnas, estrategia declarada que no es
+  la ajustada, parámetro mutado después del ajuste, pieza ausente y `config.json` incompleto.
+  El error nombra la discrepancia y no deja un
   paquete a medio validar.
 - [ ] 2.1bis Comprobar el umbral al cargar: finito, entre 0 y 1, y con procedencia
   declarada, sea «validación» con su grupo y su regla o «declarado por omisión». Probar los
@@ -45,8 +48,13 @@ sintéticos primero: fallo esperado, código, verde. Ningún test usa el CSV rea
   despachar por tipo de modelo, y aplicar el umbral del paquete. Probar el límite exacto
   `probabilidad == umbral`, que dos consultas seguidas no leen del disco, que el preprocesado
   no cambia entre consultas y que la probabilidad servida coincide con la que devuelve la vía
-  de evaluación para el mismo modelo y la misma entrada.
-- [ ] 3.2 Capturar y devolver las advertencias del preprocesado; propagar como error las
+  de evaluación para el mismo modelo y la misma entrada. Probar la forma del resultado: una
+  respuesta por fila, en el orden de entrada, y error si el modelo devuelve un número de
+  probabilidades distinto del de filas.
+- [ ] 3.2 Separar las dos clases de aviso: los de `transform`, por columna y por llamada,
+  acompañan a la respuesta del lote; el de IMC estimado lo deriva la función común de la columna
+  que marca la ausencia, paciente a paciente, porque el preprocesado no lo emite. Probar un lote
+  mixto donde solo algunos pacientes llegan sin IMC. Propagar como error las
   entradas inválidas y rechazar una probabilidad no finita o fuera de 0 a 1. Probar categoría
   válida no observada, `bmi` nulo frente a `bmi` igual a 0, `stroke` presente, valor fuera
   del catálogo y salida inválida simulada. Ningún mensaje ni log incluye valores de pacientes.
