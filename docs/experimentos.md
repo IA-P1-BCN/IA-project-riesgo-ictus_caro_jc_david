@@ -30,6 +30,18 @@ carga con `load_package` y consulta con `predict` (`src/model_package.py`); la r
 `MODEL_PACKAGE_DIR`, nunca por la petición. `mlflow.db` es local de cada persona: por eso
 `reports/experimentos.csv` es la evidencia compartida.
 
-## Resultados
+## Resultados en validación (16/12/2026)
 
-Las ejecuciones del baseline (#28) y de la red (#29) se añaden aquí con sus conclusiones.
+`reports/experimentos.csv`, 1022 pacientes, 50 con ictus; umbral elegido por la regla de #17:
+
+| Ejecución | Cambia | recall | precision | f1 | roc_auc | threshold |
+|---|---|---|---|---|---|---|
+| logreg-median | baseline, IMC por mediana | 0.8800 | 0.1366 | 0.2366 | 0.8418 | 0.4268687 |
+| logreg-age-tree | IMC por tramos de edad | 0.8800 | 0.1384 | 0.2391 | 0.8418 | 0.4303 |
+
+**Baseline (#28).** Imputar el IMC por edad no cambia el recall (44 de 50) y gana un
+poco de precisión (0.137 → 0.138, 4 falsos positivos menos): la mediana sigue
+bastando, como ya concluyó #16.
+
+Elegir el modelo final es de #31, con la regla escrita en el README **antes** de mirar el
+test (#32). Desbalance (sobremuestreo frente a umbral) es #30.
