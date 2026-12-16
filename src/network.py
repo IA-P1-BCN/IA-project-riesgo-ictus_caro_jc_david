@@ -3,7 +3,7 @@
 Comparte con el baseline el preprocesado (#13), los grupos (#14) y la función de métricas
 (`compute_metrics`), así que sus números son comparables. El grupo de test no interviene,
 no registra en MLflow (#27) y no guarda el paquete del modelo (#20).
-Contrato propuesto en openspec/changes/train-dense-network/ (se archiva tras el merge).
+Contrato en openspec/specs/network-training/.
 """
 
 import argparse

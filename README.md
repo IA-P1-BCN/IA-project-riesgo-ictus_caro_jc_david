@@ -17,9 +17,9 @@ task data:fetch    # descarga data/stroke.csv y verifica sha256
 task data:describe # resumen del dataset en ~20 líneas
 task data:split    # valida la reserva compartida; ver docs/particion.md
 task eda:run       # EDA con ejecutor Python compartido; ver docs/eda.md
-task model:baseline # baseline de regresión logística; ver docs/baseline.md
-task model:threshold # elige el umbral en validación (#17)
+task model:baseline # baseline; model:threshold elige su umbral (#17)
 task model:network # red densa Keras; model:compare la compara con el baseline
+task model:train MODEL=red NAME=red-base # MLflow + paquete; mlflow:export → reports/
 task               # lista todos los comandos
 task check         # puerta de calidad antes de una PR
 ```
@@ -42,10 +42,10 @@ Cobertura de cada criterio de evaluación: [docs/evaluacion.md](docs/evaluacion.
 | acuerdos del equipo | [docs/agents/acuerdos.md](docs/agents/acuerdos.md) |
 | reservar y verificar las particiones | [docs/particion.md](docs/particion.md) |
 | explorar entrenamiento y reproducir resultados | [docs/eda.md](docs/eda.md) |
-| revisar el contrato de preprocesado (#12) | [spec OpenSpec](openspec/specs/patient-preprocessing/spec.md) |
-| preparar predictores con el preprocesado compartido | [docs/preprocesado.md](docs/preprocesado.md) |
+| preprocesado compartido: contrato (#12) y uso | [spec](openspec/specs/patient-preprocessing/spec.md) · [guía](docs/preprocesado.md) |
 | evaluar variación del baseline dentro de train (#18) | [guía de validación cruzada](docs/validacion-cruzada.md) |
 | entrenar baseline o red y leer sus métricas | [baseline](docs/baseline.md) · [red densa](docs/red.md) |
+| registrar experimentos en MLflow y usar el paquete del modelo | [docs/experimentos.md](docs/experimentos.md) |
 | contribuir (ramas, commits, PR) | [docs/agents/workflow.md](docs/agents/workflow.md) |
 | issues, hitos y tablero | [docs/agents/issue-tracker.md](docs/agents/issue-tracker.md) |
 | etiquetas y triaje | [docs/agents/triage.md](docs/agents/triage.md) |

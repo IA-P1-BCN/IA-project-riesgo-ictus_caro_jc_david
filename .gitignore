@@ -38,3 +38,6 @@ egm_lite_*.md
 # MLflow: almacén local de cada persona (ml-rules.md)
 mlflow.db
 mlflow.db-*
+
+# Paquetes del modelo (#20): se escriben al entrenar y se registran en MLflow
+models/

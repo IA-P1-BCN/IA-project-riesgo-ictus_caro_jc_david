@@ -11,7 +11,7 @@ se actualiza aquí en una PR. Hasta que un ☐ esté marcado, no se empieza lo q
       **`median`** para #16/#18 y el paquete usado por la API, revisado tras la tabla de #16. [Motivo y límites](../preprocesado.md#estrategia-elegida-para-el-modelado).
 - [ ] **Partición:** propuesta 60/20/20 estratificada, semilla 42; manifiesto compartido, CSV excluido.
       Otra versión avisa, no rechaza. Falta Juan Carlos. [Guía](../particion.md).
-- [ ] **Artefacto del modelo:** formato (modelo MLflow o `.keras` + preprocesado) y dónde vive el umbral → el umbral, dentro del paquete versionado (pre-acuerdo 15/12, anotado en #17); formato propuesto en #20, la casilla se marca al implementarlo en #27
+- [x] **Artefacto del modelo:** `models/<versión>/` con `config.json` (umbral y su procedencia dentro), `preprocessor.pkl` y `model.pkl` o `model.keras`; contrato #20, implementado en #27 (`src/model_package.py`)
 - [ ] **Esquema de la API (8.1):** nombres de campos = columnas del dataset → 
 
 ## Métricas y selección (antes de mirar el test)
@@ -19,9 +19,9 @@ se actualiza aquí en una PR. Hasta que un ☐ esté marcado, no se empieza lo q
 - [ ] **Publicación EDA:** propuesta de 30 pacientes, sin agrupar y sin extremos de edad.
       Pendiente de acuerdo del equipo. [Criterio y coste](../eda.md).
 - [ ] **Regla de selección:** p. ej. «máximo recall con precisión ≥ X»; X = provisional 0.13 en #17 (validación, decisión educativa sin validez clínica); el definitivo lo fija #31
-- [ ] **MLflow:** nombres de ejecución y etiquetas `author` y `model`; métricas fijas de ml-rules.md
-- [ ] **Evidencia de los ≥5 experimentos:** servidor compartido (p. ej. DagsHub), una sola
-      persona ejecuta todo, o capturas en el informe → 
+- [ ] **MLflow:** nombres de ejecución y etiquetas `author` y `model`; métricas fijas de ml-rules.md → implementado en #27 (`task model:train`); falta confirmar
+- [ ] **Evidencia de los ≥5 experimentos:** propuesta en #27: `task mlflow:export` versiona
+      `reports/experimentos.csv` (sin pacientes); `mlflow.db` sigue local. Falta confirmar
 
 ## Git e historial (la evaluación mira los commits de cada persona)
 
@@ -47,8 +47,8 @@ se actualiza aquí en una PR. Hasta que un ☐ esté marcado, no se empieza lo q
       Quien es admin puede saltarse aprobación y CI **solo desde una PR** (casilla «bypass»), y
       queda registrado: para urgencias, no como costumbre. El push directo está bloqueado para todos.
 - [x] **Tramos verticales (regla 8 de AGENTS.md):** David, datos (EDA → contrato → preprocesado → partición), y luego
-      test, API e informe. Carolay, modelado (baseline → red → `train.py` → experimentos → regla), y luego
-      despliegue; además las tareas de Windows de cualquier tramo (decidido 16/12). Solo 3 relevos C↔D: partición → modelos, regla → test, API → despliegue
+      test, API e informe. Carolay, baseline → umbral → desbalance → regla, y luego despliegue y Windows de cualquier tramo;
+      Juan Carlos, red → `train.py` → experimentos (16/12). Relevos: partición → modelos, `train.py` → desbalance, regla → test, API → despliegue
 - [ ] **Revisa quien consume:** cada issue dice «Revisa: @…»
 - [ ] **PRs apiladas dentro de tu tramo:** sigues sobre tu rama sin esperar el merge; se revisan en orden
 - [ ] **Los 3 relevos se revisan en ≤ 2 h;** el resto, sin bloquear a nadie
@@ -57,4 +57,4 @@ se actualiza aquí en una PR. Hasta que un ☐ esté marcado, no se empieza lo q
 - [ ] **`docs/evaluacion.md`:** lo actualiza la persona responsable del hito al cerrarlo, no cada PR
 - [x] **Decisiones con Juan Carlos:** co-revisa sin bloquear los contratos de preprocesado (4.1) y
       del modelo (6.1) y la regla de selección (7.5); si no responde en 2 h, la PR sigue. Va al
-      arranque. Hace 7.7 (hiperparámetros) y 5.3 (validación cruzada): la competencia principal
+      arranque. Hace 7.7 (hiperparámetros; 5.3 la hizo David), la red y MLflow: la competencia principal

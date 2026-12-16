@@ -136,6 +136,42 @@ tasks:
     cmds:
       - uv run python -m src.compare
 
+  model:train:
+    desc: Entrena un modelo, lo registra en MLflow y escribe su paquete (MODEL=logreg|red NAME=…)
+    summary: |
+      Requiere el CSV verificado y el manifiesto de #14. Entrena con train, elige el umbral
+      en validación con la regla de #17 (MIN=0.13 por omisión) y registra en el experimento
+      «ictus» de MLflow: parámetros, semilla, identidad de la partición, las cinco métricas
+      de validación, etiquetas author y model, y el paquete (#20) como artefacto. Escribe el
+      paquete en models/<fecha>-<NAME>-<run>/ (no se versiona). No lee el grupo de test.
+      Opcionales: BMI=age_tree; con MODEL=red, HIDDEN=64,32 DROPOUT=0.5 L2=0.01 LR=0.001.
+      Ejemplo: task model:train MODEL=red NAME=red-dropout05 DROPOUT=0.5
+      Autor: ICTUS_AUTHOR o git config github.user. Guía: docs/experimentos.md.
+    requires:
+      vars: [MODEL, NAME]
+    deps: [mlflow:init]
+    cmds:
+      - >-
+        uv run python -m src.train
+        --model {{shellQuote .MODEL}} --run-name {{shellQuote .NAME}}
+        --bmi-strategy {{shellQuote (.BMI | default "median")}}
+        --min-precision {{shellQuote (.MIN | default "0.13")}}
+        {{if .HIDDEN}}--hidden {{shellQuote .HIDDEN}}{{end}}
+        {{if .DROPOUT}}--dropout {{shellQuote .DROPOUT}}{{end}}
+        {{if .L2}}--l2 {{shellQuote .L2}}{{end}}
+        {{if .LR}}--learning-rate {{shellQuote .LR}}{{end}}
+
+  mlflow:export:
+    desc: Exporta las ejecuciones de MLflow a reports/experimentos.csv (evidencia versionable)
+    summary: |
+      Lee el experimento «ictus» del mlflow.db local y escribe una fila por ejecución
+      terminada: nombre, autor, modelo, parámetros que cambian y las cinco métricas de
+      validación. Sin pacientes ni rutas locales. Es lo que se sube a Git, porque mlflow.db
+      no se versiona. Guía: docs/experimentos.md.
+    deps: [mlflow:init]
+    cmds:
+      - uv run python -m src.experiments
+
   model:cv:
     desc: Evalúa el baseline con cinco rondas estratificadas dentro de train
     summary: |
