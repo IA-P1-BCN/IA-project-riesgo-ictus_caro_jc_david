@@ -202,7 +202,7 @@ el hash. No cambian los cálculos, las figuras ni la supresión de grupos peque�
 
 Verificación de la corrección:
 
-1. **Versión y requisitos:** usar `fix/73-eda-line-endings` (o su commit publicado), con
+1. **Versión y requisitos:** usar `main` a partir de la PR #80, con
    el entorno del README y el mismo CSV/manifiesto compartido. `git status --short --branch`
    solo consulta el estado. Para comprobar limpieza, partir de `reports/` sin cambios;
    no descartar modificaciones propias.
@@ -210,19 +210,46 @@ Verificación de la corrección:
    Esperado: dos casos correctos. Simula la conversión de texto a CRLF mediante I/O real,
    comprueba primero que la simulación funciona y después compara SVG/JSON byte a byte
    con una ejecución normal. Solo escribe temporales y cachés locales; no envía datos.
-3. **Windows nativo (Caro):** ejecutar `task eda:run` dos veces. Reemplaza únicamente
+3. **Windows nativo:** ejecutar `task eda:run` dos veces. Reemplaza únicamente
    los agregados de `reports/`, no CSV/manifiesto ni notebook; no publica ni entrena modelos.
-   Después ejecutar `git diff --exit-code -- reports/` y
-   `git status --short -- reports/` (solo lectura). Esperado: salida vacía y éxito del diff.
-   Ejecutar también `task check`; debe pasar. Esto no autoriza aprobar ni integrar la PR.
-4. **Si falla:** conservar el diff y comunicar versiones de Python, sistema y dependencias,
-   y qué archivo cambia. No regenerar el manifiesto ni aceptar hashes nuevos para ocultar
-   la discrepancia. Las fuentes tipográficas y otras diferencias entre plataformas requieren
-   investigación propia: esta corrección resuelve la conversión de saltos de línea.
+   Después ejecutar `git status --short -- reports/` (solo lectura). Esperado: salida vacía.
+   **`git diff` no sirve como señal aquí:** `.gitattributes` normaliza a LF antes de comparar,
+   así que un cambio de solo-CRLF deja `git diff --exit-code -- reports/` en éxito y sin
+   salida, que es justo el defecto que este paso comprueba. Ejecutar también `task check`;
+   debe pasar. Esto no autoriza aprobar ni integrar la PR.
+4. **Si falla:** conservar los ficheros regenerados y comunicar versiones de Python, sistema
+   y dependencias, y qué archivo cambia. No regenerar el manifiesto ni aceptar hashes nuevos
+   para ocultar la discrepancia. Las fuentes tipográficas y otras diferencias entre
+   plataformas requieren investigación propia: este apartado cubre los saltos de línea y el
+   redondeo de las correlaciones, no la identidad visual de los SVG entre sistemas.
 
 Evidencia local del 16/12/2026 (macOS arm64): ambos casos fallaron por CRLF antes del cambio
 y pasaron después. Dos ejecuciones aisladas con el CSV verificado, seleccionando solo train
 para los agregados, produjeron resultados idénticos: los cuatro SVG conservaron sus bytes y
 el JSON cambió únicamente en `notebook_source_sha256`, por la edición del código fuente.
-CSV y manifiesto originales permanecieron intactos. Windows nativo y CI del nuevo commit
-siguen pendientes; la simulación no los sustituye.
+CSV y manifiesto originales permanecieron intactos.
+
+Verificación en Windows nativo del 16/12/2026 (Python 3.12.10, AMD64, Windows 11; numpy 2.5.5,
+pandas 3.1.2, scipy 1.18.1, scipy-openblas 0.3.34.237.2): los cuatro SVG salieron byte a byte
+idénticos a los de macOS —  `figures_sha256` sin cambios, y ese hash se calcula con
+`read_bytes()`— y dos ejecuciones seguidas dieron el mismo sha256. Es decir, la corrección de
+los saltos de línea queda confirmada en la plataforma que la motivó. El resumen sí difirió, en
+tres valores de `pearson_r`, por la causa que trata el apartado siguiente.
+
+## Correlaciones redondeadas (#73)
+
+`pearson_r` se publica redondeado a cuatro decimales. La correlación sale de una reducción de
+sumas, cuyo orden depende de la implementación de BLAS, así que dos plataformas obtienen
+valores que difieren en 1-2 ULP para los mismos datos: `age` dio `0.24253882020253717` en
+macOS arm64 y `0.24253882020253714` en Windows x86-64. Con `reports/` versionado, esa
+diferencia de ~3·10⁻¹⁷ ensucia el repositorio sin que haya cambiado ningún dato, y no la
+arregla fijar los saltos de línea.
+
+El resto del resumen no necesita ese trato: los conteos son enteros, los porcentajes ya se
+redondean a dos decimales y las medianas son selección y suma exacta, sin reducción, idénticas
+en cualquier plataforma. Redondearlas habría perdido información sin ganar reproducibilidad.
+
+Queda un riesgo residual, común a cualquier precisión fija: un valor que cayera justo en la
+frontera de redondeo podría todavía diferir entre plataformas. No se ha observado, y cubrirlo
+exigiría renunciar a versionar `reports/` o a publicar `figures_sha256`, que son las otras dos
+salidas que #73 consideró.
