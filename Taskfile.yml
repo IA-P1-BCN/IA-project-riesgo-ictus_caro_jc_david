@@ -161,6 +161,24 @@ tasks:
         {{if .L2}}--l2 {{shellQuote .L2}}{{end}}
         {{if .LR}}--learning-rate {{shellQuote .LR}}{{end}}
 
+  model:tune:
+    desc: Busca hiperparámetros de la red con Optuna y registra cada prueba en MLflow (TRIALS=30)
+    summary: |
+      Requiere el CSV verificado y el manifiesto de #14. Optuna (TPE, semilla 42) prueba
+      capas, Dropout, L2 y tasa de aprendizaje; cada prueba entrena con train y se puntúa en
+      validación con la regla de #17 (máximo recall con precisión >= MIN; a igual recall,
+      mayor precisión). Cada prueba es una ejecución anidada del experimento «ictus»; la
+      madre guarda la mejor. Al final imprime el `task model:train` que la empaqueta.
+      No lee el grupo de test. Opcionales: TRIALS=30 MIN=0.13 NAME=optuna-red.
+      Guía: docs/experimentos.md.
+    deps: [mlflow:init]
+    cmds:
+      - >-
+        uv run python -m src.tune
+        --run-name {{shellQuote (.NAME | default "optuna-red")}}
+        --trials {{shellQuote (.TRIALS | default "30")}}
+        --min-precision {{shellQuote (.MIN | default "0.13")}}
+
   mlflow:export:
     desc: Exporta las ejecuciones de MLflow a reports/experimentos.csv (evidencia versionable)
     summary: |

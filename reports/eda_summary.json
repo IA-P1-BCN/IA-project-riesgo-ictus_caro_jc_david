@@ -270,7 +270,7 @@
     "1": 149
   },
   "unknown_smoking_count": 932,
-  "uv_lock_sha256": "ad1b285163bae71957a0594ffb7645b4872bf5755f4323e5a4781381c31d2bbe",
+  "uv_lock_sha256": "ecd2c60457ad941fb5b201c2b7f9204fb503af7c4e7a60d2204c8afaa70e30e2",
   "versions": {
     "matplotlib": "3.11.2",
     "numpy": "2.5.5",

@@ -20,6 +20,7 @@ task eda:run       # EDA con ejecutor Python compartido; ver docs/eda.md
 task model:baseline # baseline; model:threshold elige su umbral (#17)
 task model:network # red densa Keras; model:compare la compara con el baseline
 task model:train MODEL=red NAME=red-base # MLflow + paquete; mlflow:export → reports/
+task model:tune # busca hiperparámetros de la red con Optuna (30 pruebas en MLflow)
 task               # lista todos los comandos
 task check         # puerta de calidad antes de una PR
 ```
@@ -29,11 +30,13 @@ task check         # puerta de calidad antes de una PR
 Seguimiento en el [tablero](https://github.com/orgs/IA-P1-BCN/projects/80).
 Cobertura de cada criterio de evaluación: [docs/evaluacion.md](docs/evaluacion.md).
 
-- [ ] H1 · Repo, tablero, EDA y baseline (11/12)
-- [x] H2 · Red neuronal Keras (14/12)
-- [ ] H3 · Experimentos MLflow (15/12)
-- [ ] H4 · API o app en local (16/12)
-- [ ] H5 · README, informe y demo (entrega: 17/12, 23:00)
+- [x] H1 · Datos, EDA y baseline: CSV verificado, partición 60/20/20 fija, preprocesado común
+  y regresión logística, que detecta 44 de 50 ictus en validación.
+- [x] H2 · Red Keras: red densa con Dropout, L2 y early stopping; detecta 45 de 50.
+- [ ] H3 · MLflow: 37 ejecuciones y búsqueda con Optuna (mejor: `red-optuna`). Faltan desbalance
+  (#30), regla de selección (#31) y la evaluación en test, una sola vez (#32).
+- [ ] H4 · API local: sin empezar; `load_package` y `predict` ya sirven a FastAPI (#36).
+- [ ] H5 · Informe y demo (entrega: 17/12, 23:00): depende de la evaluación en test.
 
 ## Documentación
 
@@ -45,14 +48,11 @@ Cobertura de cada criterio de evaluación: [docs/evaluacion.md](docs/evaluacion.
 | preprocesado compartido: contrato (#12) y uso | [spec](openspec/specs/patient-preprocessing/spec.md) · [guía](docs/preprocesado.md) |
 | evaluar variación del baseline dentro de train (#18) | [guía de validación cruzada](docs/validacion-cruzada.md) |
 | entrenar baseline o red y leer sus métricas | [baseline](docs/baseline.md) · [red densa](docs/red.md) |
-| registrar experimentos en MLflow y usar el paquete del modelo | [docs/experimentos.md](docs/experimentos.md) |
-| contribuir (ramas, commits, PR) | [docs/agents/workflow.md](docs/agents/workflow.md) |
-| issues, hitos y tablero | [docs/agents/issue-tracker.md](docs/agents/issue-tracker.md) |
-| etiquetas y triaje | [docs/agents/triage.md](docs/agents/triage.md) |
-| delegar en agy | [docs/agents/executor.md](docs/agents/executor.md) |
+| registrar experimentos en MLflow, buscar hiperparámetros y usar el paquete | [docs/experimentos.md](docs/experimentos.md) |
+| contribuir: ramas, PR, issues y triaje | [workflow](docs/agents/workflow.md) · [issues](docs/agents/issue-tracker.md) · [triaje](docs/agents/triage.md) |
 | reglas de modelado y MLflow | [docs/agents/ml-rules.md](docs/agents/ml-rules.md) |
 | secretos y datos | [docs/agents/security.md](docs/agents/security.md) |
-| agentes de IA | [AGENTS.md](AGENTS.md) |
+| agentes de IA y delegar en agy | [AGENTS.md](AGENTS.md) · [executor](docs/agents/executor.md) |
 
 ## Equipo
 

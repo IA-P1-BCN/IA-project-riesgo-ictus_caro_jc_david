@@ -11,7 +11,7 @@ Personas: C Carolay · J Juan Carlos · D David.
 
 | Criterio | Tareas | Quién | Evidencia | Estado |
 |---|---|---|---|---|
-| Optimización de hiperparámetros | 7.7 búsqueda (KerasTuner/Optuna) · 5.3 validación cruzada · 7.3 experimentos de la red | J · D | MLflow + `reports/experimentos.csv` + informe | ◐ 5.3 y 7.3 hechas |
+| Optimización de hiperparámetros | 7.7 búsqueda con Optuna (`task model:tune`) · 5.3 validación cruzada · 7.3 experimentos de la red | J · D | MLflow + `reports/experimentos.csv` + [docs/experimentos.md](experimentos.md) | ☑ (falta el informe) |
 | Regularización: dropout, early stopping, L2 | 6.2 red · 6.3 curvas de pérdida | J | `reports/figures/network_loss.svg`, [docs/red.md](red.md) | ☑ |
 | Métricas adecuadas (recall, F1, AUC) | métricas fijas en [ml-rules.md](agents/ml-rules.md) · 5.1 · 6.4 · 12.1 | C · D · J | MLflow, tabla comparativa, informe | ◐ definidas |
 | Tratamiento del desbalance | 5.1 `class_weight` · 5.2 umbral · 7.4 sobremuestreo vs umbral | C | MLflow + justificación en el informe | ☐ |
