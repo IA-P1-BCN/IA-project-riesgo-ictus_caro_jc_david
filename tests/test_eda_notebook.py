@@ -18,6 +18,8 @@ from src.split import create_split, generate_split
 
 ROOT = Path(__file__).resolve().parents[1]
 NOTEBOOK = ROOT / "notebooks" / "01_eda.ipynb"
+# Decimales con los que el notebook publica `pearson_r`; ver #73.
+PEARSON_DECIMALS = 4
 
 
 @pytest.fixture(scope="module")
@@ -499,3 +501,31 @@ def test_eda_exports_utf8_with_cp1252_defaults(
     figure = (tmp_path / "reports/figures/eda_categories.svg").read_text(encoding="utf-8")
     assert "PrivatÃ" not in figure
     assert "Género" in figure
+
+
+def test_summary_rounds_pearson_r_across_platforms(executed_eda) -> None:
+    """`pearson_r` se publica redondeado: sin eso, el resumen no es reproducible (#73).
+
+    La correlación sale de una reducción de sumas, cuyo orden depende de la
+    implementación de BLAS, así que dos plataformas obtienen valores que difieren
+    en 1-2 ULP para los mismos datos. Medido el 16/12/2026 con el CSV compartido:
+    `age` dio 0.24253882020253717 en macOS arm64 y 0.24253882020253714 en Windows
+    x86-64. Como `reports/` está versionado, esa diferencia ensucia el repositorio
+    sin que haya cambiado ningún dato.
+
+    El resto de valores del resumen no necesita este trato: los conteos son
+    enteros, los porcentajes ya se redondean a dos decimales y las medianas son
+    selección y suma exacta, sin reducción, idénticas en cualquier plataforma.
+    """
+    root, _, _, _ = executed_eda
+    report = json.loads((root / "reports/eda_summary.json").read_text(encoding="utf-8"))
+    associations = report["numeric_associations"]
+    assert associations, "el resumen no trae correlaciones que comprobar"
+    for entry in associations:
+        value = entry["pearson_r"]
+        if value is None:
+            continue
+        assert value == round(value, PEARSON_DECIMALS), (
+            f"{entry['variable']}: {value!r} conserva más de {PEARSON_DECIMALS} decimales, "
+            "así que dos plataformas pueden escribir bytes distintos para el mismo cálculo"
+        )
