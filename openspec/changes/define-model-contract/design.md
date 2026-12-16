@@ -51,8 +51,13 @@ se serializa de forma fiable con pickle); solo `.keras` (no puede contener el ba
 
 ### 2. El paquete no revela el tipo de modelo a quien lo consume
 
-`config.json` declara `kind` y la función común despacha internamente: `predict_proba` para
-scikit-learn, `predict` para Keras, normalizando ambas a la probabilidad de `stroke=1`.
+`config.json` declara `kind`, y la normalización a probabilidad de `stroke=1` **no se
+reimplementa aquí**: se delega en la función común que `baseline-training` ya publica
+(`positive_probabilities` en `src/baseline.py`), la misma que extrajo #76 a petición de David
+precisamente porque llamar a `predict_proba` a ciegas rompía con Keras. Dos implementaciones de
+esa normalización permitirían que la probabilidad servida por la API no fuera la misma con la
+que se midieron las métricas que justificaron el umbral: se elegiría el punto de corte por un
+camino y se aplicaría por otro.
 Así #36 se implementa antes de cerrar #24, y si TensorFlow no cabe en la memoria del plan
 gratuito se puede desplegar el baseline sin reescribir la API. La red es la entrega del
 nivel esencial; esto no la sustituye, solo evita que el despliegue dependa de esa incógnita.

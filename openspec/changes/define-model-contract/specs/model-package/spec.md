@@ -63,11 +63,20 @@ por API, evaluación y notebooks. La carga SHALL ocurrir una vez al arrancar el 
 SHALL NOT repetirse por petición. La ruta del paquete SHALL proceder de la configuración del
 entorno; SHALL NOT proceder de una petición ni elegirse automáticamente entre los paquetes
 disponibles. La consulta SHALL transformar con el preprocesado ajustado y SHALL NOT reajustarlo.
+La probabilidad de `stroke=1` SHALL obtenerse con la función común que publica
+`baseline-training`; el paquete SHALL NOT despachar por su cuenta entre `predict_proba` y
+`predict` ni normalizar la salida con código propio.
 
 #### Scenario: Varias consultas con un paquete cargado
 - **WHEN** se consultan dos lotes seguidos con el mismo paquete cargado
 - **THEN** no se vuelve a leer del disco, las estadísticas del preprocesado no cambian y la
   misma entrada produce la misma salida
+
+#### Scenario: La probabilidad servida es la misma que se midió
+- **WHEN** se consulta un paciente con el modelo del paquete y se obtiene su probabilidad por
+  la vía de la evaluación
+- **THEN** ambas coinciden, de modo que el umbral se aplique sobre la misma magnitud con la
+  que se eligió
 
 #### Scenario: Origen del paquete no negociable
 - **WHEN** una petición indica otra ruta o versión de paquete
@@ -75,10 +84,11 @@ disponibles. La consulta SHALL transformar con el preprocesado ajustado y SHALL 
 
 ### Requirement: Umbral propio de la versión e inmutable en inferencia
 
-El sistema SHALL guardar en la configuración del paquete el umbral elegido con validación y
-SHALL asignar la clase positiva cuando la probabilidad de `stroke=1` alcanza ese umbral.
-SHALL NOT aceptar un umbral enviado en la consulta ni editable desde un formulario.
-El umbral SHALL NOT elegirse ni ajustarse con el test.
+El sistema SHALL guardar en la configuración del paquete el umbral que esa versión aplica,
+junto a su procedencia, y SHALL asignar la clase positiva cuando la probabilidad de `stroke=1`
+alcanza ese umbral. El umbral SHALL proceder de validación o estar declarado por omisión, y su
+procedencia SHALL decir cuál de las dos. SHALL NOT aceptar un umbral enviado en la consulta ni
+editable desde un formulario. El umbral SHALL NOT elegirse ni ajustarse con el test.
 
 #### Scenario: Umbral aplicado desde el paquete
 - **WHEN** la probabilidad estimada es igual al umbral de la versión

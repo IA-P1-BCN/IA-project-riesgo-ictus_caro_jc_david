@@ -34,9 +34,11 @@ sintéticos primero: fallo esperado, código, verde. Ningún test usa el CSV rea
 ## 3. Consulta
 
 - [ ] 3.1 Implementar `predict(paquete, X)`: transformar sin reajustar, obtener la
-  probabilidad de `stroke=1` para ambos tipos y aplicar el umbral del paquete. Probar el
-  límite exacto `probabilidad == umbral`, que dos consultas seguidas no leen del disco y que
-  el preprocesado no cambia entre consultas.
+  probabilidad de `stroke=1` **llamando a `positive_probabilities` de `src/baseline.py`**, sin
+  despachar por tipo de modelo, y aplicar el umbral del paquete. Probar el límite exacto
+  `probabilidad == umbral`, que dos consultas seguidas no leen del disco, que el preprocesado
+  no cambia entre consultas y que la probabilidad servida coincide con la que devuelve la vía
+  de evaluación para el mismo modelo y la misma entrada.
 - [ ] 3.2 Capturar y devolver las advertencias del preprocesado; propagar como error las
   entradas inválidas y rechazar una probabilidad no finita o fuera de 0 a 1. Probar categoría
   válida no observada, `bmi` nulo frente a `bmi` igual a 0, `stroke` presente, valor fuera

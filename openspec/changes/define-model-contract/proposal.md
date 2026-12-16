@@ -37,8 +37,13 @@ modelo final (#24) para que la API no cambie cuando se elija.
 
 ### Modified Capabilities
 
-Ninguna. `patient-preprocessing` (#12) se consume tal cual: este cambio no altera predictores,
-catálogo, orden de salida ni estrategias de IMC, y no regenera la reserva de #14.
+Ninguna. Se consumen tal cual dos capacidades y no se altera ninguna:
+
+- `patient-preprocessing` (#12): no cambia predictores, catálogo, orden de salida ni
+  estrategias de IMC, y no regenera la reserva de #14.
+- `baseline-training` (#16, #17): la probabilidad de `stroke=1` se obtiene con su función
+  común publicada, no con un despacho propio por tipo de modelo. Es una dependencia de
+  código, no solo documental: cambiar esa firma rompería el paquete.
 
 ## Impact
 
