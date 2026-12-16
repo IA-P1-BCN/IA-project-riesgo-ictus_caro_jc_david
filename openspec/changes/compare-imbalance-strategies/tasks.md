@@ -6,10 +6,10 @@ Plan de #30 y #31. Tests con pacientes sintéticos y MLflow temporal; ninguno le
 
 ## 1. Sobremuestreo (#30)
 
-- [ ] 1.1 Tests en rojo: iguala las clases, es determinista con la semilla, no toca validación.
-- [ ] 1.2 `src/imbalance.py`: `oversample` y el catálogo de estrategias.
-- [ ] 1.3 Tests en rojo: `train` registra la estrategia y no aplica dos correcciones a la vez.
-- [ ] 1.4 `src/train.py` y `task model:train IMBALANCE=…`; valor por omisión, el de hoy.
+- [x] 1.1 Tests en rojo: iguala las clases, es determinista con la semilla, no toca validación.
+- [x] 1.2 `src/imbalance.py`: `oversample` y el catálogo de estrategias.
+- [x] 1.3 Tests en rojo: `train` registra la estrategia y no aplica dos correcciones a la vez.
+- [x] 1.4 `src/train.py` y `task model:train IMBALANCE=…`; valor por omisión, el de hoy.
 
 ## 2. Evidencia (#30)
 

@@ -102,3 +102,49 @@ def test_exporta_las_ejecuciones_a_csv_sin_pacientes(store, logreg_run, tmp_path
     assert b"\r" not in content
     assert content.decode("utf-8").splitlines()[0] == ",".join(COLUMNS)
     assert b"SYNTH" not in content
+
+
+@pytest.fixture(scope="module")
+def oversampled_run(store):
+    return train(
+        "logreg",
+        "logreg-oversample",
+        imbalance="oversample",
+        min_precision=0.05,
+        csv_path=store["csv"],
+        manifest_path=store["manifest"],
+        models_dir=store["models"],
+        author="tester",
+    )
+
+
+def test_la_ejecucion_declara_su_estrategia_de_desbalance(logreg_run, oversampled_run):
+    client = MlflowClient()
+    base = client.get_run(logreg_run["run_id"]).data.params
+    oversampled = client.get_run(oversampled_run["run_id"]).data.params
+    assert base["imbalance"] == "class_weight"
+    assert base["class_weight"] == "balanced"
+    assert oversampled["imbalance"] == "oversample"
+    assert oversampled["class_weight"] == "None"
+
+
+def test_el_sobremuestreo_solo_agranda_el_grupo_de_entrenamiento(logreg_run, oversampled_run):
+    client = MlflowClient()
+    base = client.get_run(logreg_run["run_id"]).data.params
+    oversampled = client.get_run(oversampled_run["run_id"]).data.params
+    assert oversampled["n_train"] == base["n_train"]
+    assert oversampled["n_validation"] == base["n_validation"]
+    assert int(oversampled["n_fit_rows"]) > int(base["n_fit_rows"])
+    assert int(base["n_fit_rows"]) == int(base["n_train"])
+
+
+def test_estrategia_de_desbalance_desconocida_es_un_error(store):
+    with pytest.raises(ValueError, match="desconocida"):
+        train(
+            "logreg",
+            "logreg-smote",
+            imbalance="smote",
+            csv_path=store["csv"],
+            manifest_path=store["manifest"],
+            models_dir=store["models"],
+        )

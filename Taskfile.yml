@@ -94,7 +94,7 @@ tasks:
       BMI=age_tree imputa el IMC por tramos de edad en lugar de la mediana acordada.
       Reglas, decisiones y resultados medidos en docs/baseline.md.
     cmds:
-      - uv run python -m src.baseline --bmi-strategy {{shellQuote (.BMI | default "median")}}
+      - uv run python -m src.baseline {{if .BMI}}--bmi-strategy {{shellQuote .BMI}}{{end}}
 
   model:threshold:
     desc: Elige el umbral del baseline en validación e imprime la curva precisión-recall
@@ -109,7 +109,7 @@ tasks:
       cambia el umbral por omisión del baseline, que sigue en 0.5.
       Regla, alternativas descartadas y resultados medidos en docs/baseline.md.
     cmds:
-      - uv run python -m src.threshold --min-precision {{shellQuote (.MIN | default "0.13")}}
+      - uv run python -m src.threshold {{if .MIN}}--min-precision {{shellQuote .MIN}}{{end}}
 
   model:network:
     desc: Entrena la red densa Keras, mide en validación y dibuja sus curvas de pérdida
@@ -140,11 +140,12 @@ tasks:
     desc: Entrena un modelo, lo registra en MLflow y escribe su paquete (MODEL=logreg|red NAME=…)
     summary: |
       Requiere el CSV verificado y el manifiesto de #14. Entrena con train, elige el umbral
-      en validación con la regla de #17 (MIN=0.13 por omisión) y registra en el experimento
-      «ictus» de MLflow: parámetros, semilla, identidad de la partición, las cinco métricas
-      de validación, etiquetas author y model, y el paquete (#20) como artefacto. Escribe el
-      paquete en models/<fecha>-<NAME>-<run>/ (no se versiona). No lee el grupo de test.
-      Opcionales: BMI=age_tree; con MODEL=red, HIDDEN=64,32 DROPOUT=0.5 L2=0.01 LR=0.001.
+      en validación con la regla de #17 (el mínimo lo fija src/threshold.py) y registra en el
+      experimento «ictus» de MLflow: parámetros, semilla, identidad de la partición, las cinco
+      métricas de validación, etiquetas author y model, y el paquete (#20) como artefacto.
+      Escribe el paquete en models/<fecha>-<NAME>-<run>/ (no se versiona). No lee el test.
+      Opcionales: BMI=age_tree, MIN=0.15, IMBALANCE=class_weight|oversample|threshold (#30);
+      con MODEL=red, HIDDEN=64,32 DROPOUT=0.5 L2=0.01 LR=0.001.
       Ejemplo: task model:train MODEL=red NAME=red-dropout05 DROPOUT=0.5
       Autor: ICTUS_AUTHOR o git config github.user. Guía: docs/experimentos.md.
     requires:
@@ -154,8 +155,9 @@ tasks:
       - >-
         uv run python -m src.train
         --model {{shellQuote .MODEL}} --run-name {{shellQuote .NAME}}
-        --bmi-strategy {{shellQuote (.BMI | default "median")}}
-        --min-precision {{shellQuote (.MIN | default "0.13")}}
+        {{if .BMI}}--bmi-strategy {{shellQuote .BMI}}{{end}}
+        {{if .MIN}}--min-precision {{shellQuote .MIN}}{{end}}
+        {{if .IMBALANCE}}--imbalance {{shellQuote .IMBALANCE}}{{end}}
         {{if .HIDDEN}}--hidden {{shellQuote .HIDDEN}}{{end}}
         {{if .DROPOUT}}--dropout {{shellQuote .DROPOUT}}{{end}}
         {{if .L2}}--l2 {{shellQuote .L2}}{{end}}
@@ -177,7 +179,7 @@ tasks:
         uv run python -m src.tune
         --run-name {{shellQuote (.NAME | default "optuna-red")}}
         --trials {{shellQuote (.TRIALS | default "30")}}
-        --min-precision {{shellQuote (.MIN | default "0.13")}}
+        {{if .MIN}}--min-precision {{shellQuote .MIN}}{{end}}
 
   mlflow:export:
     desc: Exporta las ejecuciones de MLflow a reports/experimentos.csv (evidencia versionable)
