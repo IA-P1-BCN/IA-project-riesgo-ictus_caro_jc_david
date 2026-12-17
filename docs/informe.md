@@ -90,14 +90,42 @@ para seleccionar el modelo. Esto no convierte el test en otra fase de selección
 educativo en un requisito clínico validado. No se reajusta el umbral ni se elige otro modelo
 después de conocer el test.
 
+## Importancia de los predictores en validación (#46)
+
+El [JSON agregado](../reports/importance_validation.json) es la fuente de esta ejecución;
+el [procedimiento](importancia.md) describe cómo reproducirla. Se usó el mismo paquete final
+sobre **1.022 pacientes de validación, 50 positivos**, sin volver a evaluar el test.
+El AUC original fue 0,845391. Cada predictor original se mezcló cinco veces, con semilla 42;
+la importancia es AUC original menos AUC tras mezclar. Las barras expresan media y desviación
+entre permutaciones, en unidades de AUC; no porcentajes ni intervalos de confianza clínicos.
+
+![Pérdida de AUC al permutar cada predictor en validación](../reports/figures/importance_validation.svg)
+
+Tres conclusiones de esta ejecución:
+
+1. **La edad es el predictor del que más depende la ordenación del modelo en esta validación.**
+   Su pérdida media de AUC es 0,2436, con desviación 0,0129, mucho mayor que la de las demás
+   variables. Esto describe el paquete y la muestra analizados, no demuestra que la edad
+   cause un ictus ni cuantifica el efecto de cambiar la edad de una persona.
+2. **Hipertensión e IMC tienen pérdidas medias parecidas y bastante menores:** ambas rondan
+   0,0119; sus desviaciones son 0,0037 y 0,0073, respectivamente. La diferencia entre esas
+   dos medias es muy pequeña; con cinco permutaciones no se presenta una jerarquía firme entre
+   ellas. Son medidas de uso predictivo, no una comparación de gravedad clínica.
+3. **Las demás medias son pequeñas, y dos son negativas.** Glucosa media y género dan
+   aproximadamente -0,0036 y -0,0015 unidades de AUC; no se recortan a cero ni se interpretan
+   como factores protectores. La variación, los predictores correlacionados y las combinaciones
+   poco realistas creadas al mezclar limitan la lectura: una importancia pequeña no demuestra
+   irrelevancia clínica. Además, validación ya se utilizó para seleccionar el modelo, así que
+   este gráfico es exploratorio y no otra evaluación independiente.
+
 ## Conclusión y límites
 
 El prototipo detecta una parte importante de los antecedentes positivos del test, pero omite
 12 de 50 y produce muchas falsas alarmas. Es evidencia de un ejercicio reproducible de
 clasificación; **no basta para recomendar uso asistencial ni decisiones automáticas sobre
 pacientes**. Una evaluación externa, calibración y revisión clínica serían trabajos distintos,
-no capacidades demostradas por esta entrega. La importancia de variables corresponde a #46;
-este documento no inventa ese análisis ni sus conclusiones.
+no capacidades demostradas por esta entrega. El análisis de importancia anterior tampoco
+convierte las asociaciones aprendidas en relaciones causales.
 
 ## Cómo verificar esta entrega
 

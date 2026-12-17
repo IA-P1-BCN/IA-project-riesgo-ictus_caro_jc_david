@@ -47,7 +47,7 @@ La evaluación única del test ya se realizó; [resultado y límites](docs/evalu
 |---|---|
 | particiones, análisis exploratorio y validación cruzada en entrenamiento | [partición](docs/particion.md) · [EDA](docs/eda.md) · [CV](docs/validacion-cruzada.md) |
 | preprocesado compartido: contrato (#12) y uso | [spec](openspec/specs/patient-preprocessing/spec.md) · [guía](docs/preprocesado.md) |
-| entrenar baseline o red, y registrar en MLflow con su paquete | [baseline](docs/baseline.md) · [red](docs/red.md) · [experimentos](docs/experimentos.md) |
+| entrenar, registrar y explicar el modelo | [baseline](docs/baseline.md) · [red](docs/red.md) · [experimentos](docs/experimentos.md) · [importancia](docs/importancia.md) |
 | acuerdos, ramas, PR, issues, triaje y agentes de IA | [acuerdos](docs/agents/acuerdos.md) · [workflow](docs/agents/workflow.md) · [issues](docs/agents/issue-tracker.md) · [triaje](docs/agents/triage.md) · [AGENTS.md](AGENTS.md) · [executor](docs/agents/executor.md) |
 | reglas, evaluación final, secretos y datos | [ml-rules](docs/agents/ml-rules.md) · [evaluación #32](docs/evaluacion-final.md) · [security](docs/agents/security.md) |
 | API: arranque, contrato, verificación, Docker y despliegue | [API](docs/api.md) · [Docker](docs/docker.md) · [Render](docs/despliegue.md) |

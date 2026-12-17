@@ -281,6 +281,25 @@ tasks:
         --manifest {{shellQuote (.MANIFEST | default "data/splits/manifest.json")}}
         {{if .THRESHOLD}}--threshold {{shellQuote .THRESHOLD}}{{end}}
 
+  model:importance:
+    desc: Explica los diez predictores por perdida de AUC en validacion, nunca en test
+    summary: |
+      Lee el CSV completo para verificar identidad y selecciona solo validacion del manifiesto.
+      Exige paquete propio confiable mediante MODEL_PACKAGE_DIR; no reajusta ni elige modelo.
+      Cinco permutaciones por predictor original, semilla 42. Solo publica agregados nuevos:
+      reports/importance_validation.json y reports/figures/importance_validation.svg.
+      CSV/MANIFEST y OUTPUT_JSON/OUTPUT_FIGURE permiten rutas explicitas; no sobrescribe salidas.
+      No cambia el modelo, umbral, particion, evaluacion final o MLflow. Ver docs/importancia.md.
+      El test reservado no llega al predictor ni a las metricas. No lo ejecuta check/setup/CI.
+    cmds:
+      - >-
+        uv run python -m src.importance
+        {{if .CSV}}--csv {{shellQuote .CSV}}{{end}}
+        {{if .MANIFEST}}--manifest {{shellQuote .MANIFEST}}{{end}}
+        {{if .MODEL_PACKAGE_DIR}}--package {{shellQuote .MODEL_PACKAGE_DIR}}{{end}}
+        {{if .OUTPUT_JSON}}--output-json {{shellQuote .OUTPUT_JSON}}{{end}}
+        {{if .OUTPUT_FIGURE}}--output-figure {{shellQuote .OUTPUT_FIGURE}}{{end}}
+
   model:evaluate-final:
     desc: Comprueba la seleccion final sin CSV por omision; test solo con permiso especifico
     summary: |
