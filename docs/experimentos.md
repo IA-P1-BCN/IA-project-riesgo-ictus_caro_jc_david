@@ -26,7 +26,8 @@ experimento `ictus`:
 | `author` (login de GitHub, `ICTUS_AUTHOR`), `model` (`logreg` o `red`), `package_version` | `tags` |
 | el paquete: `config.json`, `preprocessor.pkl` y `model.pkl` o `model.keras` | artefacto `package/` |
 
-El paquete se escribe también en `models/<fecha>-<nombre>-<run>/` (no se versiona). La API lo
+El paquete se escribe también en `models/<fecha>-<nombre>-<run>/`, que no se versiona salvo el
+modelo final (ver abajo). La API lo
 carga con `load_package` y consulta con `predict` (`src/model_package.py`); la ruta llega por
 `MODEL_PACKAGE_DIR`, nunca por la petición. `mlflow.db` es local de cada persona: por eso
 `reports/experimentos.csv` es la evidencia compartida.
@@ -126,3 +127,16 @@ El acuerdo de evidencia sigue sin cerrar en [acuerdos](agents/acuerdos.md).
 
 Elegir el modelo final es de #31, con la regla escrita en el README **antes** de mirar el
 test (#32).
+
+## Modelo final versionado
+
+El paquete elegido en #31, `models/2026-12-16-red-optuna-4c5e184c/`, es el único que está en Git:
+lo necesitan la evaluación en test (#32) y el despliegue (#38), y `mlflow.db` es local de cada
+persona. Lleva pesos y agregados del preprocesado (medianas, medias, escalas y categorías),
+ningún paciente; el CSV sigue sin redistribuirse. Un test comprueba que carga y que no cambia:
+
+| Fichero | sha256 |
+|---|---|
+| `config.json` | `f3b705052bfa875ae2642bdb3f37ea4d4ef01445c88e9696f0dde27a146cbe16` |
+| `model.keras` | `8effaebce081106a3d4b748e9cfaf4c1949734fe286347540e4ce7b98a056db6` |
+| `preprocessor.pkl` | `f203ba68c1e5109c47d88c120cb0ca0ca03cc8c82ee6dd84a117f29490448031` |

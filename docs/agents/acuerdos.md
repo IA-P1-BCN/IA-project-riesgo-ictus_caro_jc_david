@@ -11,7 +11,7 @@ se actualiza aquí en una PR. Hasta que un ☐ esté marcado, no se empieza lo q
       **`median`** para #16/#18 y el paquete usado por la API, revisado tras la tabla de #16. [Motivo y límites](../preprocesado.md#estrategia-elegida-para-el-modelado).
 - [ ] **Partición:** propuesta 60/20/20 estratificada, semilla 42; manifiesto compartido, CSV excluido.
       Otra versión avisa, no rechaza. Falta Juan Carlos. [Guía](../particion.md).
-- [x] **Artefacto del modelo:** `models/<versión>/` con `config.json` (umbral y su procedencia dentro), `preprocessor.pkl` y `model.pkl` o `model.keras`; contrato #20, implementado en #27 (`src/model_package.py`)
+- [x] **Artefacto del modelo:** `models/<versión>/` con `config.json` (umbral y su procedencia dentro), `preprocessor.pkl` y `model.pkl` o `model.keras`; contrato #20, implementado en #27 (`src/model_package.py`). Solo el paquete del modelo final se versiona en Git (17/12): pesos y agregados, ningún paciente
 - [ ] **Esquema de la API (8.1):** nombres de campos = columnas del dataset → 
 
 ## Métricas y selección (antes de mirar el test)
