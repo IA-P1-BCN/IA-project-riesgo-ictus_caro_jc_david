@@ -133,7 +133,13 @@ test (#32).
 El paquete elegido en #31, `models/2026-12-16-red-optuna-4c5e184c/`, es el único que está en Git:
 lo necesitan la evaluación en test (#32) y el despliegue (#38), y `mlflow.db` es local de cada
 persona. Lleva pesos y agregados del preprocesado (medianas, medias, escalas y categorías),
-ningún paciente; el CSV sigue sin redistribuirse. Un test comprueba que carga y que no cambia:
+ningún paciente; el CSV sigue sin redistribuirse.
+
+Su entrenamiento es la ejecución `red-optuna` con run id **`4c5e184c6a2143b8a59748a8ba095a84`**
+(experimento `ictus`, autor `jcxk`). Vive en el `mlflow.db` local de Juan Carlos, así que en
+otra máquina solo se cita: el paquete guarda solo su prefijo, en el nombre de la versión (#101).
+No es el id de la evaluación en test (#32), que será otra ejecución. Un test comprueba que el
+paquete carga y que no cambia:
 
 | Fichero | sha256 |
 |---|---|
