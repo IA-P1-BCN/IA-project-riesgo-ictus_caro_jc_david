@@ -28,6 +28,10 @@ Las guías contienen los procedimientos: no se duplican aquí.
   estáticos/documentales correctos y OpenSpec estricto válido con ambas CLI disponibles.
   Revisión de Juan Carlos, Windows nativo y CI del commit publicado pendientes en este punto;
   no se presentan como verificados por esta ejecución macOS. CP/PR autorizados, sin merge.
+- Publicado `3ce22aa` en PR #111, revisión solicitada a Juan Carlos por indicación de David.
+  `task check` del commit exacto y CI Linux `50131209189`: 682 correctos, sin omisiones,
+  todos los controles correctos. Se cierran las tareas de verificación del plan, conservando
+  Windows nativo/revisión humana como límites explícitos. No se hace merge ni se cambian tarjetas.
 
 ## 17/12/2026 · Propuesta de interpretación por permutación (#46)
 

@@ -33,7 +33,7 @@ la evidencia real y las limitaciones se distinguen en la guía y el registro de 
 - [x] 3.2 Implementar CLI y tarea `model:importance` con `desc`/`summary`; añadir ejemplos
   y procedimiento numerado en la guía. Verificar `--help`, rutas con espacios, env del paquete,
   CP1252, UTF-8/LF, ausencia de recursos, destinos existentes y permisos en temporales propios.
-- [ ] 3.3 Enlazar la guía desde la fila de modelado de README sin rehacer #47; coordinar su
+- [x] 3.3 Enlazar la guía desde la fila de modelado de README sin rehacer #47; coordinar su
   revisión con Juan Carlos. Verificar que sigue cumpliendo el presupuesto y que solo cambia
   la documentación mínima del comando; `task docs:check` y `git diff --check` correctos.
 
@@ -52,10 +52,10 @@ la evidencia real y las limitaciones se distinguen en la guía y el registro de 
 
 ## 5. Integración de la entrega
 
-- [ ] 5.1 Ejecutar `task check`, validación OpenSpec estricta y escaneos separados de historial
+- [x] 5.1 Ejecutar `task check`, validación OpenSpec estricta y escaneos separados de historial
   y archivos actuales/staged. Conservar resultados, avisos y diferencias macOS/Linux/Windows;
   no atribuir a esta revisión evidencias anteriores ni dar CI pendiente por correcto.
-- [ ] 5.2 Revisar el diff completo, los criterios de #46 y el procedimiento de reproducción;
+- [x] 5.2 Revisar el diff completo, los criterios de #46 y el procedimiento de reproducción;
   registrar comprobaciones y límites en el log. CP/PR a Juan Carlos autorizados por el usuario
   cuando la entrega esté terminada; verificar CI del commit publicado antes de declararlo verde.
 

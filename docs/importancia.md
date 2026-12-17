@@ -119,3 +119,8 @@ la entrega completa; conservar el estado y revisar ambos destinos antes de volve
   sin omisiones; Ruff, formato, ShellCheck, documentación, OpenSpec y backlog correctos.
   Tres avisos conocidos conservados. No atribuir este resultado al commit remoto antes de
   comprobar su CI; los escaneos de historial y archivos actuales se registran por separado.
+- Commit de implementación `3ce22aa`: comprobación local completa y
+  [CI Linux 50131209189](https://github.com/IA-P1-BCN/IA-project-riesgo-ictus_caro_jc_david/actions/runs/50131209189)
+  correctos, 682 tests sin omisiones, incluidos los tests de permisos POSIX en CI. Revisión
+  solicitada a Juan Carlos en la PR #111. Windows nativo sigue pendiente; los cambios posteriores
+  de documentación deben consultar sus propios checks, no heredan automáticamente esta evidencia.
