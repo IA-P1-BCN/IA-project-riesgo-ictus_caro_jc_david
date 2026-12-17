@@ -206,6 +206,9 @@ servicios de pago. La propuesta de destinos no autoriza ejecutar; no se ha consu
 
 ## Resultado de la evaluación real
 
+Lectura para la entrega: [informe de rendimiento](informe.md), que interpreta estos agregados
+sin repetir la evaluación. Esta sección conserva la fuente publicada de los resultados.
+
 Ejecutada **una sola vez** el 17/12/2026 por Juan Carlos (`ICTUS_AUTHOR=jcxk`), por relevo
 acordado con David, que pasa a la API. Antes se confirmó que nadie la había ejecutado.
 Evaluador en `6f4e384`, paquete y ficha de arriba sin cambios (hashes coincidentes), estado

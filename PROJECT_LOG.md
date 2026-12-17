@@ -4,6 +4,20 @@ Autor: David Lafuente (`davidlafuentem`), con asistencia de IA mediante OpenCode
 Registro breve de decisiones y evidencia; el estado del trabajo vive en las issues y el tablero.
 Las guías contienen los procedimientos: no se duplican aquí.
 
+## 17/12/2026 · Informe de rendimiento (#45), preparación local
+
+- Rama `docs/45-performance-report` desde `origin/main` `03da46e`, con la API ya integrada.
+  Se prepara `docs/informe.md` a partir de los agregados publicados por Juan Carlos en #32:
+  métricas, matriz, alarma train-test y límites. No se repite evaluación ni se carga el CSV.
+- Las tablas originales de `docs/evaluacion-final.md` siguen siendo fuente del resultado;
+  el informe las transcribe con procedencia y explica categorías, unidades e incertidumbre.
+  No incluye la importancia de variables de #46 ni modifica el README de #47.
+- Procedimiento de comprobación en `docs/informe.md`. `task docs:check` y `git diff --check`
+  correctos. Comparación automatizada: ambas tablas idénticas a `origin/main`; matriz de
+  1.022 pacientes, 50 positivos reales, 276 positivos predichos y 38 detectados. Recall,
+  precisión y F1 derivables de esos recuentos coinciden con el redondeo publicado.
+  No se recalcula AUC ni se accede a pacientes. Revisión de Juan Carlos pendiente. Sin publicación.
+
 ## 17/12/2026 · README como portada e índice
 
 - Fetch sin cambios nuevos en `main` (`3298444`); revisión local sobre `53c8ed9`.
