@@ -79,6 +79,13 @@ Comentario: «Esta salida corresponde a un paciente inventado. El paquete conser
 preprocesado y umbral; la consulta no entrena ni demuestra exactitud, pero queda registrada».
 No fijar de memoria una probabilidad ni presentar una respuesta escrita como si fuese en vivo.
 
+### 3b. El mismo paciente desde el formulario
+
+Abrir `http://127.0.0.1:8000/` en el navegador (o la URL de Render, despertada antes con
+`task render:check`). Pulsar **Rellenar ejemplo** y **Predecir**: se ven la clase, la
+probabilidad sobre una barra con la marca del umbral y los avisos. Vaciar la edad y volver a
+predecir: la API responde 422 y el campo se marca en rojo. La página no carga nada de Internet.
+
 ### 4. Mostrar el registro de auditoría (#40, #41)
 
 `task api` guarda cada predicción servida en `data/predictions.db` (SQLite, ignorado por Git).

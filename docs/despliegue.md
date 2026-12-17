@@ -35,7 +35,8 @@ ni en Git ni en Render. `tests/test_docker.py` comprueba que siga así.
    propone el servicio `riesgo-ictus-api` en el plan gratuito; confirmar con **Apply**.
 3. Esperar al primer despliegue (la construcción tarda varios minutos: TensorFlow pesa).
    Debe acabar en *Live*. La URL aparece arriba en la página del servicio.
-4. Comprobar: `task render:check URL=https://<nombre>.onrender.com` → `ok`.
+4. Comprobar: `task render:check URL=https://<nombre>.onrender.com` → `ok`. La raíz de la URL
+   abre el formulario de demostración, que llama a `/predict`.
 5. Probar `/predict` con el paciente inventado de [docs/api.md](api.md), cambiando
    `http://127.0.0.1:8000` por la URL. Se espera la misma respuesta que en local.
 

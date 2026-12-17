@@ -10,7 +10,7 @@ from pathlib import Path
 import pandas as pd
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from starlette.concurrency import run_in_threadpool
 
 from api import storage
@@ -19,6 +19,7 @@ from src import model_package
 from src.preprocess import FEATURES
 
 ROOT = Path(__file__).resolve().parents[1]
+INDEX_HTML = Path(__file__).resolve().parent / "static" / "index.html"
 LOGGER = logging.getLogger(__name__)
 MESSAGES = {
     422: ("invalid_request", "Entrada invalida. Revise los campos indicados y el esquema /docs."),
@@ -97,6 +98,13 @@ def create_app(*, package_dir=None, loader=None, predictor=None, predictions_db=
             field = location[1] if len(location) > 1 and location[0] == "body" else None
             fields.add(field if field in FEATURES else "$")
         return failure(422, sorted(fields or {"$"}))
+
+    # Formulario de demostracion: HTML propio sin recursos externos que solo llama a /predict.
+    index = INDEX_HTML.read_text(encoding="utf-8")
+
+    @app.get("/", include_in_schema=False)
+    def home():
+        return HTMLResponse(index)
 
     @app.get("/health")
     def health():

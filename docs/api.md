@@ -59,8 +59,9 @@ No descarga modelos, no abre CSV, no evalúa el test ni registra MLflow. Guarda 
 servida en SQLite (ver la sección siguiente). No lee `.env` automáticamente: el archivo de ejemplo no activa variables.
 Sin la variable configurada puede arrancar `task api`, pero `/predict` responderá 503.
 En PowerShell, definir primero `$env:MODEL_PACKAGE_DIR='models/2026-12-16-red-optuna-4c5e184c'`
-y ejecutar `task api`. No se ofrece interfaz web de formulario en estas issues; `/docs`
-es la documentación interactiva de FastAPI, para pruebas únicamente con datos inventados.
+y ejecutar `task api`. **`http://127.0.0.1:8000/`** abre un formulario sencillo (estilo Streamlit)
+que llama a `/predict` y muestra clase, probabilidad frente al umbral y avisos; no carga nada
+de Internet. `/docs` es la documentación interactiva de FastAPI. En los dos, solo datos inventados.
 
 ## Registro de predicciones en SQLite (#40, #41)
 

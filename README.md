@@ -19,7 +19,7 @@ task check
 
 **Usar la API:** `task api` con `MODEL_PACKAGE_DIR` ([guía](docs/api.md)) o, sin instalar Python, `task docker:run`
 ([Docker](docs/docker.md)). No requiere el CSV ni volver a entrenar. Usar solo pacientes inventados.
-`task api` guarda cada predicción en SQLite (`data/predictions.db`): `task api:log` las muestra.
+Formulario en `http://127.0.0.1:8000/` (y en la URL de Render). Cada predicción va a SQLite: `task api:log`.
 
 ## Modelo final y regla de selección
 

@@ -19,7 +19,7 @@ env:
 
 tasks:
   api:
-    desc: Sirve /health y /predict en 127.0.0.1:8000 sin leer datasets
+    desc: Sirve el formulario /, /health y /predict en 127.0.0.1:8000 sin leer datasets
     summary: |
       Arranca la API local con un solo proceso y sin recarga ni registro de acceso.
       MODEL_PACKAGE_DIR selecciona un paquete propio y confiable, cargado una vez al arrancar.
