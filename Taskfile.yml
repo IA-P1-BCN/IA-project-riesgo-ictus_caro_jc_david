@@ -365,6 +365,8 @@ tasks:
     summary: |
       Mantiene la divulgación progresiva: AGENTS.md ≤ 60 líneas, README ≤ 60,
       cada fichero de docs/agents/ con su máximo, y ningún enlace relativo roto.
+      Solo lectura: comprueba destinos de archivos, no anclas, cifras ni criterios de entrega.
+      Revision final de #44/#47: seguir docs/informe.md y docs/evaluacion.md.
     cmds:
       - bash scripts/check-docs.sh
 

@@ -114,7 +114,8 @@ no sustituyen la evidencia de una ejecución concreta.
 4. En otra terminal, `curl -s http://127.0.0.1:8000/health`: esperar `{"status":"ok"}`.
    En PowerShell: `Invoke-RestMethod -Uri http://127.0.0.1:8000/health`, esperar `status = ok`.
    Solo comprueba vida del proceso; si aparece otro servicio, detenerse e identificarlo.
-5. Enviar este paciente **totalmente inventado**; realiza inferencia local sin guardar datos:
+5. Enviar este paciente **totalmente inventado**; realiza inferencia local y, si se arrancó
+   con `task api`, guarda la predicción y sus entradas en SQLite, como se describe arriba:
 
    ```bash
    curl -s http://127.0.0.1:8000/predict \

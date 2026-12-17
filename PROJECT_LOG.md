@@ -4,6 +4,39 @@ Autor: David Lafuente (`davidlafuentem`), con asistencia de IA mediante OpenCode
 Registro breve de decisiones y evidencia; el estado del trabajo vive en las issues y el tablero.
 Las guías contienen los procedimientos: no se duplican aquí.
 
+## 17/12/2026 · Entrega documental conjunta de #47 y #44
+
+- Alcance conjunto confirmado por el usuario: README final y comprobación de la historia
+  de informe/README, sin repetir cálculos ni incluir otras implementaciones. Fetch confirma
+  #111 integrada en `1e805ff`; nueva rama `docs/47-final-readme` desde esa revisión, limpia
+  al inicio. #45/#46 cerradas; #47 es la última sub-issue de #44, sin otras PR abiertas.
+- README de 59 líneas: resultados de test enlazados a su fuente, regla de selección intacta,
+  comando API con paquete explícito, SQLite declarado y cinco hitos separados. H5 no se marca
+  completo: documentación preparada y demo/ensayo cancelados según comentarios de #48/#49/#51,
+  aunque GitHub registre sus cierres como completados. No se simula una presentación o revisión grupal.
+- Se actualiza `docs/evaluacion.md` con evidencia por criterio y límites, y `docs/informe.md`
+  con cobertura de #44/#47, requisitos y procedimiento numerado. En `docs/api.md` se corrige
+  el aviso del ejemplo: con `task api`, la petición válida sí guarda entradas y predicción.
+  `Taskfile.yml` enlaza la revisión final desde el resumen de `docs:check`, aclarando sus
+  límites; no se añade ningún comando ni se cambia su ejecución.
+  Se preservan atribuciones del equipo y la asistencia de IA; no se altera comportamiento.
+- #109 aporta configuración Render y prueba local limitada, pero no URL ni prueba pública
+  posterior en sus comentarios. No se declara servicio público verificado ni se contacta
+  Render. Revisión grupal, cinco propuestas aplicadas aún sin archivar y conciliación del
+  tablero quedan separadas. #44/#47 siguen en Backlog; no se escriben tarjetas/configuración.
+- Comprobación documental: cinco hitos H1–H5, regla anterior exacta, tablas/matriz idénticas
+  a `docs/evaluacion-final.md`, resumen README y umbral contrastados con fuentes existentes.
+  `task docs:check` detectó inicialmente 61 líneas; simplificar el encabezado didáctico dejó
+  59, sin borrar su enlace. Procedimiento reproducible en `docs/informe.md`.
+- `task check` local: **699 correctos, sin omisiones**, tres avisos conocidos; Ruff/formato,
+  ShellCheck, documentación, OpenSpec y backlog correctos. Python 3.12.11/macOS arm64,
+  entorno del lockfile reutilizado sin instalaciones o cambios de dependencias. Los tests
+  usan fixtures/temporales; el paquete final solo recibe pacientes inventados en integración.
+- Sin CSV real, reevaluación, entrenamiento real, arranque manual, Docker o despliegue;
+  sin commit/push/PR. CI de la entrega y revisión final de Caro pendientes de publicación.
+  Diff de código/datos/artefactos vacío y escaneos separados de historial y archivos actuales
+  sin hallazgos; los escáneres no garantizan ausencia absoluta de secretos.
+
 ## 17/12/2026 · Ajustes menores de revisión de PR #111 (#46)
 
 - Se atienden las dos sugerencias no bloqueantes de Caro: `--debug` explícito, con tipos y
