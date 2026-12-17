@@ -40,6 +40,8 @@ la configuración y reiniciar; no se carga un predictor de prueba como respaldo.
 
 ## Arranque y configuración
 
+Para presentar el programa: [guion operativo y plan B de la demo](demo.md).
+
 Desde la raíz del proyecto, en macOS, Linux o Git Bash de Windows:
 
 ```bash
