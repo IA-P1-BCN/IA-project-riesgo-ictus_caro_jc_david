@@ -33,14 +33,16 @@ recall de la clase positiva: no detectar un ictus cuesta más que una falsa alar
 mismo (0.5137) para todo mínimo entre 0.10 y 0.15, así que el 0.13 no lo mueve. Evidencia en
 [docs/experimentos.md](docs/experimentos.md). El test se mira una sola vez, en #32.
 
+## El proyecto paso a paso (para aprender)
+
+¿Sin experiencia en ML? [La guía didáctica](docs/aprendizaje.md) recorre el proyecto como un ciclo de desarrollo (SDLC) con datos: cada fase, sus decisiones, sus cifras y lo aprendido.
+
 ## Estado
 
 [Tablero](https://github.com/orgs/IA-P1-BCN/projects/80) · criterios en [docs/evaluacion.md](docs/evaluacion.md).
 
-- [x] H1 · Datos, EDA y baseline: partición 60/20/20 fija, preprocesado común y logística (44 de
-  50). H2 · Red Keras con Dropout, L2 y early stopping (45 de 50).
-- [x] H3 · MLflow: 43 ejecuciones, Optuna y desbalance. **Test, una sola vez (#32):** recall
-  0,76 (38 de 50), precisión 0,138, AUC 0,833; [resultado](docs/evaluacion-final.md#resultado-de-la-evaluación-real).
+- [x] H1 · Datos, EDA y baseline: partición 60/20/20 fija, preprocesado común y logística (44 de 50). H2 · Red Keras con Dropout, L2 y early stopping (45 de 50).
+- [x] H3 · MLflow, Optuna y desbalance. **Test, una vez (#32):** recall 0,76, precisión 0,138, AUC 0,833 ([resultado](docs/evaluacion-final.md#resultado-de-la-evaluación-real)).
 - [ ] H4 · API local (#36; `load_package` y `predict` ya la sirven) y H5 · informe y demo.
 
 ## Documentación
@@ -50,11 +52,9 @@ mismo (0.5137) para todo mínimo entre 0.10 y 0.15, así que el 0.13 no lo mueve
 | particiones, EDA y validación cruzada dentro de train | [partición](docs/particion.md) · [EDA](docs/eda.md) · [CV](docs/validacion-cruzada.md) |
 | preprocesado compartido: contrato (#12) y uso | [spec](openspec/specs/patient-preprocessing/spec.md) · [guía](docs/preprocesado.md) |
 | entrenar baseline o red, y registrar en MLflow con su paquete | [baseline](docs/baseline.md) · [red](docs/red.md) · [experimentos](docs/experimentos.md) |
-| acuerdos del equipo, ramas, PR, issues y triaje | [acuerdos](docs/agents/acuerdos.md) · [workflow](docs/agents/workflow.md) · [issues](docs/agents/issue-tracker.md) · [triaje](docs/agents/triage.md) |
+| acuerdos, ramas, PR, issues, triaje y agentes de IA | [acuerdos](docs/agents/acuerdos.md) · [workflow](docs/agents/workflow.md) · [issues](docs/agents/issue-tracker.md) · [triaje](docs/agents/triage.md) · [AGENTS.md](AGENTS.md) · [executor](docs/agents/executor.md) |
 | reglas, evaluación final, secretos y datos | [ml-rules](docs/agents/ml-rules.md) · [evaluación #32](docs/evaluacion-final.md) · [security](docs/agents/security.md) |
-| agentes de IA y delegar en agy | [AGENTS.md](AGENTS.md) · [executor](docs/agents/executor.md) |
 
 ## Equipo
 
-Carolay ([@carovasq](https://github.com/carovasq)) · Juan Carlos ([@jcxk](https://github.com/jcxk)) ·
-David ([@davidlafuentem](https://github.com/davidlafuentem)). Factoría F5, Barcelona.
+Carolay ([@carovasq](https://github.com/carovasq)) · Juan Carlos ([@jcxk](https://github.com/jcxk)) · David ([@davidlafuentem](https://github.com/davidlafuentem)). Factoría F5, Barcelona.
