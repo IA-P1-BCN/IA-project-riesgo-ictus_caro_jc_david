@@ -210,6 +210,28 @@ tasks:
         --manifest {{shellQuote (.MANIFEST | default "data/splits/manifest.json")}}
         {{if .THRESHOLD}}--threshold {{shellQuote .THRESHOLD}}{{end}}
 
+  model:evaluate-final:
+    desc: Comprueba la seleccion final sin CSV por omision; test solo con permiso especifico
+    summary: |
+      Por omision hace preflight: comprueba ficha SELECTION y paquete MODEL_PACKAGE_DIR,
+      sin CSV, inferencia ni MLflow. La ficha debe estar registrada previamente en Git.
+      MODE=evaluate CONFIRM_TEST=1 requiere autorizacion especifica: revela el test,
+      reserva un intento en STATE_DIR y escribe agregados/MLflow en TRACKING_URI.
+      MODE=publish STATE=<recibo-directorio> recupera solo el registro de agregados ya
+      calculados en ese mismo TRACKING_URI, sin inferir. No hay reentrenamiento ni force.
+      Sin dependencias mlflow:init ni ejecucion automatica desde check/setup/CI.
+      Guia, requisitos, limites y ensayo sintetico: docs/evaluacion-final.md.
+    cmds:
+      - >-
+        uv run python -m src.final_evaluation {{shellQuote (.MODE | default "preflight")}}
+        {{if .SELECTION}}--selection {{shellQuote .SELECTION}}{{end}}
+        {{if .CSV}}--csv {{shellQuote .CSV}}{{end}}
+        {{if .MANIFEST}}--manifest {{shellQuote .MANIFEST}}{{end}}
+        {{if .STATE_DIR}}--state-dir {{shellQuote .STATE_DIR}}{{end}}
+        {{if .STATE}}--state {{shellQuote .STATE}}{{end}}
+        {{if .TRACKING_URI}}--tracking-uri {{shellQuote .TRACKING_URI}}{{end}}
+        {{if eq (.CONFIRM_TEST | default "0") "1"}}--confirm-test{{end}}
+
   check:
     desc: Puerta de calidad antes de una PR (lint, tests, secretos, docs, specs)
     summary: |

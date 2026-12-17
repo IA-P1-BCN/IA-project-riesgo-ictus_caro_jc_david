@@ -4,6 +4,160 @@ Autor: David Lafuente (`davidlafuentem`), con asistencia de IA mediante OpenCode
 Registro breve de decisiones y evidencia; el estado del trabajo vive en las issues y el tablero.
 Las guías contienen los procedimientos: no se duplican aquí.
 
+## 17/12/2026 · Ajustes locales tras la aprobación de Caro en #103
+
+- David pide aplicar los dos ajustes de la nueva revisión. Fetch sin novedades; rama
+  `feat/32-final-test-evaluation` limpia sobre `8ab75fd`, PR abierta con aprobación de Caro.
+- Se incorpora la evidencia publicada por Caro para ese commit: Windows 11/Git Bash,
+  49/49 tests del evaluador, preflight sin CSV/registro final, `task check` con 480 correctos
+  y 3 omitidos, LF e identidad de bytes correctos. Confirma la política de alarma.
+  Se marca completada la tarea preparatoria 5.2; 12/12 tareas preparatorias, no cierre de #32.
+- El `git show` binario de `_selection` ahora suprime stderr y convierte OSError y
+  CalledProcessError al mismo ValueError seguro que `_git`, con mensaje único compartido.
+  No se decodifican ni recortan los bytes: se conserva la comparación exacta de la ficha.
+- TDD observado: las dos regresiones de errores fallan antes del ajuste y pasan después;
+  otro caso confirma que un salto de línea añadido sigue rechazándose. No se alcanza carga
+  del modelo, lectura de CSV ni inferencia después del fallo de Git.
+- `task check` local completo correcto: **486 tests**, incluidos 52 del evaluador, Ruff,
+  ShellCheck, documentación, OpenSpec y backlog; Gitleaks del historial sin hallazgos.
+  Aviso de obsolescencia MLflow/SQLAlchemy conservado, sin silenciarlo.
+- Evidencia Windows/aprobación/CI anteriores corresponden solo a `8ab75fd`. La revisión nueva
+  todavía no está publicada ni ejecutada en CI o Windows nativo al preparar esta entrada.
+  David autoriza después commit y push, nueva solicitud de revisión a Caro y comentario de
+  actualización en #103, con aviso de notificaciones e historial persistente. No autoriza
+  merge ni evaluación del test real; ambos permanecen sin ejecutar.
+
+## 17/12/2026 · Preparación de publicación para revisión de #32
+
+- David autoriza expresamente commit, push y PR hacia `main` de los 13 archivos de esta
+  entrega, con revisión de Caro, CI y referencias parciales a #32. Se informa de las
+  notificaciones/historial de GitHub. No autoriza consultar el test real ni hacer merge.
+- Fetch previo confirma `origin/main` en `9e93137`, base local actualizada, sin PR abierta
+  de esta rama. Se conservan las copias/stashes previos; no se incluyen otras entregas.
+- Verificación local disponible: `task check` completo con 483 tests; OpenSpec estricto,
+  documentación y diff correctos; Gitleaks de historial y archivos actuales sin hallazgos.
+  El aviso MLflow/SQLAlchemy permanece visible. Windows nativo sigue pendiente de Caro.
+- La ficha de selección se registra antes de cualquier consulta del test. Tras el commit
+  se comprobará su preparación mediante `preflight`, sin abrir CSV ni registrar MLflow.
+  CI de la revisión publicada y revisión humana pendientes al escribir esta entrada.
+- La PR usará `Refs #32`, no `Closes #32`: aún no se ha realizado la evaluación real.
+
+## 17/12/2026 · Paquete y Run ID recibidos; ficha previa de #32
+
+- David pide continuar #32 después de revisar y aprobar #102. #100 aporta el paquete final
+  versionado (`fef3bc1`) y #102 el Run ID original (`9e93137`); esta rama incorpora ambos.
+  El conflicto de `.gitignore` al incorporar #100 se resuelve preservando su excepción para
+  el modelo final y la exclusión del registro de evaluación; copia/stash conservados.
+- #102 solo cambia documentación; aprobación del commit `d4a9cfb` con 432 tests locales y
+  CI correctos. El ID completo se acepta como procedencia declarada por Juan Carlos;
+  no se ha consultado su base MLflow original. No se confunde con el futuro ID de evaluación.
+- Los tres hashes coinciden con #100; el paquete carga, su identidad de partición coincide
+  con el manifiesto y responde a tres pacientes inventados sin modificar archivos. No se
+  abre CSV real ni se evalúa el grupo de test en esas comprobaciones.
+- Preparada `reports/final_selection.json`: decisión `f274e2f`, versión/hashes del paquete,
+  Run ID original y política de alarma acordada para proponer a Caro. Prueba de coherencia
+  con el paquete, documentación y commit de decisión; sin cambiar las tres piezas del modelo.
+- #101 se cierra como no planificada por decisión de tiempo del equipo; no se implementa
+  la procedencia automática ni se añade un archivo al paquete dentro de #32.
+- La ficha aún necesita commit autorizado. La comprobación previa no debe eludir ese
+  requisito. Revisión de Caro/Windows nativo pendientes. Se proponen destinos locales de
+  registro/MLflow en la guía, sin crearlos y sin tomar la propuesta por autorización.
+- Solo se comprueba existencia del CSV fuera del worktree y ausencia de MLflow/registro
+  finales en esta rama; no se leen filas. La evaluación real requiere permiso específico
+  después de confirmar entradas, destino y efecto irreversible de revelar el test.
+- Verificación local posterior: `task check` completo correcto con **483 tests** (49 del
+  evaluador), Ruff, ShellCheck, documentación, OpenSpec y backlog. Gitleaks del historial sin
+  hallazgos; aviso MLflow/SQLAlchemy no silenciado. CI del código nuevo y Windows pendientes.
+
+## 16/12/2026 · Integración de #99 en la rama de #32
+
+- David autoriza sincronizar con `main` y avanzar hasta terminar #32. Se refresca el remoto:
+  `ae15bd7` integra #99; #30/#31 cerradas y `red-optuna` elegida en README por `f274e2f`.
+- Se conserva copia verificada de los 12 archivos locales y stash específico de #32; avance
+  rápido autorizado `343d950` a `ae15bd7`, sin commit de entrega ni reescritura de historia.
+  Al reaplicar solo entra en conflicto el enlace del README: se conserva íntegro el contenido
+  nuevo de Caro y se añade la guía de #32. Copia/stash se conservan, no se borran.
+- Nuevas estrategias de desbalance y exportación por run_id integradas sin modificar su código.
+  El evaluador mantiene inferencia del paquete original y MLflow final separado. La tarea
+  nueva delega los valores por omisión de CSV/manifiesto en Python, sin duplicarlos en YAML.
+- `uv sync --frozen` comprueba el entorno local sin cambios de dependencias. `task check`
+  tras integrar: **481 tests correctos**, Ruff, ShellCheck, docs, OpenSpec y backlog;
+  Gitleaks de historial sin hallazgos. El aviso MLflow/SQLAlchemy sigue explícito.
+- Búsqueda solo de nombres/metadatos en los worktrees y sus `models/`, `mlruns/` y
+  `mlartifacts/`: no aparece el paquete elegido `2026-12-16-red-optuna-4c5e184c`.
+  La fila publicada no tiene run_id completo. No se inventa el identificador ni se reentrena
+  para sustituir el paquete original. Relevo concreto documentado en la guía de #32.
+- Bloqueos actuales: entrega del paquete original y su procedencia por Juan Carlos,
+  ficha registrada con permiso, revisión de Caro/Windows nativo y autorización informada
+  de la consulta real con destino MLflow/registro acordados. No se abre el test real ni se
+  ejecuta inferencia o escritura en recursos reales. #32 no se declara terminada.
+- Sin commit de entrega, push, PR/comentarios, cambio de tablero, archivado ni cierre remoto.
+
+## 16/12/2026 · Implementación y ensayo exclusivamente sintéticos de #32
+
+- David autoriza ejecutar la implementación con datos sintéticos, no el test real ni la
+  publicación. Fetch sin novedades: `origin/main` sigue en `343d950`; rama propia conservada.
+  #31 continúa abierta; no se interpreta «In progress» como desbloqueo ni permiso de evaluar.
+- Entorno local `.venv` propio con `uv sync --frozen`, sin modificar el entorno de otras ramas.
+  Implementado `src/final_evaluation.py`: ficha/commits y hashes previos, paquete cargado una
+  vez, inferencia compartida, métricas comunes y diferencia decimal train menos test.
+- Registro exclusivo por CSV/índices antes de inferir, agregados locales atómicos UTF-8/LF,
+  una ejecución final separada en MLflow y recuperación sin cargar modelo ni abrir CSV.
+  CLI/Task en preparación por defecto, sin dependencia de `mlflow:init`; guía y enlace README.
+- TDD observado: falta de módulo, cargador, cálculo, evaluación/registro y CLI antes de su
+  implementación. 48 tests nuevos con fixtures sintéticos: paquetes scikit-learn/Keras,
+  historia Git temporal ficticia, SQLite/artefactos temporales, paridad, ausencia de ajustes,
+  cardinalidad/orden, alarmas, privacidad, corrupción, fallos y dos procesos competidores.
+- Se detecta y reproduce un defecto local de recuperación: un recibo terminado sin run_id
+  podía crear otra ejecución. Se corrige con validación de estado/ID; regresión correcta.
+  Se corrige la conversión numérica tras seleccionar grupos y preparaciones incompletas de
+  pruebas (versión alternativa, experimento de validación y localización del recibo),
+  repitiendo hasta comprobar el componente previsto, no aceptar cualquier error.
+- `task check` completo correcto: **458 tests**, Ruff, ShellCheck, docs, OpenSpec y backlog;
+  Gitleaks del historial sin hallazgos. OpenSpec estricto del cambio y `git diff --check`
+  correctos. MLflow/SQLAlchemy emite un aviso de obsolescencia no silenciado.
+- Ensayo subprocess de evaluación/recuperación con ambos tipos de modelo, cp1252 estricto,
+  rutas con espacios y ficheros LF; una sola inferencia de test sintético entre dos procesos
+  sobre el mismo registro. CSV/manifiesto/paquete sintéticos preservados.
+- Verificación y límites en [docs/evaluacion-final.md](docs/evaluacion-final.md): macOS arm64
+  local, usuario no root; Windows nativo pendiente de Caro, CI/Linux del código nuevo pendiente.
+  No se accede al CSV/modelos/MLflow reales, no se elige candidata ni se ejecuta test real.
+- #32 sigue incompleta hasta #31, revisión y autorización específica de la única evaluación
+  real. No se hacen commits de entrega, push, PR/comentarios ni cambios de tablero.
+- Gitleaks separado de los 12 archivos actuales de la entrega (incluidos nuevos), sin hallazgos;
+  LF/espacios/enlaces comprobados. No hay CSV real, carpeta models, mlflow.db ni registro final
+  en esta rama. 11 de 12 tareas preparatorias completadas: 5.2 queda pendiente exclusivamente
+  de la comprobación nativa Windows; no se sustituye por la simulación cp1252.
+
+## 16/12/2026 · Preparación de la evaluación final (#32)
+
+- David pide adelantar #32 sin anticipar decisiones de Caro. Fetch y revisión de dependencias:
+  #30/#31 abiertas, #33 y PR #98 ya integradas; nueva rama `feat/32-final-test-evaluation`
+  desde `origin/main` en `343d950`. Se preservan las otras ramas y el borrador de #35.
+- Se prepara `openspec/changes/evaluate-final-model-once/`: propuesta, contrato, diseño y
+  tareas para implementación sintética posterior. No se modifica código ni se declara
+  completada #32. Se reutilizarán carga/inferencia de #27 y cálculo común de métricas.
+- David elige proponer alarma en recall, precisión, F1 y AUC-ROC si la diferencia absoluta
+  train/test supera 0,05. Pendiente revisión de Caro antes del test real; no se elige candidata,
+  regla de selección ni umbral. Diferencias firmadas y unidades quedan explícitas.
+- El exportador actual interpreta `ictus` como validación: se propone otro experimento para
+  test. Reserva local exclusiva y agregados recuperables evitan repetir inferencia por fallos
+  de registro dentro del almacén designado, sin prometer un bloqueo global entre equipos.
+- No se lee/copia CSV real, carga modelo real, ejecuta entrenamiento, consulta test ni escribe
+  MLflow. Pendientes ficha de selección registrada, paquete original, entorno compatible,
+  registro/operador acordados y permiso específico para la evaluación irreversible.
+- Herramientas documentales disponibles. El lockfile difiere del entorno compartido anterior
+  tras incorporar Optuna; no se modifica ese entorno ni se presenta como actualizado.
+  Pruebas ejecutables y `task check` completo no ejecutados en esta entrega documental.
+- Verificado localmente: OpenSpec estricto válido para el cambio, `task docs:check` correcto,
+  enlaces internos de la propuesta comprobados aparte, LF/espacios y `git diff --check`
+  correctos. Gitleaks de historial y archivos actuales de esta entrega (incluidos nuevos)
+  sin hallazgos; no garantiza ausencia absoluta de secretos. Procedimiento de revisión
+  documental en `design.md`, sección `Verification`.
+- La auditoría no encuentra automatización de ciclo de tarjetas; #32 figura «In progress»
+  pero sigue bloqueada por #31. No se cambia el tablero ni se instala automatización.
+- Sin commit, push, PR/comentarios o mutaciones remotas autorizados por esta preparación.
+
 ## 16/12/2026 · Preparación de publicación de #73
 
 - David autoriza commit, push y PR hacia `main` con revisión de `carovasq`, tras informar
