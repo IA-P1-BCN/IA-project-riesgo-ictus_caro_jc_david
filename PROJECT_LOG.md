@@ -4,6 +4,20 @@ Autor: David Lafuente (`davidlafuentem`), con asistencia de IA mediante OpenCode
 Registro breve de decisiones y evidencia; el estado del trabajo vive en las issues y el tablero.
 Las guías contienen los procedimientos: no se duplican aquí.
 
+## 17/12/2026 · Informe de rendimiento (#45), preparación local
+
+- Rama `docs/45-performance-report` desde `origin/main` `03da46e`, con la API ya integrada.
+  Se prepara `docs/informe.md` a partir de los agregados publicados por Juan Carlos en #32:
+  métricas, matriz, alarma train-test y límites. No se repite evaluación ni se carga el CSV.
+- Las tablas originales de `docs/evaluacion-final.md` siguen siendo fuente del resultado;
+  el informe las transcribe con procedencia y explica categorías, unidades e incertidumbre.
+  No incluye la importancia de variables de #46 ni modifica el README de #47.
+- Procedimiento de comprobación en `docs/informe.md`. `task docs:check` y `git diff --check`
+  correctos. Comparación automatizada: ambas tablas idénticas a `origin/main`; matriz de
+  1.022 pacientes, 50 positivos reales, 276 positivos predichos y 38 detectados. Recall,
+  precisión y F1 derivables de esos recuentos coinciden con el redondeo publicado.
+  No se recalcula AUC ni se accede a pacientes. Revisión de Juan Carlos pendiente. Sin publicación.
+
 ## 17/12/2026 · README como portada e índice
 
 - Fetch sin cambios nuevos en `main` (`3298444`); revisión local sobre `53c8ed9`.
@@ -30,6 +44,25 @@ Las guías contienen los procedimientos: no se duplican aquí.
   OpenSpec, backlog y Gitleaks de historial correctos. Los ensayos de CLI comprueban también
   el charset sobre HTTP real. PowerShell no está disponible en este Mac: ejecución nativa
   de los ejemplos y CI de estos cambios pendientes. Sin commit, push, comentarios ni merge.
+
+## 17/12/2026 · Guion operativo de demo (#50), preparación local
+
+- Preparado inicialmente en `docs/50-live-demo-guide` desde `origin/main` `03da46e`.
+  David autoriza después una sola PR para #45 y #50: se incorpora el guion a
+  `docs/45-performance-report`, conservando el borrador original de #50 y commits separados.
+- `docs/demo.md` documenta arranque, health, paciente inventado, lectura de salida y cierre.
+  Plan B por terminal sin Internet y segundo portátil, sin predicciones ficticias; no sustituye
+  las diapositivas #49 ni el ensayo humano #51. No se modifica el README de #47.
+- `task docs:check`, whitespace y cuatro tests CLI correctos en macOS, sin omisiones.
+  Entorno de dependencias compartido con la entrega API, sin sincronizar ni cambiar el lock.
+  Petición exacta del guion verificada por HTTP real: health 200, predict 200, UTF-8 y error 422;
+  paquete sin cambios y cierre del servidor propio. JSON de bash/PowerShell idéntico al de API.
+- Ensayo adicional con `UV_OFFLINE=1` y proxies externos inválidos en el proceso servidor,
+  conservando acceso local: correcto. No equivale a bloquear toda salida de red del sistema;
+  desconexión física, segundo portátil y PowerShell nativo no ensayados. No se da #51 por hecho.
+- Fetch previo a publicación sin novedades en `main`. PR #107 de Docker revisada: no modifica
+  estos archivos, pero sus ensayos también ocupan el puerto 8000 y no deben ejecutarse a la vez.
+  Automatización de tarjetas no acreditada; no se instala ni se cambian tarjetas.
 
 ## 17/12/2026 · API #34–#37: implementación y publicación
 
