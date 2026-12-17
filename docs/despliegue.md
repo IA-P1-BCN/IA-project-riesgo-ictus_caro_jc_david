@@ -8,9 +8,10 @@ la configuración de `render.yaml` (un *Blueprint*) y sirve la API por HTTPS en 
 ## Aviso: es una URL pública
 
 Cualquiera con la URL puede llamar a `/predict` y abrir `/docs`; no hay autenticación.
-**Solo pacientes inventados**, igual que en local ([security](agents/security.md)). La API no
-guarda entradas ni predicciones y no registra las peticiones (sin log de acceso). No es un
-servicio clínico. Si deja de hacer falta, suspender o borrar el servicio en Render.
+**Solo pacientes inventados**, igual que en local ([security](agents/security.md)). En Render la
+API no guarda entradas ni predicciones: `render.yaml` no define `PREDICTIONS_DB`, que
+activa el registro SQLite de #40 solo en local (un test lo impide). Tampoco hay log de
+acceso. No es un servicio clínico. Si deja de hacer falta, suspender o borrar el servicio en Render.
 
 ## Configuración: `render.yaml`
 
@@ -34,7 +35,8 @@ ni en Git ni en Render. `tests/test_docker.py` comprueba que siga así.
    propone el servicio `riesgo-ictus-api` en el plan gratuito; confirmar con **Apply**.
 3. Esperar al primer despliegue (la construcción tarda varios minutos: TensorFlow pesa).
    Debe acabar en *Live*. La URL aparece arriba en la página del servicio.
-4. Comprobar: `task render:check URL=https://<nombre>.onrender.com` → `ok`.
+4. Comprobar: `task render:check URL=https://<nombre>.onrender.com` → `ok`. La raíz de la URL
+   abre el formulario de demostración, que llama a `/predict`.
 5. Probar `/predict` con el paciente inventado de [docs/api.md](api.md), cambiando
    `http://127.0.0.1:8000` por la URL. Se espera la misma respuesta que en local.
 

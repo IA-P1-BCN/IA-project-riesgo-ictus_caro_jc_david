@@ -76,22 +76,45 @@ Mirar `version`, `class`, `probability`, `threshold` y `patient_warnings`:
 - `patient_warnings`: debe avisar del IMC estimado porque enviamos `bmi: null`.
 
 Comentario: «Esta salida corresponde a un paciente inventado. El paquete conserva su
-preprocesado y umbral; la consulta no entrena, no guarda el paciente ni demuestra exactitud».
+preprocesado y umbral; la consulta no entrena ni demuestra exactitud, pero queda registrada».
 No fijar de memoria una probabilidad ni presentar una respuesta escrita como si fuese en vivo.
 
-### 4. Mostrar rechazo de una entrada inválida, si hay tiempo
+### 3b. El mismo paciente desde el formulario
+
+Abrir `http://127.0.0.1:8000/` en el navegador (o la URL de Render, despertada antes con
+`task render:check`). Pulsar **Rellenar ejemplo** y **Predecir**: se ven la clase, la
+probabilidad sobre una barra con la marca del umbral y los avisos. Vaciar la edad y volver a
+predecir: la API responde 422 y el campo se marca en rojo. La página no carga nada de Internet.
+
+### 4. Mostrar el registro de auditoría (#40, #41)
+
+`task api` guarda cada predicción servida en `data/predictions.db` (SQLite, ignorado por Git).
+En la terminal «peticiones» (con `UV_NO_SYNC=1`, igual que el servidor):
+
+```bash
+UV_NO_SYNC=1 task api:log LAST=3
+```
+
+En PowerShell: `$env:UV_NO_SYNC = '1'` y después `task api:log LAST=3`.
+Mirar la última línea: `source` `api`, la entrada enviada y la misma `predicted_class` y
+`probability` de la respuesta. Comentario: «Cada predicción queda auditada; si no se pudiera
+guardar, la API respondería 500 sin dar la predicción». Para tener filas previas, ejecutar
+antes de presentar `task api:seed N=10`: diez pacientes inventados, marcados `synthetic`.
+
+### 5. Mostrar rechazo de una entrada inválida, si hay tiempo
 
 Usar la misma petición cambiando únicamente `"age":50` por `"age":"PRIVATE_MARKER"`.
 En bash, `-i` permite ver HTTP 422. Para PowerShell y su captura de errores, seguir el
 [paso 6 de la guía de API](api.md#verificación-numerada-de-34–37).
 Mirar `invalid_request` y el campo `age`, sin el marcador en la respuesta. Comentario:
-«La API rechaza una edad escrita como texto y no consulta al modelo».
+«La API rechaza una edad escrita como texto, no consulta al modelo y no guarda la petición».
 Ante un 503 con el paciente válido, no hay paquete disponible: detenerse y revisar configuración;
 un 500 es un fallo interno, no una clasificación alternativa. No exponer trazas ni datos privados.
 
-### 5. Cerrar
+### 6. Cerrar
 
 En la terminal «servidor», Ctrl+C para detener **solo el proceso que hemos arrancado**.
+`data/predictions.db` se conserva con las predicciones inventadas de la demo; no se sube a Git.
 No ejecutar entrenamiento ni la evaluación final del test durante la presentación.
 
 ## Plan B: qué hacer si falla algo
@@ -111,9 +134,10 @@ emergencia o repetir el test para ocultar un fallo de la demo.
 
 1. Revisar requisitos, commit y procedencia del paquete. Sin esos recursos, marcar el ensayo
    pendiente; no usar errores de instalación como prueba de un error del modelo.
-2. En un equipo preparado y con puerto libre, seguir los pasos 1–3: deben observarse arranque,
-   health `ok`, HTTP 200 y los campos anteriores. Son consultas locales con datos inventados;
-   no guardan predicciones ni cambian registros remotos. Detener después el servidor propio.
+2. En un equipo preparado y con puerto libre, seguir los pasos 1–4: deben observarse arranque,
+   health `ok`, HTTP 200 y los campos anteriores; con el paso 4, la fila nueva en `task api:log`.
+   Son consultas locales con datos inventados; solo escriben en `data/predictions.db`, local e
+   ignorado por Git, y no cambian registros remotos. Detener después el servidor propio.
 3. Volver a ensayar sin conexión externa, manteniendo la interfaz local disponible. Repetir
    health y predicción por terminal; esperar la misma funcionalidad. Desconectar la red puede
    interrumpir otras aplicaciones: coordinarlo antes, no hacerlo durante una sesión compartida.

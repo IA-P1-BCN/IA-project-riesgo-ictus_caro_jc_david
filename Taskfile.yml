@@ -19,16 +19,42 @@ env:
 
 tasks:
   api:
-    desc: Sirve /health y /predict en 127.0.0.1:8000 sin leer datasets
+    desc: Sirve el formulario /, /health y /predict en 127.0.0.1:8000 sin leer datasets
     summary: |
       Arranca la API local con un solo proceso y sin recarga ni registro de acceso.
       MODEL_PACKAGE_DIR selecciona un paquete propio y confiable, cargado una vez al arrancar.
       Sin paquete utilizable, /health indica vida y /predict responde 503, nunca datos ficticios.
-      Solo pacientes sintéticos en pruebas y demo. No entrena, no lee CSV, no registra MLflow,
-      no persiste entradas/predicciones ni evalúa el test. No lee .env automáticamente.
+      Solo pacientes sintéticos en pruebas y demo. No entrena, no lee CSV, no registra MLflow
+      ni evalúa el test. No lee .env automáticamente.
+      Guarda cada predicción servida en SQLite (#40): PREDICTIONS_DB, por omisión
+      data/predictions.db, ignorado por Git. Ver task api:log y task api:seed.
       Configuración, petición completa y comprobaciones en docs/api.md. Detener con Ctrl+C.
+    env:
+      PREDICTIONS_DB: '{{.PREDICTIONS_DB | default "data/predictions.db"}}'
     cmds:
       - uv run python -m api
+
+  api:seed:
+    desc: Guarda N predicciones de pacientes sintéticos en la base SQLite de la API
+    summary: |
+      Genera N pacientes inventados (semilla fija, N=20 por omisión), los predice con el
+      paquete MODEL_PACKAGE_DIR (por omisión el modelo final) y los guarda con origen
+      synthetic en PREDICTIONS_DB (data/predictions.db). No lee el dataset. Ver docs/api.md.
+    cmds:
+      - >-
+        uv run python -m api.storage seed --n {{shellQuote (.N | default "20")}}
+        --db {{shellQuote (.PREDICTIONS_DB | default "data/predictions.db")}}
+        --package {{shellQuote (.MODEL_PACKAGE_DIR | default "models/2026-12-16-red-optuna-4c5e184c")}}
+
+  api:log:
+    desc: Muestra las últimas predicciones guardadas por la API (LAST=10)
+    summary: |
+      Lee PREDICTIONS_DB (data/predictions.db) y muestra las LAST filas más recientes, una
+      por línea en JSON: fecha, origen, entrada, clase, probabilidad, versión y umbral.
+    cmds:
+      - >-
+        uv run python -m api.storage show --last {{shellQuote (.LAST | default "10")}}
+        --db {{shellQuote (.PREDICTIONS_DB | default "data/predictions.db")}}
 
   docker:build:
     desc: Construye la imagen riesgo-ictus-api con la API y el modelo final

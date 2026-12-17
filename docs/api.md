@@ -14,7 +14,7 @@ La respuesta correcta tiene `class` (0/1), `probability` (probabilidad de `strok
 `version`, `threshold`, `threshold_provenance`, `warnings` (avisos generales de la consulta)
 y `patient_warnings` (del paciente, como IMC estimado). No es un diagnóstico ni una predicción
 validada de riesgo futuro. La autoridad del contrato HTTP es la
-[propuesta](../openspec/changes/define-local-prediction-api/specs/local-prediction-api/spec.md);
+[propuesta](../openspec/specs/local-prediction-api/spec.md);
 los esquemas ejecutables están en `api/schemas.py`.
 
 La API entrega los diez campos a `src.model_package.predict`; **el preprocesador ya ajustado
@@ -55,12 +55,43 @@ El aviso de carga con advertencias recuerda comprobar procedencia/entorno; no au
 reentrenar ni a cambiar el umbral. El aviso conocido de commit distinto es esperado.
 
 La tarea escucha solo en `127.0.0.1:8000`, con un proceso, sin recarga ni logs de acceso.
-No descarga modelos, no abre CSV, no evalúa el test ni registra MLflow. No guarda entradas
-o predicciones. No lee `.env` automáticamente: el archivo de ejemplo no activa variables.
+No descarga modelos, no abre CSV, no evalúa el test ni registra MLflow. Guarda cada predicción
+servida en SQLite (ver la sección siguiente). No lee `.env` automáticamente: el archivo de ejemplo no activa variables.
 Sin la variable configurada puede arrancar `task api`, pero `/predict` responderá 503.
 En PowerShell, definir primero `$env:MODEL_PACKAGE_DIR='models/2026-12-16-red-optuna-4c5e184c'`
-y ejecutar `task api`. No se ofrece interfaz web de formulario en estas issues; `/docs`
-es la documentación interactiva de FastAPI, para pruebas únicamente con datos inventados.
+y ejecutar `task api`. **`http://127.0.0.1:8000/`** abre un formulario sencillo (estilo Streamlit)
+que llama a `/predict` y muestra clase, probabilidad frente al umbral y avisos; no carga nada
+de Internet. `/docs` es la documentación interactiva de FastAPI. En los dos, solo datos inventados.
+
+## Registro de predicciones en SQLite (#40, #41)
+
+Autor de esta sección: Juan Carlos Escamilla (`jcxk`), con asistencia de IA mediante Claude Code.
+
+Para auditar la API, cada respuesta 200 de `/predict` se guarda en la tabla `predictions`:
+
+| Columna | Contenido |
+|---|---|
+| `id`, `created_at` | orden de llegada y fecha UTC (ISO 8601) |
+| `source` | `api` (llamada real) o `synthetic` (`task api:seed`) |
+| `input_json` | los diez predictores validados, en JSON |
+| `predicted_class`, `probability` | la misma respuesta devuelta al cliente |
+| `model_version`, `threshold` | paquete y umbral que la produjeron |
+
+- **Dónde:** `PREDICTIONS_DB`. `task api` usa `data/predictions.db`, ignorado por Git. Sin la
+  variable (`uv run python -m api` o los tests) no se guarda nada.
+- **Qué no se guarda:** las peticiones 422 (entrada inválida) y 503 (sin modelo).
+- **Si no se puede guardar**, `/predict` responde 500 sin predicción: ninguna respuesta queda
+  sin auditar.
+- **Solo pacientes sintéticos** en pruebas y demo ([security](agents/security.md)).
+
+```sh
+task api:seed N=20   # 20 pacientes inventados (semilla 42), predichos con el modelo final
+task api             # cada POST /predict añade una fila
+task api:log LAST=5  # últimas 5 filas, una por línea en JSON
+```
+
+La imagen Docker no fija `PREDICTIONS_DB`: en contenedor no se registra hasta configurar un
+volumen escribible. En [Render](despliegue.md) no se configura: es una URL pública. Contrato: [spec](../openspec/specs/local-prediction-api/spec.md).
 
 ## Verificación numerada de #34–#37
 

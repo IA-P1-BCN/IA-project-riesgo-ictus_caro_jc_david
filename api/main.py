@@ -10,14 +10,16 @@ from pathlib import Path
 import pandas as pd
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from starlette.concurrency import run_in_threadpool
 
+from api import storage
 from api.schemas import ErrorDetail, ErrorResponse, Patient, Prediction
 from src import model_package
 from src.preprocess import FEATURES
 
 ROOT = Path(__file__).resolve().parents[1]
+INDEX_HTML = Path(__file__).resolve().parent / "static" / "index.html"
 LOGGER = logging.getLogger(__name__)
 MESSAGES = {
     422: ("invalid_request", "Entrada invalida. Revise los campos indicados y el esquema /docs."),
@@ -39,8 +41,11 @@ def failure(status, fields=()):
     return _json_response(body.model_dump(), status_code=status)
 
 
-def create_app(*, package_dir=None, loader=None, predictor=None):
-    """Inyección solo por Python para tests; la CLI siempre usa las funciones reales."""
+def create_app(*, package_dir=None, loader=None, predictor=None, predictions_db=None):
+    """Inyección solo por Python para tests; la CLI siempre usa las funciones reales.
+
+    predictions_db (o PREDICTIONS_DB) activa el registro SQLite de cada predicción (#40).
+    """
     load = model_package.load_package if loader is None else loader
     consult = model_package.predict if predictor is None else predictor
     lock = threading.Lock()
@@ -57,6 +62,8 @@ def create_app(*, package_dir=None, loader=None, predictor=None):
     @asynccontextmanager
     async def lifespan(app):
         app.state.package = None
+        db = predictions_db if predictions_db is not None else os.environ.get("PREDICTIONS_DB")
+        app.state.predictions_db = storage.resolve(db) if db else None
         configured = package_dir if package_dir is not None else os.environ.get("MODEL_PACKAGE_DIR")
         if configured:
             try:
@@ -73,6 +80,7 @@ def create_app(*, package_dir=None, loader=None, predictor=None):
 
     app = FastAPI(title="Clasificacion local de antecedentes de ictus", lifespan=lifespan)
     app.state.package = None
+    app.state.predictions_db = None
 
     @app.middleware("http")
     async def private_errors(request: Request, call_next):
@@ -90,6 +98,13 @@ def create_app(*, package_dir=None, loader=None, predictor=None):
             field = location[1] if len(location) > 1 and location[0] == "body" else None
             fields.add(field if field in FEATURES else "$")
         return failure(422, sorted(fields or {"$"}))
+
+    # Formulario de demostracion: HTML propio sin recursos externos que solo llama a /predict.
+    index = INDEX_HTML.read_text(encoding="utf-8")
+
+    @app.get("/", include_in_schema=False)
+    def home():
+        return HTMLResponse(index)
 
     @app.get("/health")
     def health():
@@ -110,6 +125,13 @@ def create_app(*, package_dir=None, loader=None, predictor=None):
                 result = consult(package, frame)
             # Validar y serializar dentro de esta frontera, no dejar trazas al servidor.
             response = Prediction.from_result(result)
+            if app.state.predictions_db is not None:
+                # Sin registro no hay respuesta: una predicción servida queda siempre auditada.
+                storage.save(
+                    app.state.predictions_db,
+                    patient.model_dump(),
+                    response.model_dump(by_alias=True),
+                )
             return _json_response(response.model_dump(mode="json", by_alias=True))
         except Exception:
             LOGGER.error("Fallo de inferencia; no se registran datos de la peticion.")
