@@ -4,6 +4,58 @@ Autor: David Lafuente (`davidlafuentem`), con asistencia de IA mediante OpenCode
 Registro breve de decisiones y evidencia; el estado del trabajo vive en las issues y el tablero.
 Las guías contienen los procedimientos: no se duplican aquí.
 
+## 17/12/2026 · Ajustes de redacción solicitados en PR #112 (#47, #44)
+
+- Caro revisó `5204167` y solicitó cambios de redacción: estados de PR que caducarían al
+  fusionar, exceso de instrucciones en el informe y ubicación del enlace didáctico. Sus
+  comprobaciones de cifras, enlaces y formato en Windows corresponden a esa revisión.
+- README conserva 59 líneas, recupera `task` y coloca la guía didáctica en Documentación.
+  H5 declara documentos disponibles y demo/ensayo cancelados, sin afirmar revisión pendiente
+  o ensayo realizado. Evaluación describe contenido disponible; el estado de gestión y los
+  checks se consultan en sus fuentes, sin copiar estados efímeros a los documentos finales.
+- Informe reducido a resultados y tres pasos breves de comprobación; se retiran la tabla de
+  seguimiento y la evidencia local de revisión. El procedimiento detallado ya está en la
+  descripción de PR #112; la evidencia histórica se conserva en este registro y en la PR.
+- Verificación local: README 59 líneas; doce anclas locales contrastadas con encabezados,
+  regla de selección intacta y tablas/matriz idénticas a la fuente original. `task check`:
+  **699 correctos, sin omisiones**, tres avisos conocidos y resto de controles correcto.
+- Ajustes documentales locales sin commit/push; CI y nueva revisión de Caro pendientes.
+  Render no se cambia: Caro se encarga de aportar su evidencia. No se repiten cálculos reales,
+  se alteran artefactos/modelo/datos ni se cambian tarjetas o el estado de la PR.
+
+## 17/12/2026 · Entrega documental conjunta de #47 y #44
+
+- Alcance conjunto confirmado por el usuario: README final y comprobación de la historia
+  de informe/README, sin repetir cálculos ni incluir otras implementaciones. Fetch confirma
+  #111 integrada en `1e805ff`; nueva rama `docs/47-final-readme` desde esa revisión, limpia
+  al inicio. #45/#46 cerradas; #47 es la última sub-issue de #44, sin otras PR abiertas.
+- README de 59 líneas: resultados de test enlazados a su fuente, regla de selección intacta,
+  comando API con paquete explícito, SQLite declarado y cinco hitos separados. H5 no se marca
+  completo: documentación preparada y demo/ensayo cancelados según comentarios de #48/#49/#51,
+  aunque GitHub registre sus cierres como completados. No se simula una presentación o revisión grupal.
+- Se actualiza `docs/evaluacion.md` con evidencia por criterio y límites, y `docs/informe.md`
+  con cobertura de #44/#47, requisitos y procedimiento numerado. En `docs/api.md` se corrige
+  el aviso del ejemplo: con `task api`, la petición válida sí guarda entradas y predicción.
+  `Taskfile.yml` enlaza la revisión final desde el resumen de `docs:check`, aclarando sus
+  límites; no se añade ningún comando ni se cambia su ejecución.
+  Se preservan atribuciones del equipo y la asistencia de IA; no se altera comportamiento.
+- #109 aporta configuración Render y prueba local limitada, pero no URL ni prueba pública
+  posterior en sus comentarios. No se declara servicio público verificado ni se contacta
+  Render. Revisión grupal, cinco propuestas aplicadas aún sin archivar y conciliación del
+  tablero quedan separadas. #44/#47 siguen en Backlog; no se escriben tarjetas/configuración.
+- Comprobación documental: cinco hitos H1–H5, regla anterior exacta, tablas/matriz idénticas
+  a `docs/evaluacion-final.md`, resumen README y umbral contrastados con fuentes existentes.
+  `task docs:check` detectó inicialmente 61 líneas; simplificar el encabezado didáctico dejó
+  59, sin borrar su enlace. Procedimiento reproducible en `docs/informe.md`.
+- `task check` local: **699 correctos, sin omisiones**, tres avisos conocidos; Ruff/formato,
+  ShellCheck, documentación, OpenSpec y backlog correctos. Python 3.12.11/macOS arm64,
+  entorno del lockfile reutilizado sin instalaciones o cambios de dependencias. Los tests
+  usan fixtures/temporales; el paquete final solo recibe pacientes inventados en integración.
+- Sin CSV real, reevaluación, entrenamiento real, arranque manual, Docker o despliegue;
+  sin commit/push/PR. CI de la entrega y revisión final de Caro pendientes de publicación.
+  Diff de código/datos/artefactos vacío y escaneos separados de historial y archivos actuales
+  sin hallazgos; los escáneres no garantizan ausencia absoluta de secretos.
+
 ## 17/12/2026 · Ajustes menores de revisión de PR #111 (#46)
 
 - Se atienden las dos sugerencias no bloqueantes de Caro: `--debug` explícito, con tipos y

@@ -1,4 +1,4 @@
-# Informe de rendimiento: evaluación del modelo final (#45)
+# Informe de rendimiento y revisión de entrega (#44, #45, #47)
 
 Autor: David Lafuente (`davidlafuentem`), con asistencia de IA mediante OpenCode.
 Evaluación original: Juan Carlos (`jcxk`); selección del modelo y umbral: trabajo del equipo
@@ -127,19 +127,8 @@ pacientes**. Una evaluación externa, calibración y revisión clínica serían 
 no capacidades demostradas por esta entrega. El análisis de importancia anterior tampoco
 convierte las asociaciones aprendidas en relaciones causales.
 
-## Cómo verificar esta entrega
+## Comprobación del informe
 
-1. Abrir la revisión de `docs/45-performance-report` que se vaya a revisar y este documento.
-   No se necesitan datos de pacientes, credenciales ni servicios. La revisión inicial parte
-   de `main` `03da46e`; usar el commit de su PR cuando exista.
-2. Abrir el enlace de evaluación final y comparar ambas tablas: deben coincidir exactamente.
-   Comprobar las sumas de la matriz: 1.022 pacientes, 50 positivos reales, 276 positivos
-   predichos y 38 positivos correctamente detectados. Es aritmética de agregados publicados,
-   no una nueva evaluación. Si difieren, detener la revisión e investigar la transcripción.
-3. Confirmar que la explicación distingue categoría real/predicha, entrenamiento/validación/test
-   y puntos porcentuales/unidades de AUC. No debe afirmar diagnóstico o causalidad.
-4. Ejecutar `task docs:check` y `git diff --check`: solo leen archivos; se esperan enlaces,
-   presupuesto documental y formato correctos. Si fallan, corregir el documento, no los datos.
-5. No ejecutar `task model:evaluate-final`, entrenamiento ni comandos de publicación para
-   comprobar este informe. La revisión de contenido corresponde a Juan Carlos; no se supone
-   realizada por el mero hecho de pasar las comprobaciones documentales.
+1. En la misma revisión de Git, contrastar las tablas y la matriz con la [evaluación original](evaluacion-final.md#resultado-de-la-evaluación-real); deben coincidir. No se necesitan CSV ni servicios.
+2. Con Git, Task y Bash disponibles, ejecutar `task docs:check` y `git diff --check`: solo lectura; se esperan controles correctos.
+3. Si hay discrepancias, revisar la transcripción y la fuente; no repetir la evaluación ni cambiar el modelo para forzar coincidencias.
