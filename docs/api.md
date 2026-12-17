@@ -131,5 +131,10 @@ de compatibilidad de commit del paquete y obsolescencia MLflow/SQLAlchemy en los
   manifiesto y paquete final permanecen sin cambios. No se ejecutó el test reservado aquí.
 - Windows nativo, revisión de Juan Carlos y CI de esta entrega siguen pendientes; la evidencia de
   otras PR no los sustituye. Durante el trabajo `main` avanzó hasta `3298444` con documentación
-  y archivados, sin cambios en el código de inferencia/preprocesado. El README compartido
-  deberá reconciliarse antes de publicar; no se ha integrado otra rama sin autorización.
+  y archivados, sin cambios en el código de inferencia/preprocesado. La entrega inicial
+  `81d334e` se publicó sin sincronizar, por indicación del usuario; su `task check` posterior
+  también terminó con 606 tests correctos, sin omisiones.
+- Tras confirmar el conflicto en la PR #106, el usuario autoriza integrar `origin/main`
+  `3298444` en la rama de la API. Se reconcilia el README conservando la guía didáctica, la
+  evaluación final publicada y las instrucciones de API. Esta sincronización no fusiona
+  la PR en `main`. La comprobación de la revisión integrada se registra por separado.

@@ -4,6 +4,21 @@ Autor: David Lafuente (`davidlafuentem`), con asistencia de IA mediante OpenCode
 Registro breve de decisiones y evidencia; el estado del trabajo vive en las issues y el tablero.
 Las guías contienen los procedimientos: no se duplican aquí.
 
+## 17/12/2026 · Resolución autorizada del conflicto de la PR #106
+
+- Entrega inicial publicada como `81d334e`, revisión solicitada a Juan Carlos (`jcxk`).
+  La repetición de `UV_NO_SYNC=1 task check` sobre ese commit termina con 606 tests correctos,
+  sin omisiones, tres avisos conocidos y las comprobaciones estáticas/documentales correctas.
+- GitHub confirma conflicto; David autoriza traer `main` a la rama de API, resolverlo,
+  repetir comprobaciones y publicar el commit. Fetch confirma `origin/main` en `3298444`
+  y rama de API limpia. Se usa merge local sin reescribir historia; único archivo en conflicto:
+  `README.md`. No se fusiona la PR ni se modifica `main`.
+- Se conserva la guía didáctica y la evaluación final ya publicadas, junto al comando, estado
+  y guía de la API. Se incorporan los archivados de OpenSpec de `main`, sin rehacerlos.
+  Guía de revisión: `docs/api.md`, sobre el último commit de la PR #106.
+- Validación de la integración y CI del nuevo commit pendientes en este punto; Windows nativo
+  y aprobación humana siguen pendientes. No se toca el modelo ni se evalúa el test reservado.
+
 ## 17/12/2026 · Preparación de publicación de API #34–#37
 
 - David autoriza commit, push y PR a `main`, con Juan Carlos (`jcxk`) como revisor.
