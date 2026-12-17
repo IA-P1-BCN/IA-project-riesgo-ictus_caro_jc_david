@@ -19,6 +19,7 @@ task check
 
 **Usar la API:** `task api` con `MODEL_PACKAGE_DIR` ([guía](docs/api.md)) o, sin instalar Python, `task docker:run`
 ([Docker](docs/docker.md)). No requiere el CSV ni volver a entrenar. Usar solo pacientes inventados.
+`task api` guarda cada predicción en SQLite (`data/predictions.db`): `task api:log` las muestra.
 
 ## Modelo final y regla de selección
 
@@ -35,10 +36,9 @@ La evaluación única del test ya se realizó; [resultado y límites](docs/evalu
 
 [Tablero](https://github.com/orgs/IA-P1-BCN/projects/80) · criterios en [docs/evaluacion.md](docs/evaluacion.md).
 
-- [x] H1 · Datos, análisis exploratorio y modelo base de regresión logística.
-- [x] H2 · Red neuronal Keras.
+- [x] H1 · Datos, análisis exploratorio y modelo base de regresión logística. H2 · Red neuronal Keras.
 - [x] H3 · MLflow, Optuna, desbalance y evaluación única del test.
-- [ ] H4 · API local (#34–#37) y versión en Docker (#38, #39).
+- [ ] H4 · API local (#34–#37), Docker (#38, #39) y registro SQLite (#40, #41); falta el despliegue.
 - [ ] H5 · Informe y demo: entrega y ensayo pendientes.
 
 ## Documentación
