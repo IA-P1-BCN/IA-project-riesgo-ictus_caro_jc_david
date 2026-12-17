@@ -6,7 +6,9 @@ import io
 import json
 import os
 import platform
+import re
 import sys
+import traceback
 import warnings
 from importlib.metadata import version
 from pathlib import Path
@@ -167,6 +169,28 @@ def _write_new(path, data):
         output.write(data)
 
 
+def _load_warning_summary(caught, package, commit):
+    """Reconoce solo el aviso exacto del cargador para esta pareja de commits."""
+    summary = {"commit_mismatch": 0, "other": 0}
+    written = package.config.get("commit")
+    expected = None
+    if (
+        isinstance(written, str)
+        and isinstance(commit, str)
+        and written != commit
+        and re.fullmatch(r"[0-9a-f]{40}", written)
+        and re.fullmatch(r"[0-9a-f]{40}", commit)
+    ):
+        expected = (
+            f"Paquete escrito con el commit {written[:7]}; código actual "
+            f"{commit[:7]}. Se carga igualmente."
+        )
+    for warning in caught:
+        known = warning.category is UserWarning and str(warning.message) == expected
+        summary["commit_mismatch" if known else "other"] += 1
+    return summary
+
+
 def run_importance(
     csv_path=DEFAULT_CSV,
     manifest_path=DEFAULT_MANIFEST,
@@ -194,6 +218,7 @@ def run_importance(
         or _sha(csv_path) != manifest["dataset"]["sha256"]
     ):
         raise ValueError("Los recursos cambiaron durante el analisis.")
+    commit = current_commit()
     result.update(
         {
             "schema_version": 1,
@@ -213,7 +238,7 @@ def run_importance(
                 )
             },
             "uv_lock_sha256": _sha(ROOT / "uv.lock"),
-            "code_commit": current_commit(),
+            "code_commit": commit,
             "code_identity": "Archivos: source_sha256; revision base de Git: code_commit",
             "libraries": {
                 **library_versions(package.config["model_kind"]),
@@ -225,6 +250,7 @@ def run_importance(
                 "machine": platform.machine(),
             },
             "load_warning_count": len(caught),
+            "load_warnings": _load_warning_summary(caught, package, commit),
         }
     )
     svg = figure_bytes(result)
@@ -236,6 +262,44 @@ def run_importance(
     _write_new(output_figure, svg)
     _write_new(output_json, serialized)
     return result
+
+
+def _failure(message, error, debug):
+    print(message, file=sys.stderr)
+    if debug:
+        print(
+            "Diagnostico --debug: sin mensajes, valores, codigo fuente ni rutas.", file=sys.stderr
+        )
+        seen = set()
+        while error is not None and id(error) not in seen and len(seen) < 5:
+            seen.add(id(error))
+            kind = next(
+                (
+                    cls.__name__
+                    for cls in (
+                        FileNotFoundError,
+                        PermissionError,
+                        FileExistsError,
+                        ValueError,
+                        TypeError,
+                        KeyError,
+                        IndexError,
+                        RuntimeError,
+                        OSError,
+                    )
+                    if isinstance(error, cls)
+                ),
+                "Exception",
+            )
+            print(f"  {kind}", file=sys.stderr)
+            for frame, line in traceback.walk_tb(error.__traceback__):
+                module = frame.f_globals.get("__name__", "")
+                if module == "__main__" and frame.f_code.co_filename == __file__:
+                    module = "src.importance"
+                if module.startswith("src."):
+                    print(f"    {module}.{frame.f_code.co_name}:{line}", file=sys.stderr)
+            error = error.__cause__ if error.__cause__ is not None else error.__context__
+    return 1
 
 
 def main(argv=None):
@@ -250,6 +314,11 @@ def main(argv=None):
     )
     parser.add_argument("--output-json", type=Path, default=DEFAULT_JSON)
     parser.add_argument("--output-figure", type=Path, default=DEFAULT_FIGURE)
+    parser.add_argument(
+        "--debug",
+        action="store_true",
+        help="Diagnostico sanitizado de errores, sin valores ni rutas personales",
+    )
     args = parser.parse_args(argv)
     if args.package is None:
         parser.error("Indique --package o MODEL_PACKAGE_DIR; no se busca otro paquete.")
@@ -261,21 +330,33 @@ def main(argv=None):
             output_json=args.output_json,
             output_figure=args.output_figure,
         )
-    except FileExistsError:
-        print("No se escribe: una salida ya existe; use rutas nuevas.", file=sys.stderr)
-        return 1
-    except PermissionError:
-        print("Permiso denegado al leer o escribir; no se cambia ningun permiso.", file=sys.stderr)
-        return 1
-    except Exception:
-        print(
+    except FileExistsError as error:
+        return _failure("No se escribe: una salida ya existe; use rutas nuevas.", error, args.debug)
+    except PermissionError as error:
+        return _failure(
+            "Permiso denegado al leer o escribir; no se cambia ningun permiso.", error, args.debug
+        )
+    except Exception as error:
+        return _failure(
             "No se pudo completar el analisis: revise datos, paquete y destinos. "
             "No se muestran valores privados; compruebe ambas salidas.",
+            error,
+            args.debug,
+        )
+    notices = result["load_warnings"]
+    if notices["commit_mismatch"]:
+        print(
+            "Aviso de procedencia: el paquete se creo con otro commit. "
+            "No implica por si solo un fallo de carga; contraste sus huellas y procedencia. "
+            "No reentrene para eliminar este aviso.",
             file=sys.stderr,
         )
-        return 1
-    if result["load_warning_count"]:
-        print("Aviso de carga: compruebe procedencia y entorno del paquete.", file=sys.stderr)
+    if notices["other"]:
+        print(
+            f"Otros avisos de carga: {notices['other']}. "
+            "Revise compatibilidad y entorno; sus mensajes no se imprimen por privacidad.",
+            file=sys.stderr,
+        )
     print(f"Validacion: n={result['n_samples']}; AUC original={result['baseline_auc']:.6f}")
     print("JSON y SVG nuevos creados; no se entrena ni se evalua el test.")
     return 0

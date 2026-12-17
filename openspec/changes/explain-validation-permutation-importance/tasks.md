@@ -59,6 +59,18 @@ la evidencia real y las limitaciones se distinguen en la guía y el registro de 
   registrar comprobaciones y límites en el log. CP/PR a Juan Carlos autorizados por el usuario
   cuando la entrega esté terminada; verificar CI del commit publicado antes de declararlo verde.
 
+## 6. Ajustes menores de la revisión de 4ac0da5
+
+- [x] 6.1 Añadir `--debug` explícito con diagnóstico sanitizado. Verificar primero regresiones
+  de excepciones con marcadores privados, causas encadenadas y puntos del código propio;
+  conservar el código de fallo y no imprimir mensajes, locales, líneas fuente o rutas.
+- [x] 6.2 Clasificar el aviso exacto de commit distinto y otros avisos, sin ocultarlos ni
+  publicar mensajes arbitrarios. Verificar por tests modo conocido, desconocido y mixto;
+  conservar compatibilidad de `load_warning_count` y no modificar los resultados publicados.
+- [x] 6.3 Actualizar guía/evidencia de Windows atribuida a Caro, ejecutar regresión y controles,
+  y registrar límites por revisión. Comprobar artefactos, datos y modelo sin cambios; no
+  repetir la evaluación ni publicar estos ajustes sin autorización aplicable.
+
 ## Workflow follow-up
 
 - La revisión técnica de #46 nombraba a Caro; el usuario pide ahora revisión a Juan Carlos.

@@ -6,6 +6,7 @@ import os
 import pickle
 import subprocess
 import sys
+import warnings
 from types import SimpleNamespace
 
 import numpy as np
@@ -371,6 +372,155 @@ def test_cli_errors_never_print_paths_values_or_tracebacks(monkeypatch, capsys, 
     assert "PRIVATE_MARKER" not in printed.out + printed.err
     assert "Traceback" not in printed.err
     (printed.out + printed.err).encode("cp1252")
+
+
+@pytest.mark.parametrize("error", [ValueError, PermissionError, FileExistsError, RuntimeError])
+def test_debug_diagnostics_exclude_private_exception_messages_and_context(
+    monkeypatch, capsys, error
+):
+    def broken(*args, **kwargs):
+        try:
+            raise KeyError("PRIVATE_CONTEXT /private/patient.json")
+        except KeyError as cause:
+            raise error("PRIVATE_MARKER /private/model.pkl") from cause
+
+    monkeypatch.setattr(importance, "run_importance", broken)
+    assert importance.main(["--package", "invented", "--debug"]) == 1
+    output = capsys.readouterr()
+    assert "Diagnostico" in output.err
+    assert "src.importance.main:" in output.err
+    assert "KeyError" in output.err and error.__name__ in output.err
+    assert "PRIVATE" not in output.out + output.err
+    assert "/private/" not in output.err
+    assert "raise error" not in output.err
+    (output.out + output.err).encode("cp1252")
+
+
+def test_debug_does_not_change_success_or_outputs(fitted_package, tmp_path, capsys):
+    csv, manifest, package = fitted_package
+    output, figure = tmp_path / "debug.json", tmp_path / "debug.svg"
+    assert (
+        importance.main(
+            [
+                "--csv",
+                str(csv),
+                "--manifest",
+                str(manifest),
+                "--package",
+                str(package.path),
+                "--output-json",
+                str(output),
+                "--output-figure",
+                str(figure),
+                "--debug",
+            ]
+        )
+        == 0
+    )
+    assert "Diagnostico" not in capsys.readouterr().err
+    assert json.loads(output.read_text(encoding="utf-8"))["n_samples"] == 40
+
+
+def test_debug_real_module_identifies_missing_package_without_printing_its_path(tmp_path):
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "src.importance",
+            "--package",
+            str(tmp_path / "PRIVATE_MARKER"),
+            "--output-json",
+            str(tmp_path / "new.json"),
+            "--output-figure",
+            str(tmp_path / "new.svg"),
+            "--debug",
+        ],
+        cwd=importance.ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 1
+    assert "FileNotFoundError" in result.stderr
+    assert "src.importance._package_hashes:" in result.stderr
+    assert "PRIVATE_MARKER" not in result.stderr
+    assert str(tmp_path) not in result.stderr
+    assert not (tmp_path / "new.json").exists()
+
+
+@pytest.mark.parametrize("mode", ["none", "known", "unknown", "mixed", "lookalike"])
+def test_load_warnings_are_classified_without_disclosing_messages(
+    fitted_package,
+    tmp_path,
+    monkeypatch,
+    capsys,
+    mode,
+):
+    csv, manifest, package = fitted_package
+    written, current = "a" * 40, "b" * 40
+    config = {**package.config, "commit": written}
+    wrapped = SimpleNamespace(
+        config=config,
+        version=package.version,
+        threshold=package.threshold,
+    )
+    known = (
+        f"Paquete escrito con el commit {written[:7]}; código actual "
+        f"{current[:7]}. Se carga igualmente."
+    )
+
+    def load(path):
+        if mode in {"known", "mixed"}:
+            warnings.warn(known, UserWarning, stacklevel=2)
+        if mode in {"unknown", "mixed"}:
+            warnings.warn("PRIVATE_MARKER /private/model.pkl", RuntimeWarning, stacklevel=2)
+        if mode == "lookalike":
+            warnings.warn(known, RuntimeWarning, stacklevel=2)
+        return wrapped
+
+    monkeypatch.setattr(importance, "load_package", load)
+    monkeypatch.setattr(importance, "current_commit", lambda: current)
+    # El núcleo ya se prueba con el paquete real; aquí se aísla presentación/procedencia.
+    monkeypatch.setattr(
+        importance,
+        "permutation_importance",
+        lambda *a: {
+            "baseline_auc": 0.5,
+            "n_samples": 40,
+            "features": [{"feature": name, "mean": 0.0, "std": 0.0} for name in FEATURES],
+        },
+    )
+    output, figure = tmp_path / "warnings.json", tmp_path / "warnings.svg"
+    assert (
+        importance.main(
+            [
+                "--csv",
+                str(csv),
+                "--manifest",
+                str(manifest),
+                "--package",
+                str(package.path),
+                "--output-json",
+                str(output),
+                "--output-figure",
+                str(figure),
+            ]
+        )
+        == 0
+    )
+    printed = capsys.readouterr()
+    result = json.loads(output.read_text(encoding="utf-8"))
+    expected = {
+        "commit_mismatch": int(mode in {"known", "mixed"}),
+        "other": int(mode in {"unknown", "mixed", "lookalike"}),
+    }
+    assert result["load_warnings"] == expected
+    assert result["load_warning_count"] == sum(expected.values())
+    assert ("Aviso de procedencia" in printed.err) == bool(expected["commit_mismatch"])
+    assert ("Otros avisos de carga" in printed.err) == bool(expected["other"])
+    assert "PRIVATE_MARKER" not in output.read_text(encoding="utf-8") + printed.err
+    assert "/private/" not in printed.err
+    printed.err.encode("cp1252")
 
 
 def test_cli_help_in_subprocess_does_not_read_data_or_import_tensorflow():

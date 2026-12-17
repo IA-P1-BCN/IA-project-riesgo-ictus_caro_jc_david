@@ -134,3 +134,17 @@ Solo adición local: primero propuesta, después aplicación explícita y tests 
 del cálculo real se confirmará el alcance de acceso a validación. Se conservarán paquete,
 manifiesto y evaluación original. No hay migración de base de datos ni despliegue. Cualquier
 publicación deberá verificar el commit exacto y los checks remotos; CP no autoriza merge.
+
+## Review Refinements
+
+En la revisión de `4ac0da5`, Caro reproduce Windows y propone diagnóstico y avisos más útiles.
+Se añade `--debug` solo como opción explícita: muestra tipos de excepción y módulo/función/línea
+del código propio, sin imprimir `str(error)`, líneas de código, locales o rutas. No habrá
+variable DEBUG que lo active de forma implícita. Las trazas completas se descartan porque
+pueden revelar valores de predictores o rutas en el mensaje de una excepción.
+
+La diferencia de commit se reconocerá únicamente cuando el aviso coincida con el que genera
+`src.model_package.load_package` para los commits del paquete y código. Otros avisos seguirán
+contados sin imprimir sus mensajes. El JSON futuro añadirá un resumen de categorías conservando
+`load_warning_count`; no se reescriben los artefactos publicados ni se repite validación por un
+cambio de diagnóstico. Sus huellas siguen identificando el código original de aquella ejecución.

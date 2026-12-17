@@ -80,8 +80,10 @@ la entrega completa; conservar el estado y revisar ambos destinos antes de volve
 5. Esperar `Validacion: n=...; AUC original=...` y confirmación de los dos archivos nuevos:
    `reports/reproduction-importance.json` y `reports/figures/reproduction-importance.svg`.
    Este paso **lee datos, ejecuta inferencia local y escribe agregados/figura**; no envía datos
-   a Internet ni escribe MLflow o SQLite. El aviso de carga por commit distinto es esperado:
-   revisar procedencia y entorno, nunca reentrenar para eliminarlo.
+   a Internet ni escribe MLflow o SQLite. El aviso de procedencia identifica que el paquete
+   se creó con otro commit; por sí solo no prueba incompatibilidad ni garantiza compatibilidad.
+   Contrastar sus huellas y procedencia, nunca reentrenar para eliminarlo. Los demás avisos
+   se cuentan por separado, sin imprimir mensajes que puedan contener información privada.
 6. Abrir el SVG y JSON. Deben identificar validación, cinco repeticiones, semilla 42 y diez
    predictores; figura y huella `figure_sha256` deben corresponder. Contrastar las tres conclusiones
    del informe con esos agregados. No interpretar las barras como porcentajes o intervalos clínicos.
@@ -96,6 +98,37 @@ la entrega completa; conservar el estado y revisar ambos destinos antes de volve
 9. `task check`, validación OpenSpec estricta y revisión de secretos antes de publicar. Revisar
    Windows nativo y CI del commit exacto por separado: una comprobación estática CP1252/LF o
    una ejecución macOS no equivalen a esos entornos. Ejecutar verificaciones no autoriza merge.
+
+## Diagnosticar los errores sin revelar datos
+
+1. En la copia local de `feat/46-validation-permutation-importance` con los ajustes de revisión,
+   ejecutar `uv run python -m src.importance --help`: solo muestra ayuda; debe incluir `--debug`.
+2. Para una comprobación sin CSV ni inferencia, indicar una carpeta de paquete que **no exista**
+   y dos destinos nuevos en una carpeta propia. Ejecutar:
+
+   ```bash
+   uv run python -m src.importance --package carpeta-inexistente --output-json diagnostico-nuevo.json --output-figure diagnostico-nuevo.svg --debug
+   ```
+
+   Si realmente falta el paquete y las salidas no existen, se espera código de salida 1,
+   `FileNotFoundError` y ubicaciones como `src.importance._package_hashes:<línea>`. No se deben
+   crear las salidas ni mostrarse rutas personales, mensajes de excepciones o datos. Si aparece
+   «una salida ya existe», no se alcanzó la lectura del paquete: elegir otros destinos nuevos.
+3. En una ejecución autorizada, añadir `--debug` al comando Python permite localizar el fallo
+   por tipo, módulo, función y línea. No muestra traza completa, líneas fuente ni variables;
+   tampoco lo activa `DEBUG=1`. Mantiene el código de error y no cambia permisos o recursos.
+   La opción no evita los efectos del comando: si las entradas son válidas, ejecuta el análisis
+   y escribe las dos salidas nuevas. No repetir el cálculo real solo para probar el diagnóstico.
+4. `uv run pytest -q tests/test_importance.py -k "debug or load_warnings"` verifica diagnóstico
+   y avisos con recursos sintéticos temporales. Si falla, conservar la salida sanitizada para
+   revisión; no publicar datos privados ni sustituir el paquete para forzar un éxito.
+
+Los JSON futuros conservan `load_warning_count` y añaden `load_warnings`, con los recuentos
+`commit_mismatch` y `other`; su suma coincide con el total. La clasificación conocida exige
+el mensaje exacto, categoría `UserWarning` y los commits correspondientes al paquete/código.
+Los avisos desconocidos no se descartan ni se presentan como inocuos. El JSON y SVG ya
+publicados **no se regeneran**: sus huellas siguen identificando el generador original, no
+estos ajustes de diagnóstico. Para revisar aquellas huellas hay que usar la revisión original.
 
 ## Evidencia observada
 
@@ -124,3 +157,14 @@ la entrega completa; conservar el estado y revisar ambos destinos antes de volve
   correctos, 682 tests sin omisiones, incluidos los tests de permisos POSIX en CI. Revisión
   solicitada a Juan Carlos en la PR #111. Windows nativo sigue pendiente; los cambios posteriores
   de documentación deben consultar sus propios checks, no heredan automáticamente esta evidencia.
+- Evidencia posterior de [Caro sobre `4ac0da5`](https://github.com/IA-P1-BCN/IA-project-riesgo-ictus_caro_jc_david/pull/111#issuecomment-7817577025):
+  Windows 11/Python 3.12.10, 79 pruebas correctas y una omisión prevista por permisos POSIX;
+  AUC y 50 pérdidas idénticos y SVG igual byte a byte. También comprobó rechazo de salidas
+  existentes y ayuda en consola cp1252. Es evidencia comunicada por Caro de esa revisión,
+  no una ejecución Windows de los ajustes locales posteriores ni una aprobación formal.
+- Ajustes locales de revisión sobre `4ac0da5`: 17 casos de diagnóstico/avisos correctos;
+  `task check` completo con **699 tests correctos, sin omisiones**, tres avisos conocidos y
+  controles estáticos/documentales correctos. La regresión incluye `python -m src.importance`
+  con paquete inexistente: llega a lectura, identifica el punto del código y no revela su ruta.
+  Sin repetir análisis real ni modificar JSON/SVG publicados. CI y Windows de estos ajustes
+  quedan pendientes de publicación y comprobación; no heredan la evidencia de `4ac0da5`.

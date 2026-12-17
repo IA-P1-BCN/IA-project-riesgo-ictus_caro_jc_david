@@ -4,6 +4,26 @@ Autor: David Lafuente (`davidlafuentem`), con asistencia de IA mediante OpenCode
 Registro breve de decisiones y evidencia; el estado del trabajo vive en las issues y el tablero.
 Las guías contienen los procedimientos: no se duplican aquí.
 
+## 17/12/2026 · Ajustes menores de revisión de PR #111 (#46)
+
+- Se atienden las dos sugerencias no bloqueantes de Caro: `--debug` explícito, con tipos y
+  puntos del código sin mensajes/valores/rutas; avisos separados entre diferencia conocida
+  de commit y otros, sin silenciarlos. JSON futuro conserva el total y añade los recuentos.
+- Regresión reproducida al ejecutar el módulo real: Python lo identifica como `__main__`
+  y faltaban sus ubicaciones en el diagnóstico. Corregido sin exponer nombres de archivos.
+  Casos de causas encadenadas, mensajes privados, éxito y avisos conocidos/desconocidos/mixtos
+  y de otra categoría: 17 correctos. Fixtures sintéticos, sin recalcular análisis real.
+- Evidencia Windows de Caro incorporada con enlace y revisión exacta `4ac0da5`:
+  79 correctos/una omisión prevista, AUC y 50 pérdidas idénticos, SVG idéntico. No equivale
+  a verificación Windows del diagnóstico nuevo ni a aprobación formal de la PR.
+- `task check` local: **699 correctos, sin omisiones**, tres avisos conocidos; Ruff, formato,
+  ShellCheck, documentación, OpenSpec y backlog correctos. Se corrigió previamente una línea
+  demasiado larga detectada por Ruff. Procedimiento del diagnóstico en `docs/importancia.md`.
+- Ajustes locales sin commit/push; CI y Windows de estos cambios pendientes. No se repite
+  inferencia real ni se modifican artefactos publicados, paquete, partición o evaluación final.
+  Diff de recursos protegidos vacío; Gitleaks de historial y archivos actuales sin hallazgos,
+  OpenSpec estricto, comprobación documental y `git diff --check` correctos.
+
 ## 17/12/2026 · Importancia por permutación de validación (#46)
 
 - Aplicación autorizada del plan; antes de continuar, pull `--ff-only` solicitado hasta

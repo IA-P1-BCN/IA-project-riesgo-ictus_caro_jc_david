@@ -103,3 +103,18 @@ modificar paquetes, manifiestos, resultados de evaluación final o registros MLf
 #### Scenario: Probabilidad inválida
 - **WHEN** la inferencia devuelve una salida incompatible
 - **THEN** falla el análisis, sin sustituir el valor ni publicar importancias utilizables
+
+### Requirement: Diagnóstico optativo sin revelar datos privados
+
+La CLI SHALL ofrecer `--debug` para errores, manteniendo el modo normal sanitizado. El
+diagnóstico SHALL identificar tipo de error y puntos del código propio sin mensajes de
+excepciones, valores locales, líneas fuente ni rutas personales. Los avisos de carga SHALL
+distinguir la diferencia conocida de commit de otros avisos sin imprimir contenido privado.
+
+#### Scenario: Error con información privada y debug activo
+- **WHEN** una excepción contiene una ruta o valor privado y se ejecuta con `--debug`
+- **THEN** se conserva el código de fallo y se muestran solo diagnósticos sanitizados
+
+#### Scenario: Aviso de procedencia conocido junto a otro aviso
+- **WHEN** la carga informa de commit distinto y de un aviso adicional
+- **THEN** la CLI identifica la procedencia y el aviso adicional por separado sin ocultarlos
