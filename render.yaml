@@ -1,0 +1,30 @@
+# Despliegue de la API en Render (#42, #43). Guía: docs/despliegue.md.
+# Blueprint: Render crea el servicio a partir de este fichero y del Dockerfile de la raíz.
+# Toda la configuración va en variables de entorno; ninguna es secreta (task secrets).
+services:
+  - type: web
+    name: riesgo-ictus-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    envVars:
+      # Puerto en el que escucha uvicorn; Render lo reenvía por HTTPS.
+      - key: PORT
+        value: "10000"
+      # Paquete del modelo final, ya copiado en la imagen.
+      - key: MODEL_PACKAGE_DIR
+        value: models/2026-12-16-red-optuna-4c5e184c
+      # El plan gratuito tiene 512 MB: menos hilos y zonas de memoria dejan más margen.
+      - key: MALLOC_ARENA_MAX
+        value: "2"
+      - key: OMP_NUM_THREADS
+        value: "1"
+      - key: TF_NUM_INTRAOP_THREADS
+        value: "1"
+      - key: TF_NUM_INTEROP_THREADS
+        value: "1"

@@ -22,6 +22,8 @@ En otra terminal, `curl -s http://localhost:8000/health` → `{"status":"ok"}`. 
   8 GB en disco (TensorFlow, MLflow, Optuna…). Las siguientes reutilizan las capas mientras
   no cambien `pyproject.toml` ni `uv.lock`.
 - El contenedor se borra al pararse (`--rm`): no guarda entradas ni predicciones.
+- Escucha en el puerto de la variable `PORT` (8000 si no existe). Render la usa al
+  desplegar la misma imagen: ver [despliegue](despliegue.md).
 
 ## Qué lleva la imagen
 
