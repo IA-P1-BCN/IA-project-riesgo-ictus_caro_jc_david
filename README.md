@@ -18,7 +18,7 @@ task eda:run       # EDA con ejecutor Python compartido; ver docs/eda.md
 task model:baseline # baseline; model:threshold elige su umbral (#17)
 task model:network # red densa Keras; model:compare la compara con el baseline
 task model:train MODEL=red NAME=red-base # MLflow + paquete; model:tune busca con Optuna
-task               # lista todos los comandos; task check es la puerta de calidad
+task api           # API local; configurar MODEL_PACKAGE_DIR como explica docs/api.md
 ```
 
 ## Modelo final y regla de selección
@@ -40,8 +40,8 @@ mismo (0.5137) para todo mínimo entre 0.10 y 0.15, así que el 0.13 no lo mueve
 - [x] H1 · Datos, EDA y baseline: partición 60/20/20 fija, preprocesado común y logística (44 de
   50). H2 · Red Keras con Dropout, L2 y early stopping (45 de 50).
 - [ ] H3 · MLflow: 43 ejecuciones, Optuna y comparación de desbalance; falta el test (#32).
-- [ ] H4 · API local (#36, `load_package` y `predict` ya la sirven) y H5 · informe y demo
-  (entrega 17/12, 23:00): dependen de la evaluación en test.
+- [ ] H4 · API local (#34–#37): implementación local; revisión, CI y Windows pendientes.
+- [ ] H5 · Informe y demo (entrega 17/12, 23:00): resultados finales y ensayo pendientes.
 
 ## Documentación
 
@@ -52,9 +52,9 @@ mismo (0.5137) para todo mínimo entre 0.10 y 0.15, así que el 0.13 no lo mueve
 | entrenar baseline o red, y registrar en MLflow con su paquete | [baseline](docs/baseline.md) · [red](docs/red.md) · [experimentos](docs/experimentos.md) |
 | acuerdos del equipo, ramas, PR, issues y triaje | [acuerdos](docs/agents/acuerdos.md) · [workflow](docs/agents/workflow.md) · [issues](docs/agents/issue-tracker.md) · [triaje](docs/agents/triage.md) |
 | reglas, evaluación final, secretos y datos | [ml-rules](docs/agents/ml-rules.md) · [evaluación #32](docs/evaluacion-final.md) · [security](docs/agents/security.md) |
-| agentes de IA y delegar en agy | [AGENTS.md](AGENTS.md) · [executor](docs/agents/executor.md) |
+| API local y agentes | [API](docs/api.md) · [AGENTS.md](AGENTS.md) · [executor](docs/agents/executor.md) |
 
 ## Equipo
-
+Actualización API: David Lafuente (`davidlafuentem`), con asistencia de IA mediante OpenCode.
 Carolay ([@carovasq](https://github.com/carovasq)) · Juan Carlos ([@jcxk](https://github.com/jcxk)) ·
 David ([@davidlafuentem](https://github.com/davidlafuentem)). Factoría F5, Barcelona.
