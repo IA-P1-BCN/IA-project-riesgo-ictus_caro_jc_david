@@ -91,6 +91,39 @@ def test_env_read_only_at_startup_and_absolute_path(monkeypatch, harness, tmp_pa
     assert harness.loads == [tmp_path]
 
 
+def test_json_declares_utf8_and_preserves_accents(harness):
+    value = result()
+    value["threshold_provenance"] = {"rule": "máximo recall con precisión mínima"}
+    with TestClient(harness.app(predictor=lambda *args: value)) as client:
+        health = client.get("/health")
+        response = client.post("/predict", json=patient())
+    assert health.headers["content-type"] == "application/json; charset=utf-8"
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "application/json; charset=utf-8"
+    assert "máximo recall con precisión mínima" in response.content.decode("utf-8")
+    assert response.json()["threshold_provenance"] == value["threshold_provenance"]
+
+
+@pytest.mark.parametrize("status", [422, 503, 500])
+def test_error_json_also_declares_utf8(harness, status):
+    def broken(*args):
+        raise RuntimeError("PRIVATE_MARKER")
+
+    def unavailable(path):
+        raise FileNotFoundError("PRIVATE_MARKER")
+
+    app = (
+        create_app(package_dir=Path("missing"), loader=unavailable)
+        if status == 503
+        else harness.app(predictor=broken)
+    )
+    with TestClient(app) as client:
+        response = client.post("/predict", json={} if status == 422 else patient())
+    assert response.status_code == status
+    assert response.headers["content-type"] == "application/json; charset=utf-8"
+    assert "PRIVATE_MARKER" not in response.text
+
+
 def test_missing_configuration_never_loads_or_predicts(monkeypatch, harness):
     monkeypatch.delenv("MODEL_PACKAGE_DIR", raising=False)
     with TestClient(create_app(loader=harness.load, predictor=harness.predict)) as client:

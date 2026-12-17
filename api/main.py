@@ -26,10 +26,17 @@ MESSAGES = {
 }
 
 
+def _json_response(content, *, status_code=200):
+    # PowerShell 5.1 necesita la codificacion explicita para interpretar las tildes.
+    return JSONResponse(
+        content=content, status_code=status_code, media_type="application/json; charset=utf-8"
+    )
+
+
 def failure(status, fields=()):
     code, message = MESSAGES[status]
     body = ErrorResponse(error=ErrorDetail(code=code, message=message, fields=list(fields)))
-    return JSONResponse(status_code=status, content=body.model_dump())
+    return _json_response(body.model_dump(), status_code=status)
 
 
 def create_app(*, package_dir=None, loader=None, predictor=None):
@@ -86,7 +93,7 @@ def create_app(*, package_dir=None, loader=None, predictor=None):
 
     @app.get("/health")
     def health():
-        return {"status": "ok"}
+        return _json_response({"status": "ok"})
 
     @app.post(
         "/predict",
@@ -103,7 +110,7 @@ def create_app(*, package_dir=None, loader=None, predictor=None):
                 result = consult(package, frame)
             # Validar y serializar dentro de esta frontera, no dejar trazas al servidor.
             response = Prediction.from_result(result)
-            return JSONResponse(content=response.model_dump(mode="json", by_alias=True))
+            return _json_response(response.model_dump(mode="json", by_alias=True))
         except Exception:
             LOGGER.error("Fallo de inferencia; no se registran datos de la peticion.")
             return failure(500)

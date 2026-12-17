@@ -4,80 +4,42 @@ Autor: David Lafuente (`davidlafuentem`), con asistencia de IA mediante OpenCode
 Registro breve de decisiones y evidencia; el estado del trabajo vive en las issues y el tablero.
 Las guías contienen los procedimientos: no se duplican aquí.
 
-## 17/12/2026 · Resolución autorizada del conflicto de la PR #106
+## 17/12/2026 · Ajustes locales tras la revisión de API
 
-- Entrega inicial publicada como `81d334e`, revisión solicitada a Juan Carlos (`jcxk`).
-  La repetición de `UV_NO_SYNC=1 task check` sobre ese commit termina con 606 tests correctos,
-  sin omisiones, tres avisos conocidos y las comprobaciones estáticas/documentales correctas.
-- GitHub confirma conflicto; David autoriza traer `main` a la rama de API, resolverlo,
-  repetir comprobaciones y publicar el commit. Fetch confirma `origin/main` en `3298444`
-  y rama de API limpia. Se usa merge local sin reescribir historia; único archivo en conflicto:
-  `README.md`. No se fusiona la PR ni se modifica `main`.
-- Se conserva la guía didáctica y la evaluación final ya publicadas, junto al comando, estado
-  y guía de la API. Se incorporan los archivados de OpenSpec de `main`, sin rehacerlos.
-  Guía de revisión: `docs/api.md`, sobre el último commit de la PR #106.
-- Validación de la integración y CI del nuevo commit pendientes en este punto; Windows nativo
-  y aprobación humana siguen pendientes. No se toca el modelo ni se evalúa el test reservado.
+- Se revisa la aportación de Caro sobre `7011ffa`; fetch sin novedades en `main` (`3298444`).
+  Se recuperan `task` y el formato de README, se añaden ejemplos PowerShell 5.1 y se reduce
+  el relato duplicado entre guía, registro y PR, manteniendo atribución y evidencia por versión.
+- Cuatro regresiones fallan primero por ausencia de `charset=utf-8` en respuestas 200/422/503/500.
+  Se centraliza su declaración en `_json_response`, sin cambiar cuerpos, inferencia ni modelo.
+  Verificación reproducible, incluidos PowerShell y tildes: `docs/api.md`, pasos 4–7.
+- `UV_NO_SYNC=1 task check` local en macOS/Python 3.12.11: **610 tests correctos**, sin omisiones,
+  incluidos 116 de API; tres avisos conocidos. Ruff/formato, ShellCheck, documentación,
+  OpenSpec, backlog y Gitleaks de historial correctos. Los ensayos de CLI comprueban también
+  el charset sobre HTTP real. PowerShell no está disponible en este Mac: ejecución nativa
+  de los ejemplos y CI de estos cambios pendientes. Sin commit, push, comentarios ni merge.
 
-## 17/12/2026 · Preparación de publicación de API #34–#37
+## 17/12/2026 · API #34–#37: implementación y publicación
 
-- David autoriza commit, push y PR a `main`, con Juan Carlos (`jcxk`) como revisor.
-  Tras consultar la sincronización, pide publicar sin integrar todavía las otras issues:
-  no se hace merge local de `origin/main`, ni merge de PR, ni cambios de tarjetas.
-- Fetch confirma cinco commits de diferencia con `main` (`3298444`), de documentación y
-  archivados. El README tiene cambios concurrentes: la PR debe exponer la integración pendiente
-  y no presentar la rama como sincronizada. Se conserva el borrador original de #35.
-- La comprobación de automatización no encuentra `.github/personal-github.json` en `main`;
-  no acredita transiciones automáticas ni autoriza instalar otro workflow.
-- Se actualiza la guía para dirigir la revisión a Juan Carlos. Evidencia funcional local:
-  606 tests correctos descritos abajo; CI del commit publicado y Windows nativo pendientes.
-  Pasos de comprobación: `docs/api.md#verificación-numerada-de-34–37`.
+Resumen del registro de esta sesión, abreviado tras la revisión; evidencia original en la
+[PR #106](https://github.com/IA-P1-BCN/IA-project-riesgo-ictus_caro_jc_david/pull/106).
 
-## 17/12/2026 · API local conjunta #34–#37, sin publicación
-
-- Objetivo autorizado: desarrollar conjuntamente contrato #35, implementación #36 y pruebas
-  #37 dentro de #34. Rama aislada `feat/34-local-prediction-api` desde `origin/main` `6f4e384`;
-  se conserva sin editar el borrador anterior y sus cambios no publicados de #35.
-- Se completa `define-local-prediction-api` y se aplica tras la confirmación del usuario.
-  `api/` valida diez campos, carga una vez por arranque un paquete configurado y delega en
-  `src.model_package.predict`; el paquete transforma a 22 columnas y aplica su propio umbral.
-  No hay entrenamiento, selector de modelo/umbral del cliente, persistencia o respaldo ficticio.
-- Se extrae validación por valor del preprocesado, sin cambiar sus reglas, para reutilizarla
-  desde Pydantic. Se separan avisos de consulta y paciente, y se sanea entrada/salida/error.
-  Las peticiones se serializan dentro de cada aplicación; health sigue respondiendo durante
-  inferencia y no acredita disponibilidad del modelo. Guía y verificación: `docs/api.md`.
-- TDD observado: fallan primero 16 casos por ausencia del validador público, 25 de esquema
-  HTTP por ausencia de `api`, colección de endpoints por ausencia de `api.main` y entrada CLI
-  por ausencia de `api.__main__`. Pasan después de implementar los componentes respectivos;
-  105 pruebas compartidas/preprocesado y después 130 con esquema HTTP correctas.
-- El cliente de tests necesita `httpx`, añadido con `uv` junto a `httpcore`, sin alterar las
-  versiones preexistentes. Esto invalida correctamente la huella de entorno del EDA: se
-  reproduce el fallo de `test_published_report_matches_current_sources`, sin debilitarlo.
-  Tras explicar las alternativas, David autoriza regenerar solo los agregados en aislamiento
-  con el CSV verificado, análisis exclusivo de entrenamiento y sin entrenamiento de modelos.
-  Resultado: misma estadística completa y cuatro SVG byte a byte; únicamente cambia
-  `uv_lock_sha256`. No se copian filas ni el CSV al repositorio de entrega.
-- El primer ensayo repetido de CLI confundió TIME_WAIT del servidor propio con otro servidor:
-  la sonda sin SO_REUSEADDR no podía enlazar, mientras la sonda con esa opción sí. Se corrige
-  solo la sonda del test y se repite: cuatro pruebas de CLI correctas, sin omisiones ni matar
-  procesos ajenos. Los errores iniciales de Ruff por formato se corrigen sin cambiar reglas.
-- Comprobación local completa en macOS arm64/Python 3.12.11: **606 tests correctos**, sin
-  omisiones, incluidos **112 nuevos de API**; Ruff, formato, ShellCheck, documentación,
-  OpenSpec y backlog correctos. Tres avisos conservados: Starlette/httpx, commit del modelo
-  original y MLflow/SQLAlchemy. No acreditan Windows ni CI de una revisión aún no publicada.
-- Integración HTTP verificada con paquetes sintéticos scikit-learn/Keras y el paquete final
-  sobre pacientes inventados. Probabilidades, clases y avisos coinciden con la inferencia
-  común; archivos, estadísticas y pesos no cambian. Las consultas no leen datasets ni llaman
-  a fit, escritura de paquetes, elección de umbral o MLflow. No se ha evaluado aquí el test real.
-- Gitleaks de historial y escaneo separado de los archivos actuales modificados/nuevos sin
-  hallazgos; resultado limitado al alcance escaneado, no garantía absoluta de ausencia de secretos.
-- Fetch posterior detecta avance de `main` hasta `3298444` (cinco commits de documentación y
-  archivados). No cambia los módulos consumidos por la API; sí comparte README con esta rama.
-  No se hace merge/rebase/reset: reconciliación con main y validación posterior pendientes
-  de autorización antes de publicación. Windows nativo y revisión de Caro también pendientes.
-- No se hacen commits, push, PR, comentarios, archivados, cambios de tarjetas o cierres.
-  La auditoría inicial de automatización no acredita su configuración; no se instala como
-  efecto lateral de implementar la API. AGY permanece pausado.
+- Alcance conjunto autorizado, rama desde `6f4e384`; borrador previo de #35 preservado.
+  Se aplica `define-local-prediction-api`: validación compartida, carga única y delegación
+  en `src.model_package.predict`, sin aprendizaje ni respaldo ficticio. TDD de componentes
+  y errores seguro; integración con pacientes inventados sin modificar pesos ni archivos.
+- `httpx`/`httpcore` añadidos sin cambiar versiones previas. EDA regenerado con autorización,
+  aislamiento y entrenamiento verificado: estadísticas y cuatro SVG idénticos; solo cambia
+  `uv_lock_sha256`. No se evalúa el test reservado ni se modifica el modelo.
+- La sonda CLI confundía TIME_WAIT con un servidor ajeno; SO_REUSEADDR corrige la prueba.
+  Entrega `81d334e`, después sincronizada con `main` `3298444` en `7011ffa`; único conflicto:
+  README, conservando documentación del equipo. No se fusiona la PR en `main`.
+- `7011ffa`: 606 tests correctos, sin omisiones, en local macOS y CI Linux; tres avisos conocidos.
+  Ruff, ShellCheck, documentación, OpenSpec, backlog y Gitleaks sin hallazgos en sus alcances.
+- Caro informa sobre `7011ffa` en Windows 11/PowerShell 5.1: 112 tests API correctos, comprobación
+  completa con 603 correctos y tres omisiones preexistentes; arranque y HTTP 200/422 correctos.
+  [Evidencia publicada](https://github.com/IA-P1-BCN/IA-project-riesgo-ictus_caro_jc_david/pull/106#issuecomment-7809087709), no ejecución propia ni validación de cambios posteriores.
+- Automatización de tarjetas no acreditada; no se instala ni se cambian tarjetas como efecto
+  lateral. Procedimiento técnico de reproducción: `docs/api.md`.
 
 ## 17/12/2026 · Ajustes locales tras la aprobación de Caro en #103
 

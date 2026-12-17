@@ -89,6 +89,7 @@ def test_task_api_over_real_local_http(available):
                 with urlopen(
                     "http://127.0.0.1:8000/health?PRIVATE_MARKER", timeout=0.3
                 ) as response:
+                    assert response.headers.get_content_charset() == "utf-8"
                     assert json.load(response) == {"status": "ok"}
                 break
             except (URLError, TimeoutError):
@@ -107,7 +108,8 @@ def test_task_api_over_real_local_http(available):
         entry = {**patient(), "work_type": "Private", "Residence_type": "Urban"}
         if available:
             with send(entry) as response:
-                actual = json.load(response)
+                assert response.headers.get_content_charset() == "utf-8"
+                actual = json.loads(response.read().decode(response.headers.get_content_charset()))
                 assert response.status == 200
                 assert actual["version"] == selection["package_version"]
                 assert actual["class"] in (0, 1)
@@ -116,10 +118,12 @@ def test_task_api_over_real_local_http(available):
             with pytest.raises(HTTPError) as missing:
                 send(entry)
             assert missing.value.code == 503
+            assert missing.value.headers.get_content_charset() == "utf-8"
             assert json.load(missing.value)["error"]["code"] == "model_unavailable"
         with pytest.raises(HTTPError) as invalid:
             send({**entry, "age": "PRIVATE_MARKER"})
         assert invalid.value.code == 422
+        assert invalid.value.headers.get_content_charset() == "utf-8"
         assert "PRIVATE_MARKER" not in invalid.value.read().decode()
     finally:
         if process.poll() is None:
