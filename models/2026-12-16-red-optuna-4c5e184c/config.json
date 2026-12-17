@@ -1,0 +1,85 @@
+{
+  "bmi_strategy": "median",
+  "commit": "93f0e51e8f1dcefd1fdd7755f40204dd7f8dc3c2",
+  "created": "2026-12-16",
+  "feature_names": [
+    "age",
+    "avg_glucose_level",
+    "bmi",
+    "hypertension",
+    "heart_disease",
+    "bmi_missing",
+    "gender__Female",
+    "gender__Male",
+    "gender__Other",
+    "ever_married__No",
+    "ever_married__Yes",
+    "work_type__Govt_job",
+    "work_type__Never_worked",
+    "work_type__Private",
+    "work_type__Self-employed",
+    "work_type__children",
+    "Residence_type__Rural",
+    "Residence_type__Urban",
+    "smoking_status__Unknown",
+    "smoking_status__formerly smoked",
+    "smoking_status__never smoked",
+    "smoking_status__smokes"
+  ],
+  "libraries": {
+    "keras": "3.16.0",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scikit-learn": "1.9.1",
+    "tensorflow": "2.22.0"
+  },
+  "metrics": {
+    "f1": 0.26011560693641617,
+    "precision": 0.15202702702702703,
+    "recall": 0.9,
+    "roc_auc": 0.8453909465020575,
+    "threshold": 0.5137
+  },
+  "metrics_group": "validation",
+  "model_kind": "keras",
+  "params": {
+    "batch_size": 64,
+    "best_epoch": 6,
+    "bmi_strategy": "median",
+    "class_weight": "balanced",
+    "dataset_sha256": "644d473b05d2797006bd94865e4f8bb057f0c721617911613c82c8fcfc707420",
+    "dropout": 0.5,
+    "epochs": 300,
+    "epochs_trained": 26,
+    "hidden_units": "32",
+    "indices_sha256": "5d748c7904a316a809cb7f935d43fc9234afbed9a9101ff9f75226fbe423ac1b",
+    "l2": 7.292197145421564e-05,
+    "learning_rate": 0.00718849070687048,
+    "min_precision": 0.13,
+    "model": "red",
+    "n_train": 3066,
+    "n_validation": 1022,
+    "patience": 20,
+    "seed": 42,
+    "threshold_rule": "máximo recall con precisión >= 0.13; empate: mayor precisión"
+  },
+  "partition": {
+    "config": {
+      "fractions": {
+        "test": 0.2,
+        "train": 0.6,
+        "validation": 0.2
+      },
+      "seed": 42
+    },
+    "dataset_sha256": "644d473b05d2797006bd94865e4f8bb057f0c721617911613c82c8fcfc707420",
+    "indices_sha256": "5d748c7904a316a809cb7f935d43fc9234afbed9a9101ff9f75226fbe423ac1b"
+  },
+  "seed": 42,
+  "threshold": 0.5137,
+  "threshold_provenance": {
+    "group": "validation",
+    "rule": "máximo recall con precisión >= 0.13; empate: mayor precisión"
+  },
+  "version": "2026-12-16-red-optuna-4c5e184c"
+}

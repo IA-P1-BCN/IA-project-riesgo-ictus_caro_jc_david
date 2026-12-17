@@ -257,3 +257,25 @@ def test_paquete_de_red_keras(data, tmp_path):
         pipeline.predict(X)[:, 0],
         rtol=1e-5,
     )
+
+
+# --- Modelo final versionado (#31, #32) ---------------------------------------------------
+
+FINAL = Path(__file__).resolve().parents[1] / "models" / "2026-12-16-red-optuna-4c5e184c"
+FINAL_SHA256 = {
+    "config.json": "f3b705052bfa875ae2642bdb3f37ea4d4ef01445c88e9696f0dde27a146cbe16",
+    "model.keras": "8effaebce081106a3d4b748e9cfaf4c1949734fe286347540e4ce7b98a056db6",
+    "preprocessor.pkl": "f203ba68c1e5109c47d88c120cb0ca0ca03cc8c82ee6dd84a117f29490448031",
+}
+
+
+def test_el_modelo_final_versionado_no_cambia_y_carga():
+    import hashlib
+
+    actual = {item.name: hashlib.sha256(item.read_bytes()).hexdigest() for item in FINAL.iterdir()}
+    assert actual == FINAL_SHA256, "el paquete final cambió: #32 evaluaría otro modelo"
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", UserWarning)  # aviso de commit: esperado
+        package = load_package(FINAL)
+    assert package.threshold == 0.5137
+    assert package.config["threshold_provenance"]["group"] == "validation"
