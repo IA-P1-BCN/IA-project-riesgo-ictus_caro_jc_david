@@ -4,6 +4,51 @@ Autor: David Lafuente (`davidlafuentem`), con asistencia de IA mediante OpenCode
 Registro breve de decisiones y evidencia; el estado del trabajo vive en las issues y el tablero.
 Las guías contienen los procedimientos: no se duplican aquí.
 
+## 17/12/2026 · Importancia por permutación de validación (#46)
+
+- Aplicación autorizada del plan; antes de continuar, pull `--ff-only` solicitado hasta
+  `5b3aa25`, preservando cambios locales. Integrados Render, SQLite y formulario; no cambian
+  partición, modelo o dependencias. #49/#51 cerradas por el equipo, #47 reasignada a David:
+  no se crean diapositivas ni se amplía aquí la entrega del README final.
+- TDD: fallo inicial por módulo ausente, luego por núcleo, orquestador y CLI ausentes;
+  36 pruebas nuevas con sintéticos, paquetes sklearn/Keras y permisos POSIX reales en temporal
+  propio sin privilegios. Método y procedimiento numerado en `docs/importancia.md`.
+- Cálculo real autorizado solo en validación: 1.022 pacientes, 50 positivos; AUC 0,8453909465,
+  coincidente con el paquete. Cinco mezclas por predictor, semilla 42. Edad: pérdida media
+  0,2436; hipertensión/IMC: cerca de 0,0119; se conservan ceros y negativos, sin causalidad.
+  JSON/figura trazables y tres conclusiones añadidas al informe; tablas de test intactas.
+- Huellas y mtime de CSV, manifiesto, ficha, paquete, lock y evaluación previa sin cambios.
+  SVG reproducido desde agregados y comprobado visualmente sin truncamientos. No se repite
+  el test, no se reentrena ni se escribe MLflow. README: solo un enlace a la guía del comando.
+- El control final encontró espacios al final de líneas de geometría del SVG. Regresión
+  reproducida y normalización en el generador; artefactos iniciales conservados en temporal.
+  La regeneración con la misma validación dio agregados idénticos; solo cambiaron las huellas
+  del generador y SVG. No se modificó evidencia publicada ni se debilitó la comprobación.
+- `task check` local: **682 correctos, sin omisiones**, tres avisos conocidos; controles
+  estáticos/documentales correctos y OpenSpec estricto válido con ambas CLI disponibles.
+  Revisión de Juan Carlos, Windows nativo y CI del commit publicado pendientes en este punto;
+  no se presentan como verificados por esta ejecución macOS. CP/PR autorizados, sin merge.
+
+## 17/12/2026 · Propuesta de interpretación por permutación (#46)
+
+- Fetch confirma `main` `544b785`, con #108 y #107 integradas. #46 y #49 están desbloqueadas;
+  el ensayo #51 sigue dependiendo de las diapositivas. Rama nueva de #46 desde esa base.
+- Se inspeccionan los contratos de partición/paquete y los lectores existentes. Propuesta
+  `explain-validation-permutation-importance`: diez predictores originales, validación,
+  pérdida de AUC, cinco permutaciones por predictor y semilla 42; sin ajuste ni reutilizar test.
+- Solo se comprueba existencia del CSV y paquete, sin abrir pacientes ni cargar el modelo.
+  El lector previsto acreditará los mismos bytes que analiza: el lector de grupos general
+  relee el CSV y el lector final selecciona train/test, por lo que no se reutilizan a ciegas.
+- Método, procedencia, riesgos y doce tareas escritos; propuesta pendiente de aplicación,
+  sin código nuevo, métricas, gráfico o conclusiones inventadas. La presentación #49 deberá
+  distinguir los resultados ya publicados de la importancia todavía pendiente.
+- El usuario autoriza CP y revisión a Juan Carlos cuando las entregas estén terminadas;
+  no se publica todavía la planificación ni se hace merge. Cuatro artefactos completos,
+  validación estricta correcta con la CLI disponible y la 2.3.0 del proyecto, documentación
+  y whitespace correctos; escaneo separado del plan/log sin hallazgos. No se ejecutan tests
+  de comportamiento porque todavía no hay implementación. El cálculo real deberá confirmar
+  su alcance de acceso a validación.
+
 ## 17/12/2026 · Informe de rendimiento (#45), preparación local
 
 - Rama `docs/45-performance-report` desde `origin/main` `03da46e`, con la API ya integrada.
