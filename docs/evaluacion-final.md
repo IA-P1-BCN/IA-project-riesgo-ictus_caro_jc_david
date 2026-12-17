@@ -4,8 +4,8 @@ Autor: David Lafuente (`davidlafuentem`), con asistencia de IA mediante OpenCode
 
 ## Preparación y fuentes de verdad
 
-Esta entrega prepara y ensaya el evaluador solo con datos sintéticos. No se ha evaluado el
-test real. #31 ya está integrada mediante #99 (`ae15bd7`): Caro eligió `red-optuna` y fijó
+Esta entrega prepara y ensaya el evaluador solo con datos sintéticos. El test real se evaluó
+una sola vez el 17/12/2026: ver [Resultado de la evaluación real](#resultado-de-la-evaluación-real). #31 ya está integrada mediante #99 (`ae15bd7`): Caro eligió `red-optuna` y fijó
 la regla en README mediante `f274e2f`. La referencia publicada del paquete es
 `2026-12-16-red-optuna-4c5e184c`, umbral declarado 0,5137; el valor usado por el evaluador
 se leerá del `config.json` original, no de esta transcripción. Una comprobación técnica
@@ -164,7 +164,7 @@ y pedir revisión técnica; no insistir con otro modelo ni registro.
 
 ## Relevo antes de la evaluación real
 
-No se ejecuta en esta entrega. Requiere #31 integrada, revisión de Caro de la alarma/selección,
+Ya ejecutada (ver resultado arriba). Requería #31 integrada, revisión de Caro de la alarma/selección,
 paquete original verificado, ficha registrada después de la decisión, entorno compatible,
 autor `ICTUS_AUTHOR`, operador y registro/almacén únicos acordados. Restaurar el paquete no es
 reentrenarlo. Comprobar previamente costes y destino si se propone MLflow remoto: no se ha
@@ -197,12 +197,43 @@ No se añade `provenance.json` ni se altera el paquete para esa mejora dentro de
 Pendientes de acuerdo y autorización: `CSV=<ruta local del archivo verificado>`, ya existente
 fuera de este worktree, en solo lectura; manifiesto y paquete versionados de esta rama.
 La ruta concreta se confirma con el operador, no se publica. El evaluador no modifica esos archivos.
-Operador propuesto: David, con `ICTUS_AUTHOR=davidlafuentem`.
+Operador propuesto: David, con `ICTUS_AUTHOR=davidlafuentem`; por relevo, operó Juan Carlos (`jcxk`).
 
 En la raíz de esta rama se propone crear `mlflow.db`, experimento `ictus-final-test`, y
 el registro `.final-evaluation/` con recibo, agregados y artefactos locales. No existen al
 preparar esta ficha. No se usaría MLflow remoto, no se enviarían pacientes ni se crearían
 servicios de pago. La propuesta de destinos no autoriza ejecutar; no se ha consumido test.
+
+## Resultado de la evaluación real
+
+Ejecutada **una sola vez** el 17/12/2026 por Juan Carlos (`ICTUS_AUTHOR=jcxk`), por relevo
+acordado con David, que pasa a la API. Antes se confirmó que nadie la había ejecutado.
+Evaluador en `6f4e384`, paquete y ficha de arriba sin cambios (hashes coincidentes), estado
+`finished`. Ejecución MLflow `439ca6e1e35b4d6491bcabc333fb7659`, experimento `ictus-final-test`,
+en el `mlflow.db` local de Juan Carlos; recibo en su `.final-evaluation/`, que no se borra.
+
+| Grupo | Pacientes (positivos) | Recall | Precisión | F1 | AUC-ROC |
+|---|---|---|---|---|---|
+| train | 3066 (149) | 0,866 | 0,148 | 0,253 | 0,879 |
+| validación (#31) | 1022 (50) | 0,900 | 0,152 | 0,260 | 0,845 |
+| **test** | 1022 (50) | **0,760** | **0,138** | **0,233** | **0,833** |
+| diferencia train − test | | 0,106 ⚠ | 0,010 | 0,020 | 0,046 |
+
+Umbral 0,5137 en todos los grupos. Matriz de test (filas reales, columnas predichas):
+
+| | predicho 0 | predicho 1 |
+|---|---|---|
+| **real 0** | 734 | 238 |
+| **real 1** | 12 | 38 |
+
+**Lectura.** Detecta 38 de 50 casos con antecedentes; la precisión (0,138) sigue por encima
+del mínimo 0,13 de la regla. Salta la alarma de recall: 0,106 menos en test que en train.
+Precisión, F1 y AUC quedan por debajo de 0,05. La validación (0,90) era optimista: el modelo
+se eligió entre más de 40 ejecuciones y 30 pruebas de Optuna medidas sobre los mismos 50
+positivos, y con 50 positivos cada paciente vale 2 puntos de recall (intervalo de Wilson al
+95 % para 38/50: 0,63 a 0,86). La AUC casi no cambia (0,845 frente a 0,833): el modelo ordena
+igual de bien y el umbral, fijado en validación, recoge menos casos. Conforme a la regla 2,
+**no se reajusta nada** con este resultado.
 
 ## Evidencia local ejecutada
 

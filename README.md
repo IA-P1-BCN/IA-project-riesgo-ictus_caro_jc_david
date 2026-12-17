@@ -39,9 +39,9 @@ mismo (0.5137) para todo mínimo entre 0.10 y 0.15, así que el 0.13 no lo mueve
 
 - [x] H1 · Datos, EDA y baseline: partición 60/20/20 fija, preprocesado común y logística (44 de
   50). H2 · Red Keras con Dropout, L2 y early stopping (45 de 50).
-- [ ] H3 · MLflow: 43 ejecuciones, Optuna y comparación de desbalance; falta el test (#32).
-- [ ] H4 · API local (#36, `load_package` y `predict` ya la sirven) y H5 · informe y demo
-  (entrega 17/12, 23:00): dependen de la evaluación en test.
+- [x] H3 · MLflow: 43 ejecuciones, Optuna y desbalance. **Test, una sola vez (#32):** recall
+  0,76 (38 de 50), precisión 0,138, AUC 0,833; [resultado](docs/evaluacion-final.md#resultado-de-la-evaluación-real).
+- [ ] H4 · API local (#36; `load_package` y `predict` ya la sirven) y H5 · informe y demo.
 
 ## Documentación
 
