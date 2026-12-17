@@ -43,3 +43,6 @@ mlflow.db-*
 # Solo se versiona el modelo final elegido en #31, para #32 y el despliegue.
 models/*
 !models/2026-12-16-red-optuna-4c5e184c/
+
+# Recibos de la unica evaluacion final (#32); no borrar para permitir otro intento.
+.final-evaluation/

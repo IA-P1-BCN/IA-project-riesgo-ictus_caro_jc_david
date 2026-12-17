@@ -51,7 +51,7 @@ mismo (0.5137) para todo mínimo entre 0.10 y 0.15, así que el 0.13 no lo mueve
 | preprocesado compartido: contrato (#12) y uso | [spec](openspec/specs/patient-preprocessing/spec.md) · [guía](docs/preprocesado.md) |
 | entrenar baseline o red, y registrar en MLflow con su paquete | [baseline](docs/baseline.md) · [red](docs/red.md) · [experimentos](docs/experimentos.md) |
 | acuerdos del equipo, ramas, PR, issues y triaje | [acuerdos](docs/agents/acuerdos.md) · [workflow](docs/agents/workflow.md) · [issues](docs/agents/issue-tracker.md) · [triaje](docs/agents/triage.md) |
-| reglas de modelado y MLflow, secretos y datos | [ml-rules](docs/agents/ml-rules.md) · [security](docs/agents/security.md) |
+| reglas, evaluación final, secretos y datos | [ml-rules](docs/agents/ml-rules.md) · [evaluación #32](docs/evaluacion-final.md) · [security](docs/agents/security.md) |
 | agentes de IA y delegar en agy | [AGENTS.md](AGENTS.md) · [executor](docs/agents/executor.md) |
 
 ## Equipo

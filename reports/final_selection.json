@@ -1,0 +1,20 @@
+{
+  "alarm_comparison": "absolute_strictly_greater",
+  "alarm_limit": 0.05,
+  "alarm_metrics": [
+    "recall",
+    "precision",
+    "f1",
+    "roc_auc"
+  ],
+  "decision_commit": "f274e2f4a547e0c92c56423620633c647dc6c254",
+  "gap_definition": "train_minus_test",
+  "package_files_sha256": {
+    "config.json": "f3b705052bfa875ae2642bdb3f37ea4d4ef01445c88e9696f0dde27a146cbe16",
+    "model.keras": "8effaebce081106a3d4b748e9cfaf4c1949734fe286347540e4ce7b98a056db6",
+    "preprocessor.pkl": "f203ba68c1e5109c47d88c120cb0ca0ca03cc8c82ee6dd84a117f29490448031"
+  },
+  "package_version": "2026-12-16-red-optuna-4c5e184c",
+  "schema_version": 1,
+  "source_run_id": "4c5e184c6a2143b8a59748a8ba095a84"
+}
