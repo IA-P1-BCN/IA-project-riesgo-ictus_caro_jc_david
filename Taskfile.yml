@@ -18,6 +18,18 @@ env:
   MPLBACKEND: "Agg"
 
 tasks:
+  api:
+    desc: Sirve /health y /predict en 127.0.0.1:8000 sin leer datasets
+    summary: |
+      Arranca la API local con un solo proceso y sin recarga ni registro de acceso.
+      MODEL_PACKAGE_DIR selecciona un paquete propio y confiable, cargado una vez al arrancar.
+      Sin paquete utilizable, /health indica vida y /predict responde 503, nunca datos ficticios.
+      Solo pacientes sintéticos en pruebas y demo. No entrena, no lee CSV, no registra MLflow,
+      no persiste entradas/predicciones ni evalúa el test. No lee .env automáticamente.
+      Configuración, petición completa y comprobaciones en docs/api.md. Detener con Ctrl+C.
+    cmds:
+      - uv run python -m api
+
   default:
     desc: Lista las tareas disponibles
     silent: true

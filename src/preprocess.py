@@ -60,6 +60,18 @@ def _number(value, column):
     return value
 
 
+def validate_predictor_value(column, value):
+    """Regla por valor compartida por tablas y HTTP, sin ajustar ni leer datos."""
+    if column in (*CONTINUOUS, *BINARY):
+        return _number(value, column)
+    if column not in CATEGORIES:
+        raise ValueError("Predictor desconocido.")
+    allowed = CATEGORIES[column]
+    if not isinstance(value, str) or value not in allowed:
+        raise ValueError(f"{column}: valores permitidos: {', '.join(allowed)}.")
+    return value
+
+
 def _validate(x):
     if not isinstance(x, pd.DataFrame):
         raise ValueError("La entrada debe ser un DataFrame.")
@@ -76,10 +88,10 @@ def _validate(x):
         raise ValueError("La tabla está vacía.")
     data = x.loc[:, FEATURES].copy()
     for column in (*CONTINUOUS, *BINARY):
-        data[column] = [_number(value, column) for value in data[column]]
-    for column, allowed in CATEGORIES.items():
-        if not all(isinstance(value, str) and value in allowed for value in data[column]):
-            raise ValueError(f"{column}: valores permitidos: {', '.join(allowed)}.")
+        data[column] = [validate_predictor_value(column, value) for value in data[column]]
+    for column in CATEGORIES:
+        for value in data[column]:
+            validate_predictor_value(column, value)
     return data
 
 

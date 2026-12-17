@@ -4,6 +4,56 @@ Autor: David Lafuente (`davidlafuentem`), con asistencia de IA mediante OpenCode
 Registro breve de decisiones y evidencia; el estado del trabajo vive en las issues y el tablero.
 Las guías contienen los procedimientos: no se duplican aquí.
 
+## 17/12/2026 · README como portada e índice
+
+- Fetch sin cambios nuevos en `main` (`3298444`); revisión local sobre `53c8ed9`.
+  Se separan preparación, comprobación y uso de la API. Se enlazan los detalles del modelo,
+  conservando la regla de selección, la guía del equipo y el resultado del test ya realizado.
+- Verificación documental: `task docs:check` correcto (60 líneas y enlaces existentes),
+  `git diff --check` correcto; comandos contrastados con `task --summary setup`,
+  `task --summary check` y `task --summary api`.
+  Para revisar: abrir README, seguir los enlaces de API/modelo/Windows y repetir esos controles,
+  que solo leen archivos; si fallan, corregir el enlace o texto antes de publicar.
+- No se ejecutan instalación, entrenamiento ni inferencia por esta edición documental.
+  Sin cambios de código ni repetición de tests; sin commit, push o cambios en la PR.
+
+## 17/12/2026 · Ajustes locales tras la revisión de API
+
+- Se revisa la aportación de Caro sobre `7011ffa`; fetch sin novedades en `main` (`3298444`).
+  Se recuperan `task` y el formato de README, se añaden ejemplos PowerShell 5.1 y se reduce
+  el relato duplicado entre guía, registro y PR, manteniendo atribución y evidencia por versión.
+- Cuatro regresiones fallan primero por ausencia de `charset=utf-8` en respuestas 200/422/503/500.
+  Se centraliza su declaración en `_json_response`, sin cambiar cuerpos, inferencia ni modelo.
+  Verificación reproducible, incluidos PowerShell y tildes: `docs/api.md`, pasos 4–7.
+- `UV_NO_SYNC=1 task check` local en macOS/Python 3.12.11: **610 tests correctos**, sin omisiones,
+  incluidos 116 de API; tres avisos conocidos. Ruff/formato, ShellCheck, documentación,
+  OpenSpec, backlog y Gitleaks de historial correctos. Los ensayos de CLI comprueban también
+  el charset sobre HTTP real. PowerShell no está disponible en este Mac: ejecución nativa
+  de los ejemplos y CI de estos cambios pendientes. Sin commit, push, comentarios ni merge.
+
+## 17/12/2026 · API #34–#37: implementación y publicación
+
+Resumen del registro de esta sesión, abreviado tras la revisión; evidencia original en la
+[PR #106](https://github.com/IA-P1-BCN/IA-project-riesgo-ictus_caro_jc_david/pull/106).
+
+- Alcance conjunto autorizado, rama desde `6f4e384`; borrador previo de #35 preservado.
+  Se aplica `define-local-prediction-api`: validación compartida, carga única y delegación
+  en `src.model_package.predict`, sin aprendizaje ni respaldo ficticio. TDD de componentes
+  y errores seguro; integración con pacientes inventados sin modificar pesos ni archivos.
+- `httpx`/`httpcore` añadidos sin cambiar versiones previas. EDA regenerado con autorización,
+  aislamiento y entrenamiento verificado: estadísticas y cuatro SVG idénticos; solo cambia
+  `uv_lock_sha256`. No se evalúa el test reservado ni se modifica el modelo.
+- La sonda CLI confundía TIME_WAIT con un servidor ajeno; SO_REUSEADDR corrige la prueba.
+  Entrega `81d334e`, después sincronizada con `main` `3298444` en `7011ffa`; único conflicto:
+  README, conservando documentación del equipo. No se fusiona la PR en `main`.
+- `7011ffa`: 606 tests correctos, sin omisiones, en local macOS y CI Linux; tres avisos conocidos.
+  Ruff, ShellCheck, documentación, OpenSpec, backlog y Gitleaks sin hallazgos en sus alcances.
+- Caro informa sobre `7011ffa` en Windows 11/PowerShell 5.1: 112 tests API correctos, comprobación
+  completa con 603 correctos y tres omisiones preexistentes; arranque y HTTP 200/422 correctos.
+  [Evidencia publicada](https://github.com/IA-P1-BCN/IA-project-riesgo-ictus_caro_jc_david/pull/106#issuecomment-7809087709), no ejecución propia ni validación de cambios posteriores.
+- Automatización de tarjetas no acreditada; no se instala ni se cambian tarjetas como efecto
+  lateral. Procedimiento técnico de reproducción: `docs/api.md`.
+
 ## 17/12/2026 · Ajustes locales tras la aprobación de Caro en #103
 
 - David pide aplicar los dos ajustes de la nueva revisión. Fetch sin novedades; rama
