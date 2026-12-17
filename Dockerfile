@@ -1,4 +1,5 @@
-# API local de clasificación (#38, #39). Guía: docs/docker.md.
+# API de clasificación (#38, #39) y su despliegue en Render (#42, #43).
+# Guías: docs/docker.md y docs/despliegue.md.
 # La imagen lleva solo dependencias, código de src/ y api/ y el paquete del modelo final:
 # ni el CSV, ni .env, ni MLflow (.dockerignore funciona como lista blanca).
 FROM python:3.12-slim
@@ -28,8 +29,9 @@ USER api
 
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
-    CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)"]
+    CMD ["python", "-c", "import os, urllib.request; urllib.request.urlopen(f\"http://127.0.0.1:{os.environ.get('PORT', '8000')}/health\", timeout=4)"]
 
 # Dentro del contenedor se escucha en 0.0.0.0 para que Docker pueda reenviar el puerto;
-# task docker:run solo lo publica en 127.0.0.1 del anfitrión.
-CMD ["uvicorn", "api.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
+# task docker:run solo lo publica en 127.0.0.1 del anfitrión. PORT lo fija Render (#43);
+# sin él, 8000. exec deja a uvicorn como proceso principal para que reciba Ctrl+C.
+CMD ["sh", "-c", "exec uvicorn api.main:create_app --factory --host 0.0.0.0 --port \"${PORT:-8000}\" --no-access-log"]

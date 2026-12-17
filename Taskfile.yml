@@ -51,6 +51,18 @@ tasks:
     cmds:
       - docker run --rm --name riesgo-ictus-api -p 127.0.0.1:8000:8000 riesgo-ictus-api
 
+  render:check:
+    desc: Comprueba que la API desplegada en Render responde (URL=https://….onrender.com)
+    summary: |
+      Pide URL/health a la API publicada en Render y muestra su status: se espera "ok".
+      El plan gratuito se duerme tras 15 minutos sin tráfico: la primera petición puede
+      tardar alrededor de un minuto mientras despierta, así que espera hasta 120 s.
+      Solo lee /health; no envía pacientes. Despliegue y URL en docs/despliegue.md.
+    requires:
+      vars: [URL]
+    cmds:
+      - curl -fsS --max-time 120 {{shellQuote (trimSuffix "/" .URL)}}/health | jq -r .status
+
   default:
     desc: Lista las tareas disponibles
     silent: true
