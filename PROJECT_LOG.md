@@ -4,6 +4,19 @@ Autor: David Lafuente (`davidlafuentem`), con asistencia de IA mediante OpenCode
 Registro breve de decisiones y evidencia; el estado del trabajo vive en las issues y el tablero.
 Las guías contienen los procedimientos: no se duplican aquí.
 
+## 17/12/2026 · README como portada e índice
+
+- Fetch sin cambios nuevos en `main` (`3298444`); revisión local sobre `53c8ed9`.
+  Se separan preparación, comprobación y uso de la API. Se enlazan los detalles del modelo,
+  conservando la regla de selección, la guía del equipo y el resultado del test ya realizado.
+- Verificación documental: `task docs:check` correcto (60 líneas y enlaces existentes),
+  `git diff --check` correcto; comandos contrastados con `task --summary setup`,
+  `task --summary check` y `task --summary api`.
+  Para revisar: abrir README, seguir los enlaces de API/modelo/Windows y repetir esos controles,
+  que solo leen archivos; si fallan, corregir el enlace o texto antes de publicar.
+- No se ejecutan instalación, entrenamiento ni inferencia por esta edición documental.
+  Sin cambios de código ni repetición de tests; sin commit, push o cambios en la PR.
+
 ## 17/12/2026 · Ajustes locales tras la revisión de API
 
 - Se revisa la aportación de Caro sobre `7011ffa`; fetch sin novedades en `main` (`3298444`).
