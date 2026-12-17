@@ -17,8 +17,8 @@ importados de `src/split.py`; no mantiene otra copia de esas rutas en el YAML.
 La ficha concreta está en [reports/final_selection.json](../reports/final_selection.json).
 Enlaza la decisión de #31 con el paquete publicado por #100 y el Run ID aportado por Juan
 Carlos en #102: `4c5e184c6a2143b8a59748a8ba095a84`. Este es el ID del entrenamiento,
-no el de la futura evaluación. Hasta registrar la ficha mediante un commit autorizado,
-`preflight` debe rechazarla como no registrada. No se omite esa comprobación para ejecutar.
+no el de la futura evaluación. La ficha quedó registrada en `8ab75fd`; `preflight` comprueba
+su identidad en Git y rechaza cambios sin registrar. No se omite esa comprobación para ejecutar.
 
 `src/final_evaluation.py:preflight(selection_path, package_path)` comprueba una ficha JSON
 registrada en Git y los bytes del paquete. No abre CSV ni ejecuta inferencia o MLflow.
@@ -64,7 +64,7 @@ filas y predichas por columnas**, en orden 0 (sin antecedentes) y 1 (con anteced
 No se guardan etiquetas, predicciones ni probabilidades individuales.
 
 La diferencia es siempre **train menos test**, sobre el mismo modelo y umbral. La alarma
-propuesta por David, pendiente de revisión de Caro, se activa por cada medida cuya diferencia
+propuesta por David y confirmada por Caro al revisar `8ab75fd` se activa por cada medida cuya diferencia
 absoluta supere 0,05; el umbral no se compara. La resta decimal de los valores completos evita
 falsas alarmas en la frontera sin redondear las métricas. Recall train 0,90 y test 0,84 son
 6 puntos porcentuales menos en test. Para AUC se informa una diferencia de AUC, no porcentaje
@@ -148,8 +148,12 @@ y pedir revisión técnica; no insistir con otro modelo ni registro.
    repetirla. Si falla, conservar la salida: no relajar el control para conseguir verde.
 6. **Portabilidad:** `uv run pytest -q tests/test_portabilidad.py` y `task docs:check`.
    La suite del evaluador ejecuta también la CLI con `PYTHONIOENCODING=cp1252:strict`, rutas
-   con espacios y ficheros UTF-8/LF. Caro debe repetir los pasos 3–6 en **Windows nativo**, con
-   temporales sintéticos. No usar la evaluación real como ensayo de Windows.
+   con espacios y ficheros UTF-8/LF. Caro verificó la base `8ab75fd` en **Windows nativo**;
+   los cambios posteriores se distinguen de esa evidencia. No usar la evaluación real como
+   ensayo de Windows. Regresión del ajuste de Git:
+   `uv run pytest -q tests/test_final_evaluation.py -k binary_git_show` → tres casos correctos:
+   errores de Git uniformes sin detalles internos y comparación exacta que rechaza un salto
+   de línea añadido. Solo utiliza fixtures sintéticos/temporales, sin modelo o CSV reales.
 7. **Integración:** `task check` valida todo el proyecto con sus fixtures. No ejecuta la
    evaluación final real ni autoriza publicación. OpenSpec estricto:
    `npx -y @fission-ai/openspec@2.3.0 validate evaluate-final-model-once --strict --no-interactive`.
@@ -182,8 +186,8 @@ base MLflow original; los hashes y la coherencia con la evidencia publicada sí 
 Se han comprobado hashes, carga compatible con el entorno y coincidencia de identidad de
 la partición declarada con el manifiesto compartido. El paquete produce una respuesta para
 tres pacientes inventados sin modificar sus archivos; esto no es una evaluación de test.
-La ficha se prepara solo con metadatos. Falta registrarla con permiso y completar revisión
-de Caro/Windows nativo; no quedan acreditados por el CI de #99, #100 o #102.
+La ficha contiene solo metadatos y ya está registrada. Caro aprobó `8ab75fd` y verificó esa
+revisión en Windows; son comprobaciones de #103, no resultados heredados de #99, #100 o #102.
 
 La mejora de procedencia automática #101 quedó cerrada como no planificada por tiempo.
 No se añade `provenance.json` ni se altera el paquete para esa mejora dentro de #32.
@@ -201,6 +205,28 @@ preparar esta ficha. No se usaría MLflow remoto, no se enviarían pacientes ni 
 servicios de pago. La propuesta de destinos no autoriza ejecutar; no se ha consumido test.
 
 ## Evidencia local ejecutada
+
+### Revisión humana y Windows de la base publicada
+
+Caro [aprobó `8ab75fd`](https://github.com/IA-P1-BCN/IA-project-riesgo-ictus_caro_jc_david/pull/103#pullrequestreview-6389036988)
+el 17/12/2026 y comunicó ejecución nativa en Windows 11/Git Bash: **49/49 tests del evaluador**,
+`preflight` con `pending_human_review` y umbral 0,5137 sin CSV ni registro final; `task check`
+con **480 correctos y 3 omitidos** (indicados como los habituales de Windows, ajenos a #103).
+Confirmó la identidad de bytes/LF y la política de alarma solo informativa.
+
+El CI Linux de ese mismo commit terminó correctamente. La aprobación y esos resultados
+corresponden a `8ab75fd`: no se presentan como verificación de los cambios posteriores.
+El ajuste del manejo de errores de Git se valida aparte; no modifica el paquete, la ficha,
+los cálculos ni la autorización pendiente de la evaluación real.
+
+Verificación local del ajuste posterior (17/12/2026, macOS arm64): dos regresiones fallaron
+antes de envolver los errores del `git show` binario y pasan después; una tercera mantiene
+el rechazo por diferencia exacta de bytes. `task check` completo correcto: **486 tests,
+52 del evaluador**, más Ruff, ShellCheck, documentación, OpenSpec y backlog. El CI y la
+verificación Windows de este ajuste nuevo quedan pendientes de publicación/revisión; no se
+ha consultado el test real ni creado su registro MLflow. El aviso MLflow/SQLAlchemy persiste.
+
+### Preparación histórica anterior a la publicación
 
 El 17/12/2026, con #100/#102 integradas (`9e93137`) y la ficha concreta preparada, `task check`
 completo pasa con **483 tests** (49 del evaluador), Ruff, ShellCheck, documentación, OpenSpec y
@@ -231,6 +257,6 @@ caso se bloquea. También se corrigieron preparaciones de tests que fallaban ant
 componente pretendido; se repitieron hasta observar el fallo/éxito en la frontera correcta.
 
 La dependencia MLflow/SQLAlchemy emite un aviso de obsolescencia de `noload`; no se ha
-silenciado ni modificado la dependencia para ocultarlo. Windows nativo queda pendiente de
-Caro; Linux se verificará en CI cuando exista publicación autorizada. El bloqueo se probó
-en el sistema de archivos local de macOS, no en un volumen de red ni entre varios equipos.
+silenciado ni modificado la dependencia para ocultarlo. El bloqueo local se probó inicialmente
+en el sistema de archivos de macOS, no en un volumen de red ni entre varios equipos. La
+evidencia posterior de Windows/CI de la base publicada se identifica arriba por revisión.

@@ -65,7 +65,7 @@ Cada tarea debe caber en unas dos horas; si no cabe, dividirla antes de ampliar 
   defecto y confirmación explícita de evaluación. Enlazar la guía desde README sin tocar
   la regla de selección de Caro. Tests subprocess con rutas con espacios, argumentos
   incompletos y ausencia de confirmación: no leen CSV ni escriben MLflow/registro.
-- [ ] 5.2 Completar guía numerada: requisitos, rama/commit, ensayo sintético, datos de
+- [x] 5.2 Completar guía numerada: requisitos, rama/commit, ensayo sintético, datos de
   entrada, resultados esperados, efectos locales/remotos y parada ante fallo. Comprobar
   cp1252 de consola, UTF-8/LF en disco y conservación de CSV/manifiesto/modelo; ejecutar
   `task docs:check` y `tests/test_portabilidad.py`. Windows nativo: Caro, solo con fixture
@@ -76,17 +76,20 @@ Cada tarea debe caber en unas dos horas; si no cabe, dividirla antes de ampliar 
   y Gitleaks de historial y archivos actuales por separado. Registrar resultados reales y
   limitaciones; no marcar #32 completada por estos ensayos.
 
-Estado local del 16/12/2026: 5.2 tiene guía, cp1252, UTF-8/LF, pruebas de preservación,
-portabilidad estática y `task docs:check` correctos. **No se marca completa:** falta que Caro
-ejecute la verificación nativa de Windows con los fixtures sintéticos. 5.3 es evidencia local
-macOS, no CI/Linux ni ejecución Windows. Resultados en `docs/evaluacion-final.md`.
+Estado actualizado del 17/12/2026: 5.2 completada con la revisión de Caro sobre `8ab75fd`,
+Windows 11/Git Bash, 49/49 tests del evaluador y `task check` con 480 correctos/3 omitidos.
+Caro confirma LF, preparación sin CSV/registro final y política de alarma. Evidencia y enlace
+de revisión en `docs/evaluacion-final.md`. El CI Linux de `8ab75fd` también es correcto.
+Los ajustes posteriores del manejo de Git se validan aparte; no se atribuyen a esa revisión.
+Completar estas tareas preparatorias no significa que se haya ejecutado el test real.
 
 ## Workflow follow-up
 
 - Antes de implementar, volver a comprobar frescura y cambios de #30/#31; mantener David
   como responsable de #32 y Caro como revisora, sin implementar entregables ajenos.
-- La propuesta de alarma elegida por David requiere revisión de Caro. El criterio de
-  selección y la candidata final pertenecen a #31; ninguna prueba sintética los decide.
+- Caro confirmó la política de alarma al aprobar `8ab75fd`. El criterio de selección y la
+  candidata final pertenecen a #31; ninguna prueba sintética los decide. Cambios posteriores
+  no se consideran revisados por esa aprobación automáticamente.
 - Antes de evaluar realmente: #31 cerrada/integrada y decisión documentada; paquete
   original de procedencia conocida disponible; ficha registrada antes del acceso a test;
   entorno compatible verificado; operador/registro/almacén únicos acordados.

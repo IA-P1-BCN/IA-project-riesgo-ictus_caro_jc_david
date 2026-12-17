@@ -111,6 +111,53 @@ def test_uncommitted_selection_is_rejected(selected, tmp_path):
         final.preflight(selection, selected["package"])
 
 
+@pytest.mark.parametrize("error_type", [OSError, subprocess.CalledProcessError])
+def test_binary_git_show_failure_is_sanitized(selected, monkeypatch, capfd, error_type):
+    original = subprocess.check_output
+    binary_calls = []
+
+    def fail_binary_show(command, **kwargs):
+        if "show" in command and not kwargs.get("text"):
+            binary_calls.append(kwargs)
+            if error_type is OSError:
+                raise OSError("private Git details")
+            raise subprocess.CalledProcessError(128, command, stderr=b"private Git details")
+        return original(command, **kwargs)
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("Git failure must stop before model loading, CSV or inference")
+
+    monkeypatch.setattr(final.subprocess, "check_output", fail_binary_show)
+    for name in ("load_package", "load_split", "predict"):
+        monkeypatch.setattr(final, name, forbidden)
+    with pytest.raises(ValueError, match="Git: no se acredita") as caught:
+        final.preflight(selected["selection"], selected["package"])
+    assert len(binary_calls) == 1
+    assert binary_calls[0]["stderr"] == subprocess.DEVNULL
+    assert caught.value.__cause__ is None
+    assert caught.value.__suppress_context__
+    output = capfd.readouterr()
+    assert "private Git details" not in output.out + output.err + str(caught.value)
+
+
+def test_binary_git_show_keeps_exact_byte_comparison(selected, monkeypatch):
+    original = subprocess.check_output
+    reached = []
+
+    def extra_newline(command, **kwargs):
+        raw = original(command, **kwargs)
+        if "show" in command and not kwargs.get("text"):
+            reached.append(True)
+            return raw + b"\n"
+        return raw
+
+    monkeypatch.setattr(final.subprocess, "check_output", extra_newline)
+    monkeypatch.setattr(final, "load_package", lambda *a: pytest.fail("must reject before load"))
+    with pytest.raises(ValueError, match="cambios sin registrar"):
+        final.preflight(selected["selection"], selected["package"])
+    assert reached == [True]
+
+
 @pytest.mark.parametrize(
     "field,value", [("decision_commit", "0" * 40), ("source_run_id", ""), ("alarm_limit", 0.1)]
 )

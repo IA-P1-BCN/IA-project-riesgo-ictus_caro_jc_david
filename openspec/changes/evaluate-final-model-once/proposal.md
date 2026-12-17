@@ -21,8 +21,8 @@ repeticiones, mientras Caro completa #30/#31.
   métricas de train/test, diferencias y solo agregados; guardar la evidencia para no repetir
   inferencia al redactar #45 ni al recuperar un fallo del registro.
 - Proponer alarma si la diferencia absoluta supera 0,05 en recall, precisión, F1 o AUC-ROC;
-  no comparar `threshold` como rendimiento. David elige esta propuesta para revisión de Caro;
-  no se presenta como acuerdo ya aprobado del equipo.
+  no comparar `threshold` como rendimiento. David eligió esta propuesta y Caro la confirmó
+  al aprobar `8ab75fd`; la confirmación no autoriza ejecutar el test real.
 - Separar preparación verificable con datos sintéticos de la ejecución final real, que
   seguirá bloqueada hasta cerrar #31 y verificar sus recursos y autorizaciones.
 

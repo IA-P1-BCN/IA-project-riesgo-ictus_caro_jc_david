@@ -37,6 +37,7 @@ SCORES = ("recall", "precision", "f1", "roc_auc")
 ALARM_LIMIT = 0.05
 EXPERIMENT = "ictus-final-test"
 ROOT = Path(__file__).resolve().parents[1]
+GIT_ERROR = "Git: no se acredita la decision o la ficha registrada."
 
 
 def _sha(raw: bytes) -> str:
@@ -62,7 +63,7 @@ def _git(root: Path, *args: str) -> str:
             encoding="utf-8",
         ).strip()
     except (OSError, subprocess.CalledProcessError):
-        raise ValueError("Git: no se acredita la decision o la ficha registrada.") from None
+        raise ValueError(GIT_ERROR) from None
 
 
 def _selection(path: Path) -> tuple[dict, str]:
@@ -109,7 +110,12 @@ def _selection(path: Path) -> tuple[dict, str]:
     if committed != path.read_text(encoding="utf-8").strip():
         raise ValueError("Git: la ficha contiene cambios sin registrar.")
     # Compare exact bytes as well: whitespace is part of the selected evidence.
-    raw = subprocess.check_output(["git", "-C", str(root), "show", f"HEAD:{relative}"])
+    try:
+        raw = subprocess.check_output(
+            ["git", "-C", str(root), "show", f"HEAD:{relative}"], stderr=subprocess.DEVNULL
+        )
+    except (OSError, subprocess.CalledProcessError):
+        raise ValueError(GIT_ERROR) from None
     if raw != path.read_bytes():
         raise ValueError("Git: la ficha contiene cambios sin registrar.")
     commit = _git(root, "log", "-1", "--format=%H", "--", relative)

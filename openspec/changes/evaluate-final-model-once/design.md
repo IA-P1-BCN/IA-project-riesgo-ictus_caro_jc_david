@@ -1,8 +1,9 @@
 # Design
 
 Autor: David Lafuente (`davidlafuentem`), con asistencia de IA mediante OpenCode.
-Diseño para revisión. Estado de implementación y evidencia local en `docs/evaluacion-final.md`;
-no implica aprobación del equipo ni autorización para la evaluación real.
+Estado de implementación y evidencia en `docs/evaluacion-final.md`. Caro aprobó la base
+`8ab75fd`; esa aprobación no incluye automáticamente cambios posteriores ni autoriza la
+evaluación real.
 
 ## Context
 
@@ -20,6 +21,12 @@ el autor ha publicado el Run ID completo en `docs/experimentos.md`. Se prepara
 `reports/final_selection.json` con la decisión previa, el ID original y los hashes del
 paquete. Quedan el registro de esa ficha con permiso, revisión/Windows y autorización
 específica para consultar el test. No se implementa la mejora automática #101, descartada.
+
+Actualización tras la revisión de #103: la ficha ya quedó registrada en `8ab75fd`; Caro
+aprobó ese commit y comprobó Windows nativo. Se completa la tarea preparatoria 5.2 con esa
+evidencia, diferenciando cualquier ajuste posterior. Ambos `git show` de `_selection`
+deben convertir `OSError`/`CalledProcessError` al mismo error seguro; el segundo mantiene
+salida binaria y comparación exacta, sin decodificar ni eliminar saltos de línea.
 
 - `src/model_package.py` ya implementa `load_package(path) -> ModelPackage`,
   `predict(package, X: pd.DataFrame) -> dict` y `partition_identity(manifest) -> dict`.
@@ -118,7 +125,8 @@ La comparación se hará con aritmética decimal a partir de la representación 
 métricas, sin redondearlas: evita que restar 0,90 y 0,85 en binario produzca una falsa alarma.
 Ejemplo ilustrativo: recall train 0,90 y test 0,84 implica 6 puntos menos en test y alarma.
 Es una señal descriptiva, no prueba de sobreajuste ni autorización para corregir mirando test.
-Política elegida por David para proponer a Caro; su revisión precede la ejecución real.
+Política elegida por David y confirmada por Caro en `8ab75fd`; falta autorización específica
+para la ejecución real.
 
 ### 4. Reserva única y recuperación proporcionadas al proyecto
 

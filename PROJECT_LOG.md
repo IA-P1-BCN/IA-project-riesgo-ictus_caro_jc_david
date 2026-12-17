@@ -4,6 +4,29 @@ Autor: David Lafuente (`davidlafuentem`), con asistencia de IA mediante OpenCode
 Registro breve de decisiones y evidencia; el estado del trabajo vive en las issues y el tablero.
 Las guías contienen los procedimientos: no se duplican aquí.
 
+## 17/12/2026 · Ajustes locales tras la aprobación de Caro en #103
+
+- David pide aplicar los dos ajustes de la nueva revisión. Fetch sin novedades; rama
+  `feat/32-final-test-evaluation` limpia sobre `8ab75fd`, PR abierta con aprobación de Caro.
+- Se incorpora la evidencia publicada por Caro para ese commit: Windows 11/Git Bash,
+  49/49 tests del evaluador, preflight sin CSV/registro final, `task check` con 480 correctos
+  y 3 omitidos, LF e identidad de bytes correctos. Confirma la política de alarma.
+  Se marca completada la tarea preparatoria 5.2; 12/12 tareas preparatorias, no cierre de #32.
+- El `git show` binario de `_selection` ahora suprime stderr y convierte OSError y
+  CalledProcessError al mismo ValueError seguro que `_git`, con mensaje único compartido.
+  No se decodifican ni recortan los bytes: se conserva la comparación exacta de la ficha.
+- TDD observado: las dos regresiones de errores fallan antes del ajuste y pasan después;
+  otro caso confirma que un salto de línea añadido sigue rechazándose. No se alcanza carga
+  del modelo, lectura de CSV ni inferencia después del fallo de Git.
+- `task check` local completo correcto: **486 tests**, incluidos 52 del evaluador, Ruff,
+  ShellCheck, documentación, OpenSpec y backlog; Gitleaks del historial sin hallazgos.
+  Aviso de obsolescencia MLflow/SQLAlchemy conservado, sin silenciarlo.
+- Evidencia Windows/aprobación/CI anteriores corresponden solo a `8ab75fd`. La revisión nueva
+  todavía no está publicada ni ejecutada en CI o Windows nativo al preparar esta entrada.
+  David autoriza después commit y push, nueva solicitud de revisión a Caro y comentario de
+  actualización en #103, con aviso de notificaciones e historial persistente. No autoriza
+  merge ni evaluación del test real; ambos permanecen sin ejecutar.
+
 ## 17/12/2026 · Preparación de publicación para revisión de #32
 
 - David autoriza expresamente commit, push y PR hacia `main` de los 13 archivos de esta
