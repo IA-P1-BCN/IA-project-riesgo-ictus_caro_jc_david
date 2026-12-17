@@ -90,7 +90,7 @@ task api:log LAST=5  # últimas 5 filas, una por línea en JSON
 ```
 
 La imagen Docker no fija `PREDICTIONS_DB`: en contenedor no se registra hasta configurar un
-volumen escribible. Contrato: [spec](../openspec/specs/local-prediction-api/spec.md).
+volumen escribible. En [Render](despliegue.md) no se configura: es una URL pública. Contrato: [spec](../openspec/specs/local-prediction-api/spec.md).
 
 ## Verificación numerada de #34–#37
 

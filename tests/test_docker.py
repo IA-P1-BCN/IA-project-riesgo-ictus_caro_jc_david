@@ -94,3 +94,11 @@ def test_render_se_configura_con_variables_sin_secretos():
     for key, item in env.items():
         assert set(item) == {"key", "value"}, f"{key}: solo valores fijos, nada de sync ni secretos"
         assert not re.search(r"(?i)(token|password|secret|api_key|credential)", key)
+
+
+def test_render_no_activa_el_registro_sqlite_de_predicciones():
+    # URL pública sin autenticación: guardar entradas ajenas sería guardar datos que no
+    # controlamos. El registro de #40 (PREDICTIONS_DB) es solo local.
+    keys = {item["key"] for item in _render_service()["envVars"]}
+    assert "PREDICTIONS_DB" not in keys
+    assert "PREDICTIONS_DB" not in _dockerfile()

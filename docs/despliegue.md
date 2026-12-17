@@ -8,9 +8,10 @@ la configuración de `render.yaml` (un *Blueprint*) y sirve la API por HTTPS en 
 ## Aviso: es una URL pública
 
 Cualquiera con la URL puede llamar a `/predict` y abrir `/docs`; no hay autenticación.
-**Solo pacientes inventados**, igual que en local ([security](agents/security.md)). La API no
-guarda entradas ni predicciones y no registra las peticiones (sin log de acceso). No es un
-servicio clínico. Si deja de hacer falta, suspender o borrar el servicio en Render.
+**Solo pacientes inventados**, igual que en local ([security](agents/security.md)). En Render la
+API no guarda entradas ni predicciones: `render.yaml` no define `PREDICTIONS_DB`, que
+activa el registro SQLite de #40 solo en local (un test lo impide). Tampoco hay log de
+acceso. No es un servicio clínico. Si deja de hacer falta, suspender o borrar el servicio en Render.
 
 ## Configuración: `render.yaml`
 
