@@ -30,6 +30,27 @@ tasks:
     cmds:
       - uv run python -m api
 
+  docker:build:
+    desc: Construye la imagen riesgo-ictus-api con la API y el modelo final
+    summary: |
+      Construye la imagen con el Dockerfile de la raíz. Solo entran pyproject.toml, uv.lock,
+      src/, api/ y el paquete del modelo final: .dockerignore es una lista blanca, así que
+      nunca entran .env, data/, mlruns/ ni mlflow.db. Requiere Docker en marcha.
+      La primera vez descarga la imagen base y las dependencias (varios GB). Ver docs/docker.md.
+    cmds:
+      - docker build -t riesgo-ictus-api .
+
+  docker:run:
+    desc: Construye la imagen y sirve la API en localhost:8000 dentro de un contenedor
+    summary: |
+      Construye la imagen (docker:build) y arranca un contenedor temporal con la API.
+      Publica el puerto solo en 127.0.0.1:8000 del equipo; /health responde {"status":"ok"}.
+      El modelo final viene dentro de la imagen; no hace falta MODEL_PACKAGE_DIR ni el CSV.
+      Solo pacientes inventados. Detener con Ctrl+C: el contenedor se borra al parar.
+    deps: [docker:build]
+    cmds:
+      - docker run --rm --name riesgo-ictus-api -p 127.0.0.1:8000:8000 riesgo-ictus-api
+
   default:
     desc: Lista las tareas disponibles
     silent: true

@@ -1,0 +1,10 @@
+# Lista blanca (#39): se excluye todo y solo entra lo que la imagen necesita.
+# Así nunca entran .env, data/, mlruns/, mlflow.db, .venv ni otros paquetes de models/.
+*
+!pyproject.toml
+!uv.lock
+!src/
+!api/
+!models/2026-12-16-red-optuna-4c5e184c/
+**/__pycache__
+**/*.py[cod]

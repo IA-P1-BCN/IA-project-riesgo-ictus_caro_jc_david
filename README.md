@@ -17,8 +17,8 @@ task               # lista todos los comandos
 task check
 ```
 
-**Usar la API:** configurar `MODEL_PACKAGE_DIR` y ejecutar `task api` siguiendo [la guía](docs/api.md).
-No requiere descargar el CSV ni volver a entrenar. Usar solo pacientes inventados.
+**Usar la API:** `task api` con `MODEL_PACKAGE_DIR` ([guía](docs/api.md)) o, sin instalar Python, `task docker:run`
+([Docker](docs/docker.md)). No requiere el CSV ni volver a entrenar. Usar solo pacientes inventados.
 
 ## Modelo final y regla de selección
 
@@ -38,7 +38,7 @@ La evaluación única del test ya se realizó; [resultado y límites](docs/evalu
 - [x] H1 · Datos, análisis exploratorio y modelo base de regresión logística.
 - [x] H2 · Red neuronal Keras.
 - [x] H3 · MLflow, Optuna, desbalance y evaluación única del test.
-- [ ] H4 · API local (#34–#37): en revisión en la PR #106.
+- [ ] H4 · API local (#34–#37) y versión en Docker (#38, #39).
 - [ ] H5 · Informe y demo: entrega y ensayo pendientes.
 
 ## Documentación
@@ -50,7 +50,7 @@ La evaluación única del test ya se realizó; [resultado y límites](docs/evalu
 | entrenar baseline o red, y registrar en MLflow con su paquete | [baseline](docs/baseline.md) · [red](docs/red.md) · [experimentos](docs/experimentos.md) |
 | acuerdos, ramas, PR, issues, triaje y agentes de IA | [acuerdos](docs/agents/acuerdos.md) · [workflow](docs/agents/workflow.md) · [issues](docs/agents/issue-tracker.md) · [triaje](docs/agents/triage.md) · [AGENTS.md](AGENTS.md) · [executor](docs/agents/executor.md) |
 | reglas, evaluación final, secretos y datos | [ml-rules](docs/agents/ml-rules.md) · [evaluación #32](docs/evaluacion-final.md) · [security](docs/agents/security.md) |
-| API local: arranque, contrato y verificación | [API](docs/api.md) |
+| API local: arranque, contrato, verificación y Docker | [API](docs/api.md) · [Docker](docs/docker.md) |
 
 ## Equipo
 
