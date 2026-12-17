@@ -127,63 +127,8 @@ pacientes**. Una evaluación externa, calibración y revisión clínica serían 
 no capacidades demostradas por esta entrega. El análisis de importancia anterior tampoco
 convierte las asociaciones aprendidas en relaciones causales.
 
-## Cobertura documental de #44 y #47
+## Comprobación del informe
 
-| Criterio | Fuente de comprobación |
-|---|---|
-| #44.1: métricas de test, matriz y variables que más pesan | Tablas de este informe contrastadas con la evaluación original; importancia en validación y tres conclusiones enlazadas al JSON de #46 |
-| #44.2: diferencia entrenamiento-test explicada | Sección «Diferencia entre entrenamiento y test»: dirección, unidades, alarma de recall y límites de la interpretación |
-| #44.3 / #47: resultados, regla y ejecución en README | Resumen con enlace a este informe; misma regla de selección de #31, comando de API con paquete explícito y registro SQLite declarado |
-| #47.1: estado de los cinco hitos | Cinco entradas H1–H5 en README; H5 no se marca completo: revisión documental pendiente y demo cancelada, no ensayada |
-| #47.2: README de 60 líneas como máximo y control documental | `task docs:check` comprueba presupuesto y existencia de enlaces; la revisión del contenido sigue siendo humana |
-
-## Cómo verificar #44 y #47
-
-1. Abrir la rama `docs/47-final-readme`, creada desde `main` `1e805ff` con #111 integrada;
-   al publicarse, usar el commit exacto indicado en su PR. Requisitos: Git, Task, Bash y las
-   herramientas del README para la comprobación completa. No se necesitan CSV, credenciales,
-   bases MLflow, Docker ni servicios públicos para revisar esta entrega documental.
-   `git status --short --branch` solo lee el estado; no descartar cambios propios para cambiar de rama.
-2. Abrir el enlace de evaluación final y comparar ambas tablas: deben coincidir exactamente.
-   Comprobar las sumas de la matriz: 1.022 pacientes, 50 positivos reales, 276 positivos
-   predichos y 38 positivos correctamente detectados. Es aritmética de agregados publicados,
-   no una nueva evaluación. Si difieren, detener la revisión e investigar la transcripción.
-3. Contrastar el resumen de README con la fila **test** de la fuente: recall 76 % (38/50),
-   precisión 13,8 %, F1 0,233 y AUC 0,833; 1.022 pacientes y 50 positivos reales. Confirmar
-   regla de selección sin cambios respecto a `1e805ff`, umbral del paquete 0,5137 y descenso
-   de recall de entrenamiento a test de 10,6 puntos porcentuales. No son resultados nuevos.
-4. Abrir el JSON y SVG de importancia enlazados arriba. Deben identificar validación y diez
-   predictores, cinco mezclas y semilla 42; edad tiene la mayor pérdida media de AUC. No ejecutar
-   otra vez el cálculo: se revisan los agregados ya publicados y sus límites, no pacientes.
-5. Leer las cinco entradas H1–H5 y `docs/evaluacion.md`. Las cancelaciones #48/#49/#51 no
-   acreditan presentación o ensayo, ni la configuración de Render prueba un servicio público.
-   Revisión grupal, tablero y archivo OpenSpec se mantienen separados; no se dan por ejecutados.
-6. Ejecutar `task docs:check` y `git diff --check`: solo leen archivos; se esperan enlaces,
-   presupuesto documental y formato correctos. `task --summary api` y `task --summary docker:run`
-   solo muestran instrucciones; contrastar que README avisa de SQLite y construcción Docker.
-   En macOS/Linux/Git Bash, `wc -l README.md` debe dar como máximo 60. Si algo falla, corregir
-   el documento o enlace, nunca las métricas, el paquete o los datos para forzar coincidencia.
-7. Con Python 3.12 y dependencias del lockfile disponibles, ejecutar `task check`. Usa fixtures
-   sintéticos y temporales/cachés locales, incluida inferencia del paquete final sobre pacientes
-   inventados; no evalúa el test real ni publica. Puede descargar OpenSpec si falta en caché.
-   Se espera la puerta completa correcta; registrar recuento y omisiones por entorno. Un fallo
-   de preparación no demuestra por sí solo un defecto del informe. CI debe verificarse aparte
-   sobre el commit publicado, no heredarse de #111. No instalar herramientas globales sin permiso.
-8. No ejecutar `task setup`, `task api`, `task docker:run`, `task model:evaluate-final`,
-   entrenamiento o despliegue solo para revisar el texto. El arranque del README es para uso
-   local autorizado: abre el puerto 8000, carga el paquete confiable y crea/escribe SQLite al
-   servir predicciones; `task setup` instala dependencias y hooks y prepara MLflow local.
-   No se ensayan esos efectos aquí. Revisión final solicitada a Caro al preparar la PR;
-   no se considera realizada por pasar las comprobaciones ni se autoriza publicación o merge.
-
-### Evidencia local de esta revisión documental
-
-Sobre `main` `1e805ff`, rama `docs/47-final-readme`: README de 59 líneas, cinco hitos
-explícitos, regla de selección conservada y tablas/matriz idénticas a su fuente publicada.
-Resumen del README y umbral contrastados con agregados/configuración existentes, sin CSV
-ni nueva inferencia real. `task check` local en macOS arm64/Python 3.12.11: **699 tests
-correctos, sin omisiones**, tres avisos conocidos; Ruff/formato, ShellCheck, documentación,
-OpenSpec y backlog correctos. Dependencias del lockfile reutilizadas, sin modificarlo.
-No se ejecutaron el arranque interactivo, la construcción Docker ni una prueba pública de
-Render. Esta revisión documental no acredita ensayo, revisión grupal, cierre del tablero
-o archivo de propuestas. CI del nuevo commit y revisión de Caro pendientes de publicación.
+1. En la misma revisión de Git, contrastar las tablas y la matriz con la [evaluación original](evaluacion-final.md#resultado-de-la-evaluación-real); deben coincidir. No se necesitan CSV ni servicios.
+2. Con Git, Task y Bash disponibles, ejecutar `task docs:check` y `git diff --check`: solo lectura; se esperan controles correctos.
+3. Si hay discrepancias, revisar la transcripción y la fuente; no repetir la evaluación ni cambiar el modelo para forzar coincidencias.

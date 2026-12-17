@@ -1,10 +1,10 @@
 # Evaluación: estado y evidencia de la entrega (#44, #47)
 
 Actualización: David Lafuente (`davidlafuentem`), con asistencia de IA mediante OpenCode.
-Se conserva el trabajo del equipo. Referencia: `main` `1e805ff`, con #45 y #46 integradas;
-README final preparado en `docs/47-final-readme`, pendiente de revisión/publicación.
+Se conserva el trabajo del equipo. El informe y el README reúnen los resultados de #45 y #46,
+la regla de selección y las instrucciones de uso; las fuentes enlazadas conservan su procedencia.
 
-☑ evidencia publicada · ◐ parcial o sin comprobación real · ☐ no realizado.
+☑ evidencia disponible · ◐ parcial o sin comprobación real · ☐ no realizado.
 El [enunciado](SPECS_EXERCISE.md#evaluación) define los criterios; las issues y el
 [tablero](https://github.com/orgs/IA-P1-BCN/projects/80) conservan el estado de gestión.
 Un cierre en GitHub no prueba por sí solo ejecución, acuerdo o cumplimiento del enunciado.
@@ -32,17 +32,16 @@ Un cierre en GitHub no prueba por sí solo ejecución, acuerdo o cumplimiento de
 
 | Requisito | Evidencia y situación | Estado |
 |---|---|---|
-| #44: informe y README | #45/#46 integradas: [informe](informe.md). #47: [README](../README.md), preparado; revisión humana y merge pendientes | ◐ |
+| #44: informe y README | [Informe](informe.md) con métricas, matriz, importancia y diferencia train-test; [README #47](../README.md) con resultados, regla, uso y cinco hitos | ☑ documentación disponible |
 | Presentación, demo y preguntas | [#48](https://github.com/IA-P1-BCN/IA-project-riesgo-ictus_caro_jc_david/issues/48), [#49](https://github.com/IA-P1-BCN/IA-project-riesgo-ictus_caro_jc_david/issues/49), [#51](https://github.com/IA-P1-BCN/IA-project-riesgo-ictus_caro_jc_david/issues/51): canceladas según comentarios de Juan Carlos, aunque GitHub las cierre como completadas. [Guion #50](demo.md) disponible; no acredita ensayo | ☐ cancelado, no realizado |
 | Revisión grupal de aprendizaje | #51 propone revisar README y [aprendizaje](aprendizaje.md) en lugar de demo; no se ha aportado evidencia de esa sesión | ◐ propuesta |
 | Historial individual | Historial Git disponible; autoría y asistencia declaradas. Revisar `git shortlog -sn origin/main`; no acredita comprensión individual por sí solo | ☑ historial; evaluación humana pendiente |
 
 ## Verificación y límites de cierre
 
-Seguir los [pasos de revisión de #44/#47](informe.md#cómo-verificar-44-y-47), sin CSV, MLflow ni servicios reales.
-No repetir test, entrenamiento o despliegue para comprobar esta documentación. La configuración de CI
-ejecuta `task check` en las PR; el CI de esta entrega no está verificado hasta publicar su commit.
-Quedan separados del cierre documental: acreditar URL/health público con Carolay, revisión grupal,
-archivo posterior de las cinco propuestas OpenSpec aplicadas y conciliación del tablero.
-#44/#47 constan en Backlog al consultar; la automatización completa de tarjetas no está acreditada
-(solo existen CI y desbloqueo de dependencias). No se cambian tarjetas ni se instala automatización aquí.
+Seguir la [comprobación del informe](informe.md#comprobación-del-informe), sin CSV, MLflow ni servicios reales.
+No repetir test, entrenamiento o despliegue para comprobar esta documentación. El CI ejecuta `task check`
+en las PR; sus resultados y la revisión humana se consultan en la PR del commit correspondiente.
+El cierre documental no acredita URL/health público, revisión grupal, archivo OpenSpec o conciliación
+del tablero. Para su estado actual, consultar las fuentes de gestión enlazadas arriba; no inferirlo
+de una copia de sus estados en este documento. La automatización de tarjetas requiere verificación propia.

@@ -10,6 +10,7 @@ Desde la raíz del repositorio, con Python 3.12. Herramientas en macOS/Linux con
 
 ```sh
 task setup  # instala dependencias, activa hooks de Git y prepara MLflow local
+task        # lista todos los comandos
 task check  # pruebas y controles; no publica cambios
 MODEL_PACKAGE_DIR=models/2026-12-16-red-optuna-4c5e184c task api
 ```
@@ -27,8 +28,6 @@ Configuración y validación: [experimentos](docs/experimentos.md). Umbral del p
 [Informe, matriz y límites](docs/informe.md) · [evaluación única original](docs/evaluacion-final.md#resultado-de-la-evaluación-real).
 El recall baja 10,6 puntos porcentuales respecto a entrenamiento; no se reajusta el modelo con test.
 
-[La guía didáctica](docs/aprendizaje.md) explica el proyecto sin exigir experiencia previa.
-
 ## Estado
 
 [Tablero](https://github.com/orgs/IA-P1-BCN/projects/80) · criterios en [docs/evaluacion.md](docs/evaluacion.md).
@@ -37,13 +36,14 @@ El recall baja 10,6 puntos porcentuales respecto a entrenamiento; no se reajusta
 - [x] H2 · Red neuronal Keras comparada con el modelo base.
 - [x] H3 · MLflow, Optuna, desbalance y evaluación única del test.
 - [x] H4 · API local, Docker y SQLite; configuración Render integrada, URL pública aún sin evidencia.
-- [ ] H5 · Informe e importancia integrados; README preparado, revisión pendiente. Demo y ensayo cancelados.
+- [ ] H5 · Informe, importancia y README disponibles; demo y ensayo cancelados, no realizados.
 Los cierres de issues no prueban ejecución: [evidencias, excepciones y verificación final](docs/evaluacion.md).
 
 ## Documentación
 
 | Para… | Ver |
 |---|---|
+| entender el proyecto paso a paso, sin experiencia previa | [guía didáctica](docs/aprendizaje.md) |
 | particiones, análisis exploratorio y validación cruzada en entrenamiento | [partición](docs/particion.md) · [EDA](docs/eda.md) · [CV](docs/validacion-cruzada.md) |
 | preprocesado compartido: contrato (#12) y uso | [spec](openspec/specs/patient-preprocessing/spec.md) · [guía](docs/preprocesado.md) |
 | entrenar, registrar y explicar el modelo | [baseline](docs/baseline.md) · [red](docs/red.md) · [experimentos](docs/experimentos.md) · [importancia](docs/importancia.md) |
